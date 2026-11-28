@@ -35,6 +35,16 @@ by refusing to persist it."
 
 After: "AC3: When a task's title is blank, saving it is refused."
 
+### In a Plan
+
+Before: "2. **complete a task** (AC1) — inside-out, since completing writes to the same store as
+adding and nothing about it is unknown: follows `add_task` in `lib/tasks.sh` (line 12). Add
+`complete_task`, reusing `_task_line` and `_write_store`, and update `test_add_task`,
+`test_list_tasks` and the `seed_tasks` helper so they expect the new `status` field."
+
+After: "2. **complete a task** (AC1) — a user can mark an open task done. inside-out: follows
+`add_task` in `lib/tasks.sh`. Touches domain, application"
+
 ### In a PR
 
 Before: "This PR introduces a number of changes aimed at improving the overall experience around
