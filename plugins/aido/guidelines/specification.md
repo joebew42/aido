@@ -210,15 +210,25 @@ phase draft copies it whole.
 
 Each item in `## Plan` names the criteria it serves, in parentheses after its title, e.g.
 `1. **domain — let a list be shared** (AC1, AC3)`. Every criterion is served by at least one item.
-An enabling refactoring serves none, and says so: `(enabling)`. Items use short sentences.
+An enabling refactoring serves none, and says so: `(enabling)`.
 
 These rules apply to the plan of a feature or a phase. The phases of a main plan, written by
 `/aido:multi-phase-plan`, only name the criteria they deliver.
 
+A person approving the plan understands each item on first read, as `language.md` describes:
+
+- after its title, each item opens with one plain sentence saying what changes, before its mode
+- a few short lines may follow, one idea each, as a body under the item
+- it names a file or symbol only when the item depends on it, such as the code an inside-out item
+  follows or the code a refactoring moves
+- it lists no tests to update, helper names or line numbers. The implementer finds them in the code
+
+Each item also names its layers and mode, and the items keep an order:
+
 - each item names the layers it touches: domain, application service, or infrastructure (see
   "Architecture" in `code-standards.md`)
 - every feature item, meaning any item not marked `(enabling)`, names its mode and the reason for it
-  after its title, as "The Modes" in `tdd.md` defines them:
+  after the sentence on what changes, as "The Modes" in `tdd.md` defines them:
   - `inside-out` cites the existing code or known contract it conforms to
   - `outside-in` names its unknown and lists its slices in order, with any guard such as
     authorization in the first slice
@@ -229,14 +239,19 @@ These rules apply to the plan of a feature or a phase. The phases of a main plan
   with what inner code calls out to before what calls in
 
 ```markdown
-1. **refactor: extract the task store** (enabling) — infrastructure
-2. **complete a task** (AC1) — inside-out: follows `add_task` in `lib/tasks.sh`. Touches domain,
-   application
-3. **sync tasks to the calendar** (AC2, AC3) — outside-in: the provider's error responses are
-   unconfirmed. Touches application, infrastructure
+1. **refactor: extract the task store** (enabling) — reading and writing tasks moves into one place,
+   out of `add_task` in `lib/tasks.sh`. Touches infrastructure
+2. **complete a task** (AC1) — a user can mark an open task done. inside-out: follows `add_task` in
+   `lib/tasks.sh`. Touches domain, application
+   - a task already done is refused
+   - the command line gets a `complete` command
+3. **sync tasks to the calendar** (AC2, AC3) — a completed task is sent to the user's calendar
+   provider. outside-in: the provider's error responses are unconfirmed. Touches application,
+   infrastructure
    - slice 1: a completed task reaches the provider, through the authorization check
    - slice 2: a rejected sync is reported to the user
-4. **repeat a task monthly** (AC4) — in-unit: the month-end rule is unsettled. Touches domain
+4. **repeat a task monthly** (AC4) — a task can come back a month after it is due. in-unit: the
+   month-end rule is unsettled. Touches domain
 ```
 
 ### Refactorings

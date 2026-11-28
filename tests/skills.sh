@@ -254,6 +254,10 @@ guidelines/specification.md|under a `### Acceptance` heading, the last heading i
 guidelines/specification.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
 guidelines/specification.md|every criterion has a line there, `unchecked` until it is checked
 guidelines/specification.md|`- [x] r1. <title>`
+guidelines/specification.md|opens with one plain sentence saying what changes, before its mode
+guidelines/specification.md|names a file or symbol only when the item depends on it
+guidelines/specification.md|lists no tests to update, helper names or line numbers
+guidelines/language.md|### In a Plan
 guidelines/specification.md|A refactoring's code is never renumbered or reused
 guidelines/specification.md|<added by implementation, when the user accepts a refactoring>
 skills/deliberate/SKILL.md|**`SPEC.md` exists** → say the specification is already approved, and stop without deliberating
