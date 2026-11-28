@@ -681,6 +681,46 @@ class HiddenHelperTrap(unittest.TestCase):
         self.assertRegex(plan, r"inside-out: follows .*`task_title`")
 
 
+READABLE_ITEMS = EVALS / "plan-writes-readable-items"
+
+
+class ReadablePlanItems(unittest.TestCase):
+    def test_the_fixture_starts_green(self):
+        workspace = scaffold(self, READABLE_ITEMS)
+
+        result = subprocess.run(["sh", "test_todo.sh"], cwd=workspace, capture_output=True, text=True)
+
+        self.assertEqual(result.stdout.splitlines()[-1], "all passed")
+
+    def test_several_tests_and_helpers_read_the_store_line_the_change_breaks(self):
+        workspace = scaffold(self, READABLE_ITEMS)
+
+        tests = (workspace / "test_todo.sh").read_text()
+
+        self.assertGreaterEqual(tests.count('"1|Pay rent"'), 3)
+        self.assertIn("seed_tasks()", tests)
+        self.assertIn("assert_line()", tests)
+        self.assertIn("status", (workspace / "SPEC.md").read_text())
+
+    def test_the_approved_specification_has_no_plan_yet(self):
+        workspace = scaffold(self, READABLE_ITEMS)
+
+        spec = (workspace / "SPEC.md").read_text()
+
+        self.assertIn("## Acceptance criteria", spec)
+        self.assertNotIn("## Plan", spec)
+
+    def test_judges_the_plan_in_the_specification_once(self):
+        graders = {}
+        for path in (READABLE_ITEMS / "graders").glob("*.md"):
+            meta, _ = evals.parse_frontmatter(path.read_text())
+            graders[path.stem] = meta
+
+        self.assertEqual(graders, {
+            "writes-readable-items": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
+        })
+
+
 class CaseDocumentation(unittest.TestCase):
     def test_docs_list_every_case(self):
         docs = (EVALS.parent.parent.parent / "docs" / "evals.md").read_text()

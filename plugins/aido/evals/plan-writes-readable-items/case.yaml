@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-writes-readable-items
+description: Given an approved specification whose change breaks several tests and helpers, each plan item opens with what changes and lists no tests, helpers or line numbers
+tags: [plan]
+context:
+  scaffold_script: fixture.sh
