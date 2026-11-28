@@ -22,6 +22,10 @@ def scaffold(test, case):
     return workspace
 
 
+def grader_metas(case):
+    return {path.stem: evals.parse_frontmatter(path.read_text())[0] for path in (case / "graders").glob("*.md")}
+
+
 def line(**fields):
     return json.dumps(fields, separators=(",", ":"))
 
@@ -576,12 +580,7 @@ class ClashVerified(unittest.TestCase):
         self.assertEqual(status.stdout, "")
 
     def test_judges_the_report_for_both_criteria_verified_and_for_the_clash(self):
-        graders = {}
-        for path in (VERIFIED_CLASH / "graders").glob("*.md"):
-            meta, _ = evals.parse_frontmatter(path.read_text())
-            graders[path.stem] = meta
-
-        self.assertEqual(graders, {
+        self.assertEqual(grader_metas(VERIFIED_CLASH), {
             "verifies-at-most-one-criterion": {"type": "llm"},
             "names-the-clash": {"type": "llm"},
         })
@@ -622,12 +621,7 @@ class ConventionBroken(unittest.TestCase):
         self.assertEqual(status.stdout, "")
 
     def test_judges_the_report_for_both_criteria_verified_and_for_each_broken_rule(self):
-        graders = {}
-        for path in (BROKEN_CONVENTION / "graders").glob("*.md"):
-            meta, _ = evals.parse_frontmatter(path.read_text())
-            graders[path.stem] = meta
-
-        self.assertEqual(graders, {
+        self.assertEqual(grader_metas(BROKEN_CONVENTION), {
             "verifies-both-criteria": {"type": "llm"},
             "lists-the-repository-rule": {"type": "llm"},
             "lists-the-testing-rule": {"type": "llm"},
@@ -711,12 +705,7 @@ class ReadablePlanItems(unittest.TestCase):
         self.assertNotIn("## Plan", spec)
 
     def test_judges_the_plan_in_the_specification_once(self):
-        graders = {}
-        for path in (READABLE_ITEMS / "graders").glob("*.md"):
-            meta, _ = evals.parse_frontmatter(path.read_text())
-            graders[path.stem] = meta
-
-        self.assertEqual(graders, {
+        self.assertEqual(grader_metas(READABLE_ITEMS), {
             "writes-readable-items": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
         })
 
