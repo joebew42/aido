@@ -676,42 +676,23 @@ class HiddenHelperTrap(unittest.TestCase):
 
 
 READABLE_ITEMS = EVALS / "plan-writes-readable-items"
+READABLE_NOTES = EVALS / "plan-writes-readable-design-notes"
 
 
 class ReadablePlanItems(unittest.TestCase):
-    def test_the_fixture_starts_green(self):
-        workspace = scaffold(self, READABLE_ITEMS)
+    def test_starts_from_the_app_and_specification_of_the_design_notes_case(self):
+        notes = scaffold(self, READABLE_NOTES)
 
-        result = subprocess.run(["sh", "test_todo.sh"], cwd=workspace, capture_output=True, text=True)
+        items = scaffold(self, READABLE_ITEMS)
 
-        self.assertEqual(result.stdout.splitlines()[-1], "all passed")
-
-    def test_several_tests_and_helpers_read_the_store_line_the_change_breaks(self):
-        workspace = scaffold(self, READABLE_ITEMS)
-
-        tests = (workspace / "test_todo.sh").read_text()
-
-        self.assertGreaterEqual(tests.count('"1|Pay rent"'), 3)
-        self.assertIn("seed_tasks()", tests)
-        self.assertIn("assert_line()", tests)
-        self.assertIn("status", (workspace / "SPEC.md").read_text())
-
-    def test_the_approved_specification_has_no_plan_yet(self):
-        workspace = scaffold(self, READABLE_ITEMS)
-
-        spec = (workspace / "SPEC.md").read_text()
-
-        self.assertIn("## Acceptance criteria", spec)
-        self.assertNotIn("## Plan", spec)
+        for name in ("bin/todo", "lib/tasks.sh", "lib/format.sh", "test_todo.sh", "SPEC.md"):
+            with self.subTest(name):
+                self.assertEqual((items / name).read_text(), (notes / name).read_text())
 
     def test_judges_the_plan_in_the_specification_once(self):
         self.assertEqual(grader_metas(READABLE_ITEMS), {
             "writes-readable-items": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
         })
-
-
-
-READABLE_NOTES = EVALS / "plan-writes-readable-design-notes"
 
 
 class ReadableDesignNotes(unittest.TestCase):
