@@ -274,9 +274,10 @@ replace it. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guideline
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to search the domain's own words for where this behaviour belongs, what already implements related
   rules or abstractions, and which boundaries apply. It widens the search only on evidence
-- to return only the **Design notes** below, and each finding classified as **enabling** (makes this
-  feature easier, or keeps it from duplicating existing knowledge), **defer** or **no action**, with
-  every field under **What every finding states** in `systemic-refactoring.md`
+- to return only the Design notes, written as "Design Notes" in
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes, and each finding classified as
+  **enabling** (makes this feature easier, or keeps it from duplicating existing knowledge), **defer**
+  or **no action**, with every field under **What every finding states** in `systemic-refactoring.md`
 
 If `fable` is unavailable, act as "When the Model Is Unavailable" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`.
 
@@ -335,20 +336,9 @@ modes each feature item needs.
   an item for any that has none, or raise it as below when the criterion itself is wrong
 - a `SPEC.md` without numbered acceptance criteria (see "Specifications Without Acceptance
   Criteria" in the same guideline) is planned without this check
-- add a `## Plan` section. When the analysis ran, also add a `## Design notes` section, whose answers
-  name files and symbols. `/aido:2-implement` checks them against what was built:
-
-  ```markdown
-  ## Design notes
-
-  - **Where it belongs:** …
-  - **Existing behaviour and abstractions to reuse:** `path` — `Symbol`, …
-  - **Boundaries that must hold:** …
-  - **Other modules or consumers affected:** …
-  - **Enabling refactorings (planned):** …
-  - **Deferred:** …
-  - **Open questions:** …
-  ```
+- add a `## Plan` section. When the analysis ran, also add a `## Design notes` section, written as
+  "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Rewrite the
+  subagent's notes that way when they don't read so
 - when the user skipped the analysis in Step 4, plan only the enabling refactorings pulled in at
   Step 5.5, and add no `## Design notes`. Add this line after `## Plan` instead:
   `The enabling refactoring analysis was skipped.`

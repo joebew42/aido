@@ -254,6 +254,53 @@ Each item also names its layers and mode, and the items keep an order:
    month-end rule is unsettled. Touches domain
 ```
 
+### Design Notes
+
+Planning adds `## Design notes` after `## Plan` when the enabling refactoring analysis ran. Its seven
+answers say what the build must respect. `/aido:2-implement` and `/aido:verify` check them against
+what was built:
+
+```markdown
+## Design notes
+
+- **Where it belongs:** …
+- **Existing behaviour and abstractions to reuse:** …
+- **Boundaries that must hold:** …
+- **Other modules or consumers affected:** …
+- **Enabling refactorings (planned):** …
+- **Deferred:** …
+- **Open questions:** …
+```
+
+A person approving the plan understands each answer on first read, as `language.md` describes:
+
+- each answer opens with one plain sentence saying what it means for the change, before any file or
+  symbol
+- a few short lines may follow, one idea each
+- it names a file or symbol only when the build depends on it, such as the code to reuse or the
+  contract to keep, as `path` — `Symbol`
+- it lists no tests to update, test helpers, method signatures or line numbers. The implementer finds
+  them in the code
+- an answer with nothing to say reads `none`
+
+A deferred finding listed in the notes still states every field, as **What every finding states** in
+`systemic-refactoring.md` describes.
+
+```markdown
+## Design notes
+
+- **Where it belongs:** completing is a rule of the task, so it sits next to adding a task.
+  `lib/tasks.sh` — `add_task`
+- **Existing behaviour and abstractions to reuse:** tasks are written in one place after item 1, and
+  completing writes through it too. `lib/tasks.sh` — `write_tasks`
+- **Boundaries that must hold:** the command line passes the task on and decides nothing.
+- **Other modules or consumers affected:** listing shows each task's status. `lib/tasks.sh` —
+  `list_tasks`
+- **Enabling refactorings (planned):** item 1, which moves reading and writing tasks into one place
+- **Deferred:** none
+- **Open questions:** none
+```
+
 ### Refactorings
 
 `## Refactorings` holds the refactorings the user accepted during implementation. They are built

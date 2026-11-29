@@ -258,6 +258,13 @@ guidelines/specification.md|opens with one plain sentence saying what changes, b
 guidelines/specification.md|names a file or symbol only when the item depends on it
 guidelines/specification.md|lists no tests to update, helper names or line numbers
 guidelines/language.md|### In a Plan
+guidelines/specification.md|### Design Notes
+guidelines/specification.md|each answer opens with one plain sentence saying what it means for the change
+guidelines/specification.md|names a file or symbol only when the build depends on it
+guidelines/specification.md|lists no tests to update, test helpers, method signatures or line numbers
+guidelines/specification.md|A deferred finding listed in the notes still states every field
+guidelines/language.md|### In Design Notes
+skills/1-plan/SKILL.md|as "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
 guidelines/specification.md|A refactoring's code is never renumbered or reused
 guidelines/specification.md|<added by implementation, when the user accepts a refactoring>
 skills/deliberate/SKILL.md|**`SPEC.md` exists** → say the specification is already approved, and stop without deliberating
@@ -457,6 +464,14 @@ report $? "only specification.md and 3-organize-commits name the draft's old nam
 
 ! grep -rniE 'auto-memory|allowMemoryWrites' "$plugin/skills" "$plugin/guidelines"
 report $? "skills and guidelines leave Claude's memory to the user"
+
+design_notes_as_symbols="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    on_one_line "$file" | grep -qF 'whose answers name files and symbols' && echo "$file"
+  done
+)"
+[ -z "$design_notes_as_symbols" ]
+report $? "no skill asks for design notes as a list of files and symbols${design_notes_as_symbols:+, not: $(echo $design_notes_as_symbols)}"
 
 old_fields='^ *- \*\*(Observation|Competing explanations|Assumptions|What would change it|Recommendation|Why it matters)[:*]'
 old_format="$(grep -rlE "$old_fields" "$plugin/skills" "$plugin/guidelines" "$plugin/evals" --exclude-dir=results)"
