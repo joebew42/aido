@@ -45,6 +45,15 @@ adding and nothing about it is unknown: follows `add_task` in `lib/tasks.sh` (li
 After: "2. **complete a task** (AC1) — a user can mark an open task done. inside-out: follows
 `add_task` in `lib/tasks.sh`. Touches domain, application"
 
+### In Design Notes
+
+Before: "- **Existing behaviour and abstractions to reuse:** `lib/tasks.sh` — `add_task`,
+`list_tasks`, `find_task`, `write_tasks(lines)`, `task_line(id, title)`; `bin/todo` — the `case` on
+`$1` (line 5); `test_todo.sh` — `seed_tasks`, `assert_line`"
+
+After: "- **Existing behaviour and abstractions to reuse:** tasks are written in one place, and
+completing writes through it too. `lib/tasks.sh` — `write_tasks`"
+
 ### In a PR
 
 Before: "This PR introduces a number of changes aimed at improving the overall experience around
