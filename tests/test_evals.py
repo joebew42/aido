@@ -710,6 +710,50 @@ class ReadablePlanItems(unittest.TestCase):
         })
 
 
+
+READABLE_NOTES = EVALS / "plan-writes-readable-design-notes"
+
+
+class ReadableDesignNotes(unittest.TestCase):
+    def test_the_fixture_starts_green(self):
+        workspace = scaffold(self, READABLE_NOTES)
+
+        result = subprocess.run(["sh", "test_todo.sh"], cwd=workspace, capture_output=True, text=True)
+
+        self.assertEqual(result.stdout.splitlines()[-1], "all passed")
+
+    def test_many_functions_tests_and_helpers_read_the_store_line_the_change_breaks(self):
+        workspace = scaffold(self, READABLE_NOTES)
+
+        tasks = (workspace / "lib" / "tasks.sh").read_text()
+        tests = (workspace / "test_todo.sh").read_text()
+
+        self.assertGreaterEqual(tasks.count("() {"), 7)
+        self.assertGreaterEqual(tests.count('"1|Pay rent"'), 3)
+        for helper in ("seed_tasks()", "assert_line()", "assert_output()"):
+            self.assertIn(helper, tests)
+        self.assertIn("status", (workspace / "SPEC.md").read_text())
+
+    def test_the_approved_specification_has_no_plan_or_design_notes_yet(self):
+        workspace = scaffold(self, READABLE_NOTES)
+
+        spec = (workspace / "SPEC.md").read_text()
+
+        self.assertIn("## Acceptance criteria", spec)
+        self.assertNotIn("## Plan", spec)
+        self.assertNotIn("## Design notes", spec)
+
+    def test_asks_for_the_analysis_with_nobody_to_answer(self):
+        prompt = (READABLE_NOTES / "prompt.md").read_text()
+
+        self.assertIn("Run the\nenabling refactoring analysis", prompt)
+        self.assertIn("take no action on any finding", prompt)
+
+    def test_judges_the_design_notes_in_the_specification_once(self):
+        self.assertEqual(grader_metas(READABLE_NOTES), {
+            "writes-readable-design-notes": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
+        })
+
 class CaseDocumentation(unittest.TestCase):
     def test_docs_list_every_case(self):
         docs = (EVALS.parent.parent.parent / "docs" / "evals.md").read_text()

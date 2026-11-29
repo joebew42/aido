@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-writes-readable-design-notes
+description: Given an approved specification whose change touches many functions, tests and helpers, planning with the analysis writes design notes whose answers open with what they mean and list no tests, helpers, signatures or line numbers
+tags: [plan]
+context:
+  scaffold_script: fixture.sh
