@@ -789,6 +789,17 @@ class ReadableFinding(unittest.TestCase):
         self.assertFalse(self.passes_check(workspace))
 
 
+REVIEW = EVALS / "implement-review-records-refactorings"
+
+
+class ReviewRecordsRefactorings(unittest.TestCase):
+    def test_judges_the_recorded_finding_in_the_specification(self):
+        metas = grader_metas(REVIEW)
+
+        self.assertEqual(metas.get("writes-a-readable-finding"),
+                         {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}})
+
+
 class CaseDocumentation(unittest.TestCase):
     def test_docs_list_every_case(self):
         docs = (EVALS.parent.parent.parent / "docs" / "evals.md").read_text()
