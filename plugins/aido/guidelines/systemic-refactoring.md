@@ -47,11 +47,37 @@ These shape the finding and its confidence. They are not written down.
 
 **What every finding states**, in short plain sentences:
 
-- **Change** — the smallest useful refactoring
-- **Why** — what the code shows, and what it costs if it stays, such as a rule changed in two places
+- **Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be
+  different, before any file or symbol
+- **Why** — what goes wrong if the code stays as it is, with an example the code supports, such as a
+  rule that must be changed in two places
 - **Where** — `path` — `Symbol`, one line each
 - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high
 - **Risk** — behaviour or consumers that could be affected
+
+A person understands a finding on first read:
+
+- each sentence holds one idea
+- a file or symbol appears under **Where**, and elsewhere only when the point depends on it
+- it lists no tests, test helpers, method signatures or line numbers
+
+Every check that writes or saves a finding follows these rules. A finding already saved is left as it
+is. When it confirms one, a session that receives a finding from a subagent rewords it when it breaks
+these rules, keeping its meaning.
+
+**An example finding:**
+
+```markdown
+- **Change:** Only the task decides whether its title is allowed. Adding and renaming a task both ask
+  it.
+- **Why:** Two places now check the title, and they disagree. Adding a task refuses a blank title.
+  Renaming a task accepts one.
+- **Where:**
+  - `lib/add.sh` — `add_task`
+  - `lib/rename.sh` — `rename_task`
+- **Confidence:** medium. Renaming may accept blank titles on purpose, and the code doesn't say.
+- **Risk:** Renaming a task to a blank title would start to be refused.
+```
 
 **Confidence** rests on the evidence, not on how plausible the finding sounds:
 

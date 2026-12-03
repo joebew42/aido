@@ -323,7 +323,16 @@ guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
 skills/1-plan/SKILL.md|show only `## Plan` and `## Design notes`, not the approved specification
 guidelines/systemic-refactoring.md|In chat, a finding is shown as one line: its Change and Why
-guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring - **Why** — what the code shows, and what it costs if it stays
+guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
+guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
+guidelines/systemic-refactoring.md|each sentence holds one idea
+guidelines/systemic-refactoring.md|a file or symbol appears under **Where**, and elsewhere only when the point depends on it
+guidelines/systemic-refactoring.md|it lists no tests, test helpers, method signatures or line numbers
+guidelines/systemic-refactoring.md|Every check that writes or saves a finding follows these rules
+guidelines/systemic-refactoring.md|A finding already saved is left as it is
+guidelines/systemic-refactoring.md|a session that receives a finding from a subagent rewords it when it breaks these rules, keeping its meaning
+guidelines/systemic-refactoring.md|**An example finding:**
+guidelines/language.md|### In a Finding
 guidelines/systemic-refactoring.md|**Where** — `path` — `Symbol`, one line each - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high - **Risk** —
 guidelines/systemic-refactoring.md|These shape the finding and its confidence. They are not written down
 guidelines/systemic-refactoring.md|When the user asks for a finding in full, show every field
