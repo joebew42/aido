@@ -322,7 +322,9 @@ guidelines/language.md|show a short plain-language list of what changed since th
 guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
 skills/1-plan/SKILL.md|show only `## Plan` and `## Design notes`, not the approved specification
-guidelines/systemic-refactoring.md|In chat, a finding is shown as one line: its Change and Why
+guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
+guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
+guidelines/systemic-refactoring.md|the question shows the finding in two lines, as **Showing a finding** describes
 guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
 guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
 guidelines/systemic-refactoring.md|each sentence holds one idea

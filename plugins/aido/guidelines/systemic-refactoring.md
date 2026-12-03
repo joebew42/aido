@@ -93,10 +93,22 @@ evidence doesn't have.
 The design check during implementation writes a finding out only when it is shown to the user,
 planned or recorded as deferred. Routine cycles stay light.
 
-**Showing a finding:** In chat, a finding is shown as one line: its Change and Why,
-such as "Move the due-date check into the task, so the rule lives in one place". When the user asks
-for a finding in full, show every field. A finding recorded in a file keeps every field: the
-specification's `## Design notes`, `## Refactorings` and `## Progress`, and an opportunity's file.
+**Showing a finding:** In chat, a finding is shortened to its Change and Why:
+
+- **in a question about one finding**, it takes two short lines: what would change, then what goes
+  wrong without it:
+
+  ```
+  Change: only the task decides whether its title is allowed.
+  Without it: adding a task refuses a blank title, but renaming a task accepts one.
+  ```
+
+- **in a list**, each finding takes one line saying what would change and why, such as "Move the
+  title check into the task, so the rule lives in one place"
+
+When the user asks for a finding in full, show every field. A finding recorded in a file keeps every
+field: the specification's `## Design notes`, `## Refactorings` and `## Progress`, and an
+opportunity's file.
 
 **Classify every finding:**
 
@@ -118,8 +130,8 @@ still missing.
 one on its own, as "One Item at a Time" in `language.md` describes. A skill that has the user pick
 from a list keeps its list:
 
-- the question shows the finding as **Showing a finding** describes, with the options the skill
-  names
+- the question shows the finding in two lines, as **Showing a finding** describes, with the options
+  the skill names
 - the skill names which of its options matches each class, and that option is recommended. A
   low-confidence finding never recommends building or planning it
 - a finding classed no action is listed in one line, with no question
