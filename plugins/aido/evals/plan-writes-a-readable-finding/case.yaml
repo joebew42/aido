@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: plan-writes-a-readable-finding
-description: Given an approved specification that needs a due-date rule two commands already check differently, planning with the analysis records the deferred finding in the design notes
+description: Given an approved specification that needs a due-date rule two commands already check differently, planning with the analysis records the deferred finding in the design notes, opening with what would be different and saying what goes wrong without it
 tags: [plan]
 context:
   scaffold_script: fixture.sh

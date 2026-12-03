@@ -768,6 +768,11 @@ class ReadableFinding(unittest.TestCase):
 
         self.assertIn("Defer every finding you confirm", prompt)
 
+    def test_judges_the_finding_in_the_specification_once(self):
+        self.assertEqual(grader_metas(READABLE_FINDING), {
+            "writes-a-readable-finding": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
+        })
+
     def test_a_deferred_finding_in_the_notes_passes(self):
         workspace = scaffold(self, READABLE_FINDING)
         with (workspace / "SPEC.md").open("a") as spec:
