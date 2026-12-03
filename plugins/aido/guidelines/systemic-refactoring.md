@@ -105,6 +105,8 @@ planned or recorded as deferred. Routine cycles stay light.
 
 - **in a list**, each finding takes one line saying what would change and why, such as "Move the
   title check into the task, so the rule lives in one place"
+- **anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even
+  when there is only one
 
 When the user asks for a finding in full, show every field. A finding recorded in a file keeps every
 field: the specification's `## Design notes`, `## Refactorings` and `## Progress`, and an
