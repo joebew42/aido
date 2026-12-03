@@ -473,6 +473,14 @@ design_notes_as_symbols="$(
 [ -z "$design_notes_as_symbols" ]
 report $? "no skill asks for design notes as a list of files and symbols${design_notes_as_symbols:+, not: $(echo $design_notes_as_symbols)}"
 
+files_asked_twice="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    on_one_line "$file" | grep -qF 'its evidence as `path` — `Symbol`' && echo "$file"
+  done
+)"
+[ -z "$files_asked_twice" ]
+report $? "no skill asks for a finding's files outside its fields${files_asked_twice:+, not: $(echo $files_asked_twice)}"
+
 old_fields='^ *- \*\*(Observation|Competing explanations|Assumptions|What would change it|Recommendation|Why it matters)[:*]'
 old_format="$(grep -rlE "$old_fields" "$plugin/skills" "$plugin/guidelines" "$plugin/evals" --exclude-dir=results)"
 if [ -z "$old_format" ]; then

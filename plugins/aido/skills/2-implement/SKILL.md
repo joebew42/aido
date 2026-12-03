@@ -419,7 +419,7 @@ The `## Progress` section of `SPEC.md` is a short note for the next session:
   `## Progress`, as "Acceptance in Progress" in "The Specification Structure" describes
 - the key decisions made while building, such as design choices or departures from the specification
 - **Deferred refactorings**, each with every field under **What every finding states** in
-  `systemic-refactoring.md`, its evidence as `path` — `Symbol`, and why it was deferred
+  `systemic-refactoring.md`, and why it was deferred
 - if the user skipped the final design review, say so in plain words: "the final design review was skipped"
 - if the final design review planned refactorings, say so with their codes: "the final design review
   ran and recorded r1, r2"
