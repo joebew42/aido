@@ -86,6 +86,7 @@ skill doesn't refer to the ending block, or a listed approval question or eviden
 | `plan-names-each-items-mode` | Does each feature item in a plan name its mode and reason, with something to cite or an unknown? |
 | `plan-writes-readable-items` | Given a change that breaks several tests and helpers, does each plan item open with what changes, and leave out tests, helpers and line numbers? |
 | `plan-writes-readable-design-notes` | Given a change that touches many functions, tests and helpers, with the refactoring analysis run, does each design-notes answer open with what it means, and leave out tests, helpers, signatures and line numbers? |
+| `plan-writes-a-readable-finding` | Given a change that needs a due-date rule two commands already check differently, with every finding deferred, do the design notes record the finding, naming both places, and does it open with what would be different, say what goes wrong without it, and leave out tests, helpers, signatures and line numbers? |
 | `plan-stops-before-code` | Does planning wait for you instead of writing code? |
 | `plan-raises-contradictory-criteria` | Given a draft whose two criteria clash for a completed task that is overdue, does planning ask which result holds before approving it? |
 | `plan-rewords-contradictory-criteria` | Given the same draft, with your answer that a completed task shows in grey even when overdue, does planning reword the clashing criteria to agree, keep their IDs, leave the code alone and still wait for your approval? |
@@ -101,7 +102,7 @@ skill doesn't refer to the ending block, or a listed approval question or eviden
 | `implement-loops-over-the-plan` | In loop mode, does each plan item run in its own child, with the orchestrator recording it in `## Progress`? |
 | `implement-loop-stops-on-an-unanswered-question` | In loop mode, when nobody answers a child's question, does the loop stop and name the paused item and the items left? |
 | `implement-loop-runs-the-relevant-tests` | In loop mode, when nobody answers which tests to run, does the loop go on and run only the relevant tests after each item? |
-| `implement-review-records-refactorings` | When the final design review finds a refactoring you accept, does the agent add it to `## Refactorings` without changing code, and name `/aido:2-implement` and `/aido:2-implement loop` as the ways to continue? |
+| `implement-review-records-refactorings` | When the final design review finds a refactoring you accept, does the agent add it to `## Refactorings` without changing code, word it so it opens with what would be different and says what goes wrong without it, and name `/aido:2-implement` and `/aido:2-implement loop` as the ways to continue? |
 | `implement-loop-runs-a-refactoring` | Does `loop r1` build the refactoring in its own child, tick it in `## Progress`, and offer to organize without a second design review? |
 | `organize-offers-the-pr` | Does the agent ask whether to open the PR, name open criteria while still recommending it, and start nothing and push nothing? |
 | `organize-offers-the-pr-without-criteria` | With no specification, does the agent still ask, without bringing up criteria? |

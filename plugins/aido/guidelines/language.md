@@ -54,6 +54,18 @@ Before: "- **Existing behaviour and abstractions to reuse:** `lib/tasks.sh` — 
 After: "- **Existing behaviour and abstractions to reuse:** tasks are written in one place, and
 completing writes through it too. `lib/tasks.sh` — `write_tasks`"
 
+### In a Finding
+
+Before: "- **Change:** extract the `[ -n "$2" ]` guard from `add_task(id, title)` in `lib/add.sh`
+(line 14) and its variant in `rename_task` into a shared `title_allowed`, updating
+`test_add_task` and the `seed_tasks` helper.
+- **Why:** duplicated knowledge with divergent enforcement of the title invariant."
+
+After: "- **Change:** Only the task decides whether its title is allowed. Adding and renaming a task
+both ask it.
+- **Why:** Two places now check the title, and they disagree. Adding a task refuses a blank title.
+Renaming a task accepts one."
+
 ### In a PR
 
 Before: "This PR introduces a number of changes aimed at improving the overall experience around

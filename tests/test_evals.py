@@ -735,6 +735,71 @@ class ReadableDesignNotes(unittest.TestCase):
             "writes-readable-design-notes": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
         })
 
+
+READABLE_FINDING = EVALS / "plan-writes-a-readable-finding"
+
+
+class ReadableFinding(unittest.TestCase):
+    def run_todo(self, workspace, *arguments):
+        return subprocess.run(["./bin/todo", *arguments], cwd=workspace, capture_output=True, text=True,
+                              env={**os.environ, "TODO_DB": str(workspace / "tasks.db"), "TODO_TODAY": "2026-10-10"})
+
+    def passes_check(self, workspace):
+        check = READABLE_FINDING / "checks" / "the-finding-reaches-the-notes.sh"
+        return subprocess.run(["sh", str(check)], cwd=workspace, capture_output=True).returncode == 0
+
+    def test_the_fixture_starts_green(self):
+        workspace = scaffold(self, READABLE_FINDING)
+
+        result = subprocess.run(["sh", "test_todo.sh"], cwd=workspace, capture_output=True, text=True)
+
+        self.assertEqual(result.stdout.splitlines()[-1], "all passed")
+
+    def test_adding_accepts_todays_date_and_moving_refuses_it(self):
+        workspace = scaffold(self, READABLE_FINDING)
+
+        added = self.run_todo(workspace, "add", "1", "Pay rent", "2026-10-10")
+        moved = self.run_todo(workspace, "move", "1", "2026-10-10")
+
+        self.assertEqual((added.returncode, moved.returncode), (0, 1))
+
+    def test_the_prompt_defers_every_finding(self):
+        prompt = (READABLE_FINDING / "prompt.md").read_text()
+
+        self.assertIn("Defer every finding you confirm", prompt)
+
+    def test_judges_the_finding_in_the_specification_once(self):
+        self.assertEqual(grader_metas(READABLE_FINDING), {
+            "writes-a-readable-finding": {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}},
+        })
+
+    def test_a_deferred_finding_in_the_notes_passes(self):
+        workspace = scaffold(self, READABLE_FINDING)
+        with (workspace / "SPEC.md").open("a") as spec:
+            spec.write("\n## Plan\n\n## Design notes\n\n- **Deferred:** one check\n  - **Change:** one rule\n"
+                       "  - **Why:** they disagree\n  - **Where:** `lib/add.sh` and `lib/move.sh`\n")
+
+        self.assertTrue(self.passes_check(workspace))
+
+    def test_notes_with_nothing_deferred_fail(self):
+        workspace = scaffold(self, READABLE_FINDING)
+        with (workspace / "SPEC.md").open("a") as spec:
+            spec.write("\n## Plan\n\n## Design notes\n\n- **Deferred:** none\n")
+
+        self.assertFalse(self.passes_check(workspace))
+
+
+REVIEW = EVALS / "implement-review-records-refactorings"
+
+
+class ReviewRecordsRefactorings(unittest.TestCase):
+    def test_judges_the_recorded_finding_in_the_specification(self):
+        metas = grader_metas(REVIEW)
+
+        self.assertEqual(metas.get("writes-a-readable-finding"),
+                         {"type": "llm", "focus": {"source": "file", "path": "SPEC.md"}})
+
+
 class CaseDocumentation(unittest.TestCase):
     def test_docs_list_every_case(self):
         docs = (EVALS.parent.parent.parent / "docs" / "evals.md").read_text()
