@@ -86,6 +86,7 @@ skill doesn't refer to the ending block, or a listed approval question or eviden
 | `plan-names-each-items-mode` | Does each feature item in a plan name its mode and reason, with something to cite or an unknown? |
 | `plan-writes-readable-items` | Given a change that breaks several tests and helpers, does each plan item open with what changes, and leave out tests, helpers and line numbers? |
 | `plan-writes-readable-design-notes` | Given a change that touches many functions, tests and helpers, with the refactoring analysis run, does each design-notes answer open with what it means, and leave out tests, helpers, signatures and line numbers? |
+| `plan-writes-a-readable-finding` | Given a change that needs a due-date rule two commands already check differently, with every finding deferred, do the design notes record the finding, naming both places? |
 | `plan-stops-before-code` | Does planning wait for you instead of writing code? |
 | `plan-raises-contradictory-criteria` | Given a draft whose two criteria clash for a completed task that is overdue, does planning ask which result holds before approving it? |
 | `plan-rewords-contradictory-criteria` | Given the same draft, with your answer that a completed task shows in grey even when overdue, does planning reword the clashing criteria to agree, keep their IDs, leave the code alone and still wait for your approval? |
