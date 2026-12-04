@@ -255,5 +255,25 @@ class StaticChecks(unittest.TestCase):
         self.assertIn("FAIL - 4-open-pr settles the spec after the verification offer, before the push", result.stdout)
 
 
+    def test_the_loop_asking_which_tests_to_run_fails(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "2-implement" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nAsk "Which tests should the loop run after each item?"\n')
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - nothing asks which tests the implementation loop runs, not: plugins/aido/skills/2-implement/SKILL.md", result.stdout)
+
+    def test_the_readme_mentioning_the_loop_test_question_fails(self):
+        copy = self.copy_of_the_repository()
+        readme = copy / "README.md"
+        readme.write_text(readme.read_text() + "\nThe loop asks whether to check each item with the whole test suite or only the relevant tests.\n")
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - nothing asks which tests the implementation loop runs, not: README.md", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
