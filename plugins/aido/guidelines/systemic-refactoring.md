@@ -36,15 +36,6 @@ decides how widely to look before settling the design.
 - a session that receives a finding from a subagent opens the cited files and confirms the finding
   against the current code before relying on it. Each skill says which findings this covers
 
-**Before recording a finding**, weigh it:
-
-- the competing explanations for what the code shows, always including that no change is needed, and
-  what settles each
-- what the finding assumes that the code does not show
-- what evidence would change the conclusion
-
-These shape the finding and its confidence. They are not written down.
-
 **What every finding states**, in short plain sentences:
 
 - **Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be

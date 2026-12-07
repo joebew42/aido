@@ -220,18 +220,12 @@ Keep the **input** explicit (e.g. `completed_at: datetime(2026, 1, 1, 12, utc)`)
 readable, and hardcode only the **expected** serialized value. When you don't know the literal,
 capture it once from the real output and paste it in.
 
-## Avoid Flaky Tests: Precise Assertions Over Partial Matches
+## Precise Assertions Over Partial Matches
 
 **Core Rule:** An assertion must be specific enough to tell the behaviour under test from unrelated
 dynamic data. Before asserting on a short string or number, ask: **"Could this match unrelated
 data?"** IDs, counts, dates, prices, status words ("active", "complete"), generic terms ("test",
 "admin") and timestamps all collide easily.
-
-- **assert on complete, contextual values** rather than fragments
-- **scope assertions** to the relevant region of the interface
-- **control test data**: explicit, deterministic values instead of auto-generated ones
-- **use semantic selectors** (data attributes, IDs, classes) over text matching for dynamic content
-- **write assertions that fail clearly**, so the failure says what matched and where
 
 ```
 # ❌ Flaky - "20" matched the generated list name "List 0020"
@@ -245,6 +239,3 @@ Filter tasks due on day "10"
 Within search results: assert contains "Pay rent — due Oct 10"
 Within search results: assert does NOT contain "Renew passport — due Oct 20"
 ```
-
-A test that sometimes fails on random data is worse than no test: it erodes trust in the whole
-suite.

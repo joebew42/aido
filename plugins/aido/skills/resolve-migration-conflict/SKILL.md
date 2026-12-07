@@ -12,15 +12,6 @@ any migration tool. The commands come from the host repository.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
-## When to Use This Skill
-
-Use this skill when:
-
-- your PR has been open for a while
-- another PR with a migration was merged to main/master
-- after a rebase, a generated schema snapshot conflicts, or your migration is no longer the latest
-- the migration tool reports two migrations at the same position, or more than one "head"
-
 ## Step 0: Learn the Project's Migration Tooling
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Gather the host repository's conventions as
@@ -159,22 +150,3 @@ Once every quality check passes:
    "Pushing Changes" in `git-workflow.md` describes
 3. end as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, also when the
    skill stops early
-
-## Common Issues
-
-**Migration fails after moving it**
-
-- check that nothing taken from the file name, such as a class or module name, changed with the
-  rename
-- check that what your migration depends on, such as tables, columns or other migrations, still
-  exists after main's changes
-
-**Schema snapshot conflicts persist**
-
-- make sure you rolled back **before** rebasing
-- make sure your migration is now truly the latest, or the single head of the chain
-
-**Tests fail after migrating**
-
-- prepare the test database again with the project's command
-- look for tests that depend on migration order or on data the merged migration changed

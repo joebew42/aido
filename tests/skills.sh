@@ -343,7 +343,6 @@ guidelines/systemic-refactoring.md|A finding already saved is left as it is
 guidelines/systemic-refactoring.md|a session that receives a finding from a subagent rewords it when it breaks these rules, keeping its meaning
 guidelines/systemic-refactoring.md|**An example finding:**
 guidelines/systemic-refactoring.md|**Where** — `path` — `Symbol`, one line each - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high - **Risk** —
-guidelines/systemic-refactoring.md|These shape the finding and its confidence. They are not written down
 guidelines/systemic-refactoring.md|When the user asks for a finding in full, show every field
 guidelines/systemic-refactoring.md|A finding recorded in a file keeps every field
 skills/assess-architecture/SKILL.md|one line per candidate, with its size
@@ -726,6 +725,10 @@ one_at_a_time_loaders="$(grep -lF -- '${CLAUDE_PLUGIN_ROOT}/guidelines/asking-on
 $plugin/skills/2-implement/SKILL.md
 $plugin/skills/5-handle-review/SKILL.md" ]
 report $? "only the skills that ask one item at a time load asking-one-at-a-time.md${one_at_a_time_loaders:+, not: $(echo $one_at_a_time_loaders)}"
+
+generic_lore="$(grep -rlE -- 'magic numbers|SOLID|parameter order|parameter object|keep concerns separate|multi-line formatting|^## (Common Issues|When to Use This Skill)$|Before recording a finding|erodes trust|use semantic selectors' "$plugin/skills" "$plugin/guidelines")"
+[ -z "$generic_lore" ]
+report $? "skills and guidelines leave out advice a strong model already knows${generic_lore:+, not: $(echo $generic_lore)}"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do

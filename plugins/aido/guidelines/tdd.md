@@ -22,8 +22,7 @@ A unit, such as a class, a service or a module, is built from its tests.
    changes with `git stash pop`, and confirm they are green again. A new test that still passes
    without the code doesn't test it: fix the test before going on.
 3. **REFACTOR**, once per unit, with all tests green:
-   - check for code smells (magic numbers, duplication), Single Level of Abstraction, SOLID
-     violations and separation of concerns
+   - look for duplication, and for methods that mix levels of abstraction
    - refactor in small steps, running the tests after each
    - commit stand-alone refactoring on its own, with a `refactor:` prefix
 

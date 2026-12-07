@@ -17,7 +17,7 @@ When a feature changes business logic, test each thing at its level:
 ### Architecture
 
 Clean Architecture, Hexagonal Architecture, Crafted Design and Domain-Driven Design make the same
-point. These rules state it once, in Domain-Driven Design words, with SOLID at the class level.
+point. These rules state it once, in Domain-Driven Design words.
 
 Code is split into two areas, held together by the Dependency Rule: **infrastructure** talks to the
 outside world, and **application / domain code** holds what the system does.
@@ -139,7 +139,6 @@ complete_task = CompleteTask(tasks: PostgresqlTaskRepository(), reminders: Queue
 ```
 
 ### Code Quality
-- avoid code smells such as magic numbers
 - follow the Single Level of Abstraction principle:
   - a method works at **one** level of abstraction. Don't mix high-level domain steps with low-level
     mechanics in one method
@@ -147,7 +146,6 @@ complete_task = CompleteTask(tasks: PostgresqlTaskRepository(), reminders: Queue
     domain reader recognizes, not framework or persistence words
   - push low-level details (ORM queries, JSON shaping, HTTP plumbing) **down** into private methods
     whose names state the *intent*
-- keep concerns separate
 - **avoid duplicating logic — search before extracting**: before creating a new service or utility,
   search the domain directory for one that already covers the need. Reuse or extend it rather than
   writing a parallel one
@@ -157,8 +155,6 @@ complete_task = CompleteTask(tasks: PostgresqlTaskRepository(), reminders: Queue
   concept unnamed on purpose: name the thing for the concepts the domain *does* have, or ask the
   team. A plausible term (`work item`, `entity`, `record`) reads as domain language to the next
   person, though nobody agreed to it.
-- **consistent multi-line formatting**: when one of a set of similar one-line definitions (constants,
-  constructor calls) needs to wrap, format them all multi-line the same way
 
 ### Depend on Third-Party Contracts, Not Internals
 
@@ -214,8 +210,6 @@ latest = group_by_list(reject_archived(tasks)).map(newest_task)
 ```
 
 ### Implementation Guidelines
-- **API Design**: keep parameter order consistent, context before specifics
-- **Code Structure**: extract a parameter object when a function takes too many arguments
 - **Existing organization**: follow how the code around the change is organized, even when it
   differs from "Architecture", rather than introducing a new way. Moving it to that model is a
   separate refactoring the user decides on. This covers where things live, not bad habits: new job
