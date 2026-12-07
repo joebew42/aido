@@ -23,8 +23,8 @@ wins:
 5. **Clash** — `SPEC.md` is the repository's own. Ask with `AskUserQuestion`: "This repository
    already has its own `SPEC.md`. Where should the feature specification go?" — options
    **`FEATURE-SPEC.md` (Recommended)** / **Another path**, which the user types. A path outside the
-   root belongs to the repository, as "When the Spec Is Settled" describes. Never write to the
-   repository's own `SPEC.md`
+   root belongs to the repository: no skill asks what happens to it once the feature is done. Never
+   write to the repository's own `SPEC.md`
 
 After a clash, offer to record the choice in the host repository's `CLAUDE.md`, or `AGENTS.md` if
 that is the file it uses, so rule 1 answers it next time. Ask with `AskUserQuestion` — options
@@ -81,8 +81,9 @@ On a leftover:
 
 ### Reading the Approved Specification
 
-Once the commits are organized, the spec file may be reverted or distilled, as "Closing the
-Specification" describes. Read it from where it is now:
+Once the commits are organized, the spec file may be gone: a `revert: docs: feature specification`
+commit removes it, sometimes after its lasting parts are distilled into the docs. Read it from where
+it is now:
 
 - the spec file in the working tree. On an older branch, the path a
   `docs: move feature specification to <path>` commit moved it to
