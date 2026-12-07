@@ -502,11 +502,22 @@ def summarise(runs, arm):
     return summary
 
 
-def recordable(runs, runs_per_arm, arms=PLUGIN_ARMS):
+def planned_runs(cases, arms, runs):
+    """How many times each arm of each case runs: the round builds its jobs from it, and recording checks against it."""
+    return {case.name: {arm.name: runs for arm in arms} for case in cases}
+
+
+def planned_jobs(cases, arms, plans):
+    """Each case's runs, taking turns between its arms."""
+    return [(case, arm, index) for case in cases for index in range(max(plans[case.name].values()))
+            for arm in arms if index < plans[case.name][arm.name]]
+
+
+def recordable(runs, plan):
     """A quick or broken run must not replace the figures the next change gets compared with."""
-    if runs_per_arm < MIN_RUNS_TO_RECORD or not all(run["valid"] for run in runs):
+    if not all(run["valid"] for run in runs):
         return False
-    return all(sum(run["arm"] == arm.name for run in runs) == runs_per_arm for arm in arms)
+    return all(count >= MIN_RUNS_TO_RECORD and sum(run["arm"] == arm for run in runs) == count for arm, count in plan.items())
 
 
 def merge_report(previous, recorded):
@@ -608,19 +619,20 @@ def plugin_version(plugin):
     return json.loads((plugin / ".claude-plugin" / "plugin.json").read_text())["version"]
 
 
-def update_report(results, cases, runs, runs_per_arm, plugin_version, details=None):
+def update_report(results, cases, runs, plans, plugin_version, details=None):
     """Compares the finished runs with the last report, then records each case that may be."""
     path, document, arms = results.path, results.document, results.arms
     previous = json.loads(path.read_text()) if path.is_file() else {}
     recorded = {}
     for case in cases:
         selected = [run for run in runs if run["case"] == case.name]
-        if not recordable(selected, runs_per_arm, arms):
+        plan = plans[case.name]
+        if not recordable(selected, plan):
             print(f"\nNot recording {case.name}: it needs {MIN_RUNS_TO_RECORD} or more valid runs per arm.")
             continue
         recorded[case.name] = {
             "recorded": date.today().isoformat(), "plugin_version": plugin_version,
-            "models": sorted({run["model"] for run in selected if run["model"]}), "runs_per_arm": runs_per_arm,
+            "models": sorted({run["model"] for run in selected if run["model"]}), "runs_per_arm": plan[arms[0].name],
             **{arm.name: summarise(selected, arm.name) for arm in arms}, **(details or {}),
         }
     if not recorded:
@@ -648,7 +660,7 @@ def regrade(output_dir, report_dir):
     summary.write_text(json.dumps(report, indent=2))
     cases = [PLUGIN / "evals" / name for name in names]
     per_arm = report["runs_requested"] // (len(PLUGIN_ARMS) * len(cases))
-    update_report(plugin_results(report_dir), cases, report["runs"], per_arm, report["plugin_version"])
+    update_report(plugin_results(report_dir), cases, report["runs"], planned_runs(cases, PLUGIN_ARMS, per_arm), report["plugin_version"])
     for name, summaries in report["cases"].items():
         print(f"\n{name}")
         for arm, arm_summary in summaries.items():
@@ -709,7 +721,8 @@ def run_round(args, arms, results, details=None):
         print(f"{case.name} [{arm.name} {index}] {describe_run(run)}", flush=True)
         return run
 
-    jobs = [(case, arm, index) for case in cases for index in range(args.runs) for arm in arms]
+    plans = planned_runs(cases, arms, args.runs)
+    jobs = planned_jobs(cases, arms, plans)
     with concurrent.futures.ThreadPoolExecutor(args.concurrency) as pool:
         finished = list(pool.map(attempt, jobs))
     runs = [run for run in finished if run]
@@ -740,7 +753,7 @@ def run_round(args, arms, results, details=None):
     stopped_for_failure = args.stop_at_first_failure and failed.is_set()
     if not args.plugin_dir:
         kept = without_failed_cases(runs, arms) if args.stop_at_first_failure else runs
-        update_report(results, cases, kept, args.runs, report["plugin_version"], details)
+        update_report(results, cases, kept, plans, report["plugin_version"], details)
 
     return 2 if report["runs_skipped"] or stopped_for_failure or any(not run["valid"] for run in runs) else 0
 

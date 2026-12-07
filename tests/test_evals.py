@@ -256,10 +256,10 @@ class Report(unittest.TestCase):
     def test_only_a_full_and_valid_run_of_a_case_may_be_recorded(self):
         runs = [{"case": "a", "arm": arm, "valid": True} for arm in ("with", "without") for _ in range(3)]
 
-        self.assertTrue(evals.recordable(runs, runs_per_arm=3))
-        self.assertFalse(evals.recordable(runs[:1], runs_per_arm=1))
-        self.assertFalse(evals.recordable([*runs[:-1], {"case": "a", "arm": "without", "valid": False}], runs_per_arm=3))
-        self.assertFalse(evals.recordable(runs[:-1], runs_per_arm=3))
+        self.assertTrue(evals.recordable(runs, {"with": 3, "without": 3}))
+        self.assertFalse(evals.recordable(runs[:1], {"with": 1, "without": 1}))
+        self.assertFalse(evals.recordable([*runs[:-1], {"case": "a", "arm": "without", "valid": False}], {"with": 3, "without": 3}))
+        self.assertFalse(evals.recordable(runs[:-1], {"with": 3, "without": 3}))
 
     def test_markdown_shows_each_case(self):
         text = evals.render_report({"a": case_entry(0.75)})
@@ -304,7 +304,7 @@ class Report(unittest.TestCase):
             results = evals.Results(root / "comparison.json", document, ("<!-- b:start -->", "<!-- b:end -->"), arms)
 
             with mock.patch("builtins.print"):
-                evals.update_report(results, [Path("a")], runs, 3, "4.7.0", {"baseline_ref": "main", "baseline_version": "4.6.0"})
+                evals.update_report(results, [Path("a")], runs, {"a": {"current": 3, "baseline": 3}}, "4.7.0", {"baseline_ref": "main", "baseline_version": "4.6.0"})
 
             entry = json.loads(results.path.read_text())["a"]
             self.assertEqual((entry["baseline_ref"], entry["baseline_version"]), ("main", "4.6.0"))
@@ -985,6 +985,29 @@ class CutOffRuns(unittest.TestCase):
         interrupted = evals.was_cut_off({"type": "result", "subtype": "error_during_execution"})
 
         self.assertEqual((cut_off, finished, interrupted), (True, False, False))
+
+
+class PlannedRuns(unittest.TestCase):
+    def test_every_arm_of_every_case_runs_the_requested_number_of_times(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 3)
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 3}, "b": {"with": 3, "without": 3}})
+
+    def test_the_round_runs_each_arm_as_often_as_its_plan_says(self):
+        root = stand_in_project(self)
+        plans = {"a-case": {"with": 1, "without": 2}}
+
+        with mock.patch.object(evals, "planned_runs", return_value=plans):
+            _, summary, _ = run_main(root, "--concurrency", "6")
+
+        arms = sorted(run["arm"] for run in summary["runs"])
+        self.assertEqual(arms, ["with", "without", "without"])
+
+    def test_recording_needs_every_arm_to_have_made_its_planned_runs(self):
+        runs = [{"case": "a", "arm": "with", "valid": True}] + [{"case": "a", "arm": "without", "valid": True}] * 3
+
+        self.assertFalse(evals.recordable(runs, {"with": 3, "without": 3}))
+        self.assertTrue(evals.recordable(runs * 3, {"with": 3, "without": 9}))
 
 
 class StoppingAtTheFirstFailure(unittest.TestCase):
