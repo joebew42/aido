@@ -475,6 +475,7 @@ skills/multi-phase-sync/SKILL.md|Should I update the main plan PR's description?
 skills/multi-phase-sync/SKILL.md|Should I change the specification?" — options **Change it** / **Leave it**
 skills/multi-phase-sync/SKILL.md|commit it as `docs: update feature specification`, and run `git push origin <main_plan_branch>`
 skills/multi-phase-sync/SKILL.md|Every phase is merged. Should I close the main plan PR?" — options **Close it** / **Leave it open**
+guidelines/code-standards.md|Each automatable acceptance criterion gets its own acceptance test, as "The Modes" in `tdd.md` says
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -546,6 +547,9 @@ for skill in "$plugin"/skills/*/SKILL.md; do
     report $? "$name refines a draft and loads $guideline"
   done
 done
+
+! grep -rniF 'rather than adding new' "$plugin/skills" "$plugin/guidelines"
+report $? "no guideline tells agents to avoid new integration tests"
 
 search_warnings="$(grep -rlF -- '--search`' "$plugin/skills" "$plugin/guidelines")"
 [ "$search_warnings" = "$plugin/guidelines/git-workflow.md" ]

@@ -8,8 +8,9 @@ When a feature changes business logic, test each thing at its level:
 
 - **unit tests** cover the logic being changed, directly on the method, class or function: its edge
   cases, validation and business rules
-- **integration or request tests** document the end-to-end behaviour through the full flow. Update
-  the existing ones rather than adding new ones, and don't repeat unit-level assertions in them
+- **integration or request tests** document the end-to-end behaviour through the full flow. Don't
+  repeat unit-level assertions in them. Each automatable acceptance criterion gets its own acceptance
+  test, as "The Modes" in `tdd.md` says
 
 ## Design Principles
 
