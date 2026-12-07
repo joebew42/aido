@@ -221,3 +221,37 @@ AC9, AC14 and AC15 are dropped, so no item serves them.
 - **Enabling refactorings (planned):** items 1 to 4.
 - **Deferred:** none
 - **Open questions:** none
+
+## Progress
+
+- [x] 1. refactor: one place decides each case's runs
+  - `planned_runs` in `tests/evals.py` returns each case's runs per arm
+  - `planned_jobs` builds the round's jobs from that plan, taking turns between arms as before
+  - `recordable` checks a case's runs against its plan; `update_report` and `regrade` take the plans
+  - a recorded case's `runs_per_arm` is the measured arm's planned count, today equal to `--runs`
+- units remaining: plan items 2 to 20
+
+### Acceptance
+
+- AC1: unchecked
+- AC2: unchecked
+- AC3: unchecked
+- AC4: unchecked
+- AC5: unchecked
+- AC6: unchecked
+- AC7: unchecked
+- AC8: unchecked
+- AC10: unchecked
+- AC11: unchecked
+- AC12: unchecked
+- AC13: unchecked
+- AC16: unchecked
+- AC17: unchecked
+- AC18: unchecked
+- AC19: unchecked
+- AC20: unchecked
+- AC21: unchecked
+- AC22: unchecked
+- AC23: unchecked
+- AC24: unchecked
+- AC25: unchecked
