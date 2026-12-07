@@ -63,12 +63,12 @@ class StaticChecks(unittest.TestCase):
 
     def test_a_removed_approval_question_fails(self):
         copy = self.copy_of_the_repository()
-        self.replace_in(copy / "plugins" / "aido" / "skills" / "1-plan" / "SKILL.md", '"Is the plan approved?"', '"Good?"')
+        self.replace_in(copy / "plugins" / "aido" / "guidelines" / "planning-approvals.md", '"Is the plan approved?"', '"Good?"')
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - skills/1-plan/SKILL.md keeps: Is the plan approved?", result.stdout)
+        self.assertIn("FAIL - guidelines/planning-approvals.md keeps: Is the plan approved?", result.stdout)
 
     def test_a_removed_evidence_rule_fails(self):
         copy = self.copy_of_the_repository()

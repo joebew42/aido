@@ -25,7 +25,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 - load `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`,
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` and
   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
 - gather the host repository's conventions as
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes
@@ -176,8 +177,8 @@ normally inside-out, citing the original work>
 
 - refine it with the user as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes,
   alignment check included. Don't ask about the enabling refactoring analysis
-- propose the plan and **wait for explicit approval**, as "Approve the plan" in `/aido:1-plan` Step 6
-  does. Leave its question on how to continue to Step 6 below. Update the draft with any changes the
+- propose the plan and **wait for explicit approval**, as "Approve the Plan" in `planning-approvals.md`
+  describes. Leave its question on how to continue to Step 6 below. Update the draft with any changes the
   user asks for
 - once approved, move it with `mv SPEC.draft.md SPEC.md`. Then follow "The Specification File" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` for the draft
@@ -186,9 +187,9 @@ normally inside-out, citing the original work>
 
 ## Step 6: Hand Off
 
-Tell the user the branch is ready. Then ask "Choose how to continue" from Step 6 of
-`${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` with `AskUserQuestion`, and go on as its Step 8 and
-**Hand-off Outcomes** in `git-workflow.md` do. Ask nothing else about the hand-off.
+Tell the user the branch is ready. Then ask the question in "Choose How to Continue" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` with `AskUserQuestion`, and go on as its
+"Hand Off" describes. Ask nothing else about the hand-off.
 
 In carry-over mode, leave out **Implement in a worktree**, and keep **Implement in a fresh context**.
 The uncommitted original changes live in this working directory, and only the fresh context stays in

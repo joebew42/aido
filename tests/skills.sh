@@ -106,7 +106,7 @@ while IFS='|' read -r file phrase; do
   on_one_line "$plugin/$file" | grep -qF "$phrase"
   report $? "$file keeps: $phrase"
 done <<'EOF_PHRASES'
-skills/1-plan/SKILL.md|Is the plan approved?
+guidelines/planning-approvals.md|Is the plan approved?
 skills/1-plan/SKILL.md|ready to become `SPEC.md`
 skills/1-plan/SKILL.md|Do NOT move to Step 7 without approval
 skills/1-plan/SKILL.md|Do NOT implement anything in this skill
@@ -151,10 +151,10 @@ skills/stabilize/SKILL.md|options **Plan the phases now** / **Stop here**
 skills/stabilize/SKILL.md|run `/aido:multi-phase-plan` later, not `/aido:1-plan`
 skills/stabilize/SKILL.md|or a draft spec to rebuild it in phases
 skills/stabilize/SKILL.md|or, in phases, only `SPEC.draft.md`. It builds nothing
-skills/multi-phase-plan/SKILL.md|"Approve the draft" in `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md`
+skills/multi-phase-plan/SKILL.md|"Approve the Draft" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`
 skills/multi-phase-plan/SKILL.md|refine it as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes
 skills/multi-phase-plan/SKILL.md|**`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, and go on at "Get the GitHub Issue", then propose the phases
-skills/multi-phase-plan/SKILL.md|**neither exists** → write `SPEC.draft.md` from one of the sources "Standalone Project Flow" in `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` offers
+skills/multi-phase-plan/SKILL.md|**neither exists** → write `SPEC.draft.md` from one of the sources "Where the Draft Comes From" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` offers
 skills/multi-phase-plan/SKILL.md|the acceptance criteria each phase delivers, by ID
 skills/multi-phase-plan/SKILL.md|when `SPEC.md` has a `## Design decision`, the phases follow its chosen approach
 skills/multi-phase-plan/SKILL.md|Update `SPEC.md` only with the user's agreement
@@ -254,7 +254,8 @@ guidelines/copilot-cli.md|The first time a skill shows a document, such as a dra
 guidelines/copilot-cli.md|`create` never overwrites
 skills/1-plan/SKILL.md|Launch it even when the change looks small
 skills/1-plan/SKILL.md|Before anything else in this step, read `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`
-skills/1-plan/SKILL.md|has no route to choose. Show the draft, whole the first time, as "Showing What Changed"
+skills/1-plan/SKILL.md|has no route to choose. Approve it as "Approve the Draft"
+guidelines/planning-approvals.md|Show the draft, whole the first time, as "Showing What Changed"
 skills/1-plan/SKILL.md|Show the draft, whole the first time, as "Showing What Changed" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, and say whether
 skills/1-plan/SKILL.md|Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded
 guidelines/specification.md|An item is done only when its line is ticked
@@ -329,7 +330,7 @@ guidelines/language.md|`(enabling)`, `r1`, `inside-out`
 guidelines/language.md|show a short plain-language list of what changed since the user last saw it
 guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
-skills/1-plan/SKILL.md|show only `## Plan` and `## Design notes`, not the approved specification
+guidelines/planning-approvals.md|show only `## Plan` and `## Design notes`, not the approved specification
 guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
 guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
@@ -382,7 +383,7 @@ guidelines/github-issues.md|When the points come from a PR, the issue in its `Cl
 guidelines/github-issues.md|## Report the Result
 guidelines/github-issues.md|Report each issue opened or commented on, with its URL, and each point skipped, with the issue it duplicates
 skills/4-open-pr/SKILL.md|"Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
-skills/1-plan/SKILL.md|**Implement in a fresh context**
+guidelines/planning-approvals.md|**Implement in a fresh context**
 guidelines/git-workflow.md|finish this skill's own work, including its commits, start nothing, and tell the user to run `/clear`, then the next skill
 guidelines/git-workflow.md|The fresh-context option carries the recommendation whenever continuing would, and is not recommended when continuing isn't
 skills/stabilize/SKILL.md|keep **Implement in a fresh context**

@@ -14,8 +14,9 @@ tracks its progress.
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`
-and `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`.
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` and
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -36,14 +37,14 @@ describes. Otherwise:
 
 - **`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, and go
   on at "Get the GitHub Issue", then propose the phases
-- **only `SPEC.draft.md` exists** → have the user approve it as "Approve the draft" in
-  `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` describes. Then refine it as
+- **only `SPEC.draft.md` exists** → have the user approve it as "Approve the Draft" in
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes. Then refine it as
   `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes, with numbered acceptance criteria
   for the whole feature, and don't ask about the enabling refactoring analysis. Then move it with
   `mv SPEC.draft.md SPEC.md`
-- **neither exists** → write `SPEC.draft.md` from one of the sources "Standalone Project Flow" in
-  `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` offers: a GitHub issue, the user writing it, or a
-  conversation. Then go on as above
+- **neither exists** → write `SPEC.draft.md` from one of the sources "Where the Draft Comes From" in
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` offers: a GitHub issue, the user writing
+  it, or a conversation. Then go on as above
 
 **BEFORE creating the multi-phase PR, review and finish the `SPEC.md` file.**
 

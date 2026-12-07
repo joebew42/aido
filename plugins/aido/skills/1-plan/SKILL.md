@@ -10,8 +10,9 @@ disable-model-invocation: false
 Turn a feature or phase into an approved specification and plan in `SPEC.md`. Then hand off to
 `/aido:2-implement`.
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before asking how to continue in Step 6. It
-holds the rules for branch names, the spec commit and hand-offs.
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`, which holds the questions that approve
+each stage and choose how to continue. Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before
+asking how to continue in Step 6. It holds the rules for branch names, the spec commit and hand-offs.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -115,30 +116,14 @@ On a leftover spec, stop before anything below, as "A Leftover Spec" in
 
 ### Standalone Project Flow
 
-`AskUserQuestion`: "Where should the feature specification come from?" — options:
-
-- **GitHub Issue** — ask for the issue link, read it with `gh issue view <NUMBER>`, and write
-  `SPEC.draft.md` from it, with the issue reference
-  (`GitHub Issue: [github repository link]/#NUMBER`)
-- **Write it myself** — ask the user to create `SPEC.draft.md`, and wait until they say it is ready
-- **Start from a conversation** — interview the user, as "Interview the user" below describes, and
-  write `SPEC.draft.md`
-
-#### Interview the user
-
-1. Ask in free text what they want to change, and why
-2. Ask follow-up questions in groups with `AskUserQuestion`, with the likely answers as options. When
-   the code can answer a question, read the code instead
-3. Stop once nothing blocks the draft. Refining comes later. Write what you learned into
-   `SPEC.draft.md`, in the user's words where they work, then continue as for the other options
+Ask where the draft comes from, as "Where the Draft Comes From" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes.
 
 ### Approve the draft
 
-A phase of a multi-phase project has no route to choose. Show the draft, whole the first time, as
-"Showing What Changed" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then `AskUserQuestion`: "Is this draft the right starting point? If so, I'll refine it with you next." —
-options **Approve the draft** (continue at Step 3) / **I'll edit it first** (wait for the user, then
-ask again) / **Cancel** (stop, and leave the draft in place).
+A phase of a multi-phase project has no route to choose. Approve it as "Approve the Draft" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes, and continue at Step 3 on
+**Approve the draft**.
 
 ### Approve the draft and choose the route
 
@@ -187,7 +172,8 @@ except Step 5.5. Don't ask about the enabling refactoring analysis.
      - **Approve — move it to SPEC.md** — continue with the checks below
      - **Change it** — ask what to change, update the draft, and ask again
      - **Plan it fully** — see "Moving to the full route" below
-   - the question from "Choose how to continue" in Step 6. Its answer counts only on approval
+   - the question from "Choose How to Continue" in
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`. Its answer counts only on approval
 
 On approval:
 
@@ -346,36 +332,16 @@ modes each feature item needs.
   such as when the code rules the approach out, raise it as below
 - if planning shows the specification is wrong or incomplete, ask with `AskUserQuestion`. Update
   `SPEC.md` only with the user's agreement
-- ask for approval as "Approve the plan" below describes. Do NOT move to Step 7 without approval
+- ask for approval as "Approve the Plan" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`
+  describes. Do NOT move to Step 7 without approval
 - once the plan is approved, park each deferred finding, as **Parking an opportunity** in
   `systemic-refactoring.md` describes
-
-### Approve the plan
-
-The specification is already approved, so show only `## Plan` and `## Design notes`, not the approved
-specification. Show each finding in the notes as **Showing a finding** in `systemic-refactoring.md`
-describes. After a change, show what changed, as "Showing What Changed" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then ask two questions in one
-`AskUserQuestion` call:
-
-- "Is the plan approved?" — options **Approve the plan** / **Change it** (ask what to change, update
-  `SPEC.md`, and ask again)
-- the question below. Its answer counts only on approval
 
 ### Choose how to continue
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded. Steps 7 and 8
-follow its rules for branch names, the spec commit and hand-offs.
-
-"Once it is approved, how should we continue?" — options:
-
-- **Implement in a fresh context** (recommended) — commit the specification, so implementing starts
-  without the planning conversation
-- **Implement here** — start `/aido:2-implement` in this directory
-- **Implement in a worktree** — a separate working copy, so this directory stays free for other work
-- **Stop here** — commit the specification and go no further
-
-Step 8 acts on the answer.
+follow its rules for branch names, the spec commit and hand-offs. Step 8 acts on the answer to "Choose
+How to Continue" in `planning-approvals.md`.
 
 ## Step 7: Prepare the Feature Branch
 
@@ -401,19 +367,8 @@ Go on only when all of these hold:
 
 ## Step 8: Hand Off
 
-The branch exists and the specification is committed. Continue as the user chose in "Choose how to
-continue", without asking again:
-
-- **Implement in a fresh context** → as **Hand-off Outcomes** in `git-workflow.md` describes
-- **Implement here** → start `/aido:2-implement`, as **Hand-off Outcomes** in `git-workflow.md`
-  describes
-- **Implement in a worktree**:
-  1. A branch can be checked out in only one place, so switch this directory back to the default
-     branch: `git switch <default-branch>`
-  2. Create a worktree from the feature branch: `git worktree add ../<repo-name>-<branch-slug> <branch-name>`
-  3. Tell the user the worktree path
-  4. Tell them to open that directory and run `/aido:2-implement` there, then stop
-- **Stop here**, or no answer → as **Hand-off Outcomes** in `git-workflow.md` describes
+The branch exists and the specification is committed. Continue as the user chose, as "Hand Off" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes.
 
 ## STOP — Skill Complete
 
