@@ -490,6 +490,11 @@ skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" —
 skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
 guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
 skills/assess-architecture/SKILL.md|Fill its **Category** from the candidate's
+skills/2-implement/SKILL.md|as "`outside-in`" in `tdd.md` describes
+skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` describes
+skills/2-implement/SKILL.md|in small steps, as **REFACTOR** in `tdd.md` describes
+guidelines/tdd.md|confirm it fails for the right reason: the behaviour is missing, not the test broken
+guidelines/tdd.md|It doesn't count as one of the inner loop's failing tests
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -729,6 +734,10 @@ report $? "only the skills that ask one item at a time load asking-one-at-a-time
 generic_lore="$(grep -rlE -- 'magic numbers|SOLID|parameter order|parameter object|keep concerns separate|multi-line formatting|^## (Common Issues|When to Use This Skill)$|Before recording a finding|erodes trust|use semantic selectors' "$plugin/skills" "$plugin/guidelines")"
 [ -z "$generic_lore" ]
 report $? "skills and guidelines leave out advice a strong model already knows${generic_lore:+, not: $(echo $generic_lore)}"
+
+implement_restates_tdd="$(on_one_line "$plugin/skills/2-implement/SKILL.md" | grep -oE 'connect the first slice through the real entry point|keep it red while the units behind it grow|with the tests green after each|running the relevant tests after each')"
+[ -z "$implement_restates_tdd" ]
+report $? "2-implement points to tdd.md instead of restating it${implement_restates_tdd:+, not: $(echo $implement_restates_tdd)}"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do

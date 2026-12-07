@@ -47,8 +47,10 @@ the existing code or contract it conforms to. Otherwise the plan names the unkno
 when the plan rests on something nobody has run. Mocks written from the plan agree with it even when
 it is wrong, so a bad assumption would show only at the end, after the other layers were built on it.
 
-In every mode, an automatable criterion gets an acceptance test at the boundary, written first. It
-stays red as the goal post while the units behind it grow.
+In every mode, an automatable criterion gets an acceptance test at the boundary, written first. Run
+it, and confirm it fails for the right reason: the behaviour is missing, not the test broken. It stays
+red as the goal post while the units behind it grow. It doesn't count as one of the inner loop's
+failing tests.
 
 ### Step Size
 

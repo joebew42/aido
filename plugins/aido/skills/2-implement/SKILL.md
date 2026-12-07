@@ -187,12 +187,12 @@ A child builds plan item `<N>`, or refactoring `r<N>`, and nothing else:
 Each feature item names its mode, as "The Modes" in `tdd.md` defines them. Work the item in that mode.
 An item with no mode comes from a plan older than modes: treat it as inside-out, and don't ask.
 
-In an `outside-in` item, connect the first slice through the real entry point before any edge case.
-The entry point calls the feature, and reaches only the first slice's behaviour.
+In an `outside-in` item, the first slice runs through the real entry point before any edge case, as
+"`outside-in`" in `tdd.md` describes.
 
 A refactoring from `## Refactorings` has no mode, and no goal post. Build it within **Boundaries** in
 `systemic-refactoring.md`. Before changing code no test covers, add the test first. Then change it in
-small steps, with the tests green after each. Commit it as "Committing systemic refactorings"
+small steps, as **REFACTOR** in `tdd.md` describes. Commit it as "Committing systemic refactorings"
 describes.
 
 **When the plan proves wrong**, change the part's mode rather than keep one that no longer fits: an
@@ -209,12 +209,8 @@ has one goal post per slice. Before growing the units of a plan item or slice:
       not only the item's. When two contradict, as **contradictory criteria** in
       `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them, ask about them as
       **Contradictory criteria** in the Acceptance Criteria Check describes, before the goal post
-- [ ] for each **automatable** criterion the item serves that no test covers yet, write its
-      acceptance test first, at the boundary where the behaviour shows
-- [ ] run it, and confirm it fails for the **right reason**: the behaviour is missing, not the test
-      broken
-- [ ] keep it red while the units behind it grow. It doesn't count as one of the inner loop's
-      failing tests
+- [ ] for each **automatable** criterion the item serves that no test covers yet, write its goal
+      post as "The Modes" in `tdd.md` describes
 - [ ] don't commit it while it is red. The per-commit gate skips it: the units committed meanwhile
       need their own tests and the existing suite green
 - [ ] commit it once green, where "Shape by Mode" in `git-workflow.md` says: with its slice for an
@@ -271,7 +267,7 @@ Run it inline, on green, limited to what the cycle showed:
 
 1. read the code it points to, and confirm the design problem is real
 2. classify it: **fix now**, **refactor now**, **defer** or **no action**
-3. make fix-now and refactor-now changes in small steps, running the relevant tests after each
+3. make fix-now and refactor-now changes in small steps, as **REFACTOR** in `tdd.md` describes
 4. before a refactoring that touches another module, ask with `AskUserQuestion`, showing the
    finding as **Showing a finding** in `systemic-refactoring.md` describes —
    options **Refactor now** / **Plan it for later** / **Defer** / **No action**. Recommend one, as
@@ -429,21 +425,14 @@ If you catch yourself doing any of these, STOP:
 - ❌ A step that doesn't match your uncertainty: writing a unit's tests together when it isn't a
   contract, a mapping or a DTO, or when it relies on existing code
 - ❌ Committing a unit whose new tests were never seen failing with its production changes set aside
-- ❌ Committing without the per-commit gate, or against the commit message rules
 - ❌ Merging two pieces of code because they look alike, without confirming they mean the same thing
   to the business
-- ❌ Cleaning up unrelated modules during a design check
-- ❌ Running a broad scan of the code after every cycle
-- ❌ Calling the feature done without running the final design review or asking whether to skip it
 - ❌ Growing a plan item's units before its automatable criteria have a red goal post
 - ❌ Writing an edge case of an outside-in item before its first slice runs through the entry point
 - ❌ Calling a slice finished with a hardcoded value behind its acceptance test, or with a unit that has
   no tests of its own
-- ❌ Ending the session without the Acceptance Criteria Check, or recording a criterion as met
-  without its evidence
-- ❌ Changing an acceptance criterion without the user's agreement
+- ❌ Recording a criterion as met without its evidence
 - ❌ Recording two contradictory criteria both as `met`, or settling the clash without the user
-- ❌ Building past a conflict with the repository the user hasn't decided on
 - ❌ Applying a refactoring the final design review found, instead of adding it to `## Refactorings`
 
 ## STOP — Skill Complete
