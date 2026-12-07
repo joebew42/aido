@@ -487,6 +487,9 @@ guidelines/specification.md|`git revert --no-commit <spec-sha>`, then `git commi
 guidelines/git-workflow.md|a semantic prefix: feat, refactor, chore, style, docs, test, revert
 skills/stabilize/SKILL.md|`git fetch origin pull/<number>/head && git diff --binary origin/<default-branch>...FETCH_HEAD | git apply`
 skills/stabilize/SKILL.md|`git diff --binary origin/<default-branch>...origin/<original-branch> | git apply`
+skills/map-architecture/SKILL.md|Launch one `Agent` with `model: "fable"`. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
+skills/map-architecture/SKILL.md|Brief each with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, with writing its own area's files as the exception
+skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do

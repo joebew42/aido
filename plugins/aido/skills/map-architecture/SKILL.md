@@ -39,7 +39,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ### 2a. Discover the areas — `fable` subagent
 
-Launch one `Agent` with `model: "fable"`. Brief it to:
+Launch one `Agent` with `model: "fable"`. Brief it with "The Shared Brief" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, and to:
 
 - survey the directory tree and namespaces, and the repo's `CLAUDE.md` and `AGENTS.md` files. Read
   no file bodies, apart from a small sample to confirm what a directory holds
@@ -61,8 +62,13 @@ describes, and ask again. Everything else builds on the areas, so a person check
 
 ### 2c. Catalogue each area — `sonnet` subagents
 
-Launch one `Agent` per area with `model: "sonnet"`, in parallel. Brief each with:
+Launch one `Agent` per area with `model: "sonnet"`, in parallel. Brief each with "The Shared Brief"
+in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, with writing its own area's files as the
+exception, and:
 
+- "Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in
+  full. The area file format names the roles from the first, and holds descriptions to the bar of
+  the second
 - the area's name, responsibility and paths, and the full area list, so it knows what belongs
   elsewhere
 - the area file format and rules from **Index Location and Shape** in `architecture-index.md`,
