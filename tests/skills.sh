@@ -483,6 +483,8 @@ skills/4-open-pr/SKILL.md|**a PR exists** → `gh pr edit <NUMBER> --title "<tit
 skills/3-organize-commits/SKILL.md|as "Rebuilding Without an Interactive Rebase" in `git-workflow.md` describes, with `git merge-base HEAD origin/<default-branch>` as the base
 skills/3-organize-commits/SKILL.md|When `git diff <old-tip> HEAD` prints anything, the code changed while the commits moved. Stop, show the user the difference
 skills/3-organize-commits/SKILL.md|ask the user to run the interactive rebase themselves
+guidelines/specification.md|`git revert --no-commit <spec-sha>`, then `git commit -m "revert: docs: feature specification"`
+guidelines/git-workflow.md|a semantic prefix: feat, refactor, chore, style, docs, test, revert
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do

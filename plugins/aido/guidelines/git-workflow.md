@@ -25,7 +25,7 @@ references and the comment clean-up still apply to each of its commits.
 ### Commit Message Format
 
 - always lower case
-- a semantic prefix: feat, refactor, chore, style, docs, test
+- a semantic prefix: feat, refactor, chore, style, docs, test, revert
 - `test` for a change that touches only test files
 - a subject line only, with no body
 - no reference to Claude Code

@@ -429,7 +429,10 @@ options:
 
 The answer gives the last commits:
 
-- **revert** → `revert: docs: feature specification`
+- **revert** → `revert: docs: feature specification`, made with
+  `git revert --no-commit <spec-sha>`, then `git commit -m "revert: docs: feature specification"`.
+  `<spec-sha>` is the commit found by rule 2 of "The Specification File". Git's own subject,
+  `Revert "..."`, breaks the commit message format, so never let `git revert` commit
 - **distil** → write the distilled text, then show it whole and ask with `AskUserQuestion` —
   options **Approve it** / **Adjust it** / **Revert only**, so the user approves it before it is
   committed. In the same call, ask whether to include the acceptance criteria — options **Leave them
