@@ -11,6 +11,10 @@ is done. A fact about the code you just wrote is not one, however hard-won it fe
 files are read before every task, so each addition costs attention forever: a weak rule dilutes the
 strong ones around it. Treat "nothing to add" as success, and say so in one line.
 
+## Contents
+
+- Process
+
 ## Process
 
 1. **Analyze the review comments and the fixes they led to.** Look for coding patterns, naming

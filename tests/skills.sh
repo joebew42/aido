@@ -279,7 +279,7 @@ guidelines/specification-structure.md|`- [x] r1. <title>`
 guidelines/specification-structure.md|opens with one plain sentence saying what changes, before its mode
 guidelines/specification-structure.md|names a file or symbol only when the item depends on it
 guidelines/specification-structure.md|lists no tests to update, helper names or line numbers
-guidelines/specification-structure.md|### Design Notes
+guidelines/specification-structure.md|## Design Notes
 guidelines/specification-structure.md|each answer opens with one plain sentence saying what it means for the change
 guidelines/specification-structure.md|names a file or symbol only when the build depends on it
 guidelines/specification-structure.md|lists no tests to update, test helpers, method signatures or line numbers
@@ -329,7 +329,7 @@ skills/deliberate/SKILL.md|**the draft has no `## Design decision`** → add it 
 skills/deliberate/SKILL.md|**the draft already has a `## Design decision`** → replace that section, and leave the rest of the draft as it is
 skills/deliberate/SKILL.md|Ask nothing more
 guidelines/specification-structure.md|<added before planning, when the user approves a design>
-guidelines/specification-structure.md|### Design Decision
+guidelines/specification-structure.md|## Design Decision
 guidelines/specification-structure.md|A phase draft keeps the four fields, each cut to what that phase builds
 guidelines/specification-structure.md|When the decision can't be split by phase, the phase draft copies it whole
 skills/1-plan/SKILL.md|carry over any `## Design decision`, cut to this phase, as "Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
@@ -822,6 +822,19 @@ done
 # macOS sed rejects GNU's `sed -i` form and `\n` in a replacement. `perl -pi` works on both.
 ! grep -rnIE --exclude=skills.sh --exclude-dir=__pycache__ --exclude-dir=results '\bsed -i\b' "$root/tests" "$root/plugins/aido/evals"
 report $? "tests and eval fixtures edit files in place with perl -pi"
+
+for guideline in "$plugin"/guidelines/*.md; do
+  [ "$(wc -l < "$guideline")" -gt 100 ] || continue
+  sections="$(awk '/^```/ { fenced = !fenced } !fenced && sub(/^## /, "")' "$guideline")"
+  [ "$(head -n 1 <<< "$sections")" = 'Contents' ]
+  report $? "guidelines/$(basename "$guideline") opens with its contents"
+
+  contents="$(sed -n '/^## Contents$/,/^## /{/^- /p;}' "$guideline")"
+  while IFS= read -r section; do
+    grep -qxF -- "- $section" <<< "$contents"
+    report $? "guidelines/$(basename "$guideline") lists $section in its contents"
+  done < <(grep -vxF 'Contents' <<< "$sections")
+done
 
 if [ "$failures" -eq 0 ]; then
   echo "all passed"

@@ -5,6 +5,10 @@ each. `/aido:map-architecture` builds and refreshes it. Planning, implementation
 `/aido:assess-architecture` read it. The index is only a map: the code is the truth, and every reader
 checks what it reads against the code.
 
+## Contents
+
+- Index Location and Shape
+
 ## Index Location and Shape
 
 ```

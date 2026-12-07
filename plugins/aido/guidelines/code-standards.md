@@ -1,5 +1,10 @@
 # Code Standards
 
+## Contents
+
+- Development Approach
+- Design Principles
+
 ## Development Approach
 
 ### Testing Strategy: Unit vs Integration Tests

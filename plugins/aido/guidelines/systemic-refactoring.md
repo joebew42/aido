@@ -16,6 +16,19 @@ the user. The design check during a cycle is part of the cycle.
 It works with any testing strategy: the strategy decides how to discover behaviour, and this check
 decides how widely to look before settling the design.
 
+## Contents
+
+- What it looks for
+- Evidence before action
+- What every finding states
+- An example finding
+- Confidence
+- Showing a finding
+- Classify every finding
+- Parking an opportunity
+- Boundaries
+- Stop searching
+
 **What it looks for**, each judged by the rule in `code-standards.md` that defines it:
 
 - **duplicated knowledge** — another module enforces the same business rule or invariant → "avoid

@@ -4,6 +4,16 @@ Write so a person understands it on first read. This covers everything a person 
 their options, answers, summaries and status updates in chat, specifications, PRs, issues and
 reports.
 
+## Contents
+
+- How to Write
+- Examples
+- Use Plain Words, Not Workflow Terms
+- Asking Questions
+- Showing What Changed
+- Ending a Skill
+- Shorter Must Not Lose Meaning
+
 ## How to Write
 
 - **Say what happened, then the result.** Start with the answer, the decision or the outcome.

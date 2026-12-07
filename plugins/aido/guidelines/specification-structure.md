@@ -3,6 +3,22 @@
 Every skill that writes a specification uses this structure, and every skill that reads one relies
 on it. Skills point here rather than restating it.
 
+## Contents
+
+- The Template
+- Acceptance Criteria
+- Alignment Decisions
+- Design Decision
+- Plan Items
+- Design Notes
+- Refactorings
+- Acceptance in Progress
+- Items in Progress
+- Modes and Slices in Progress
+- Specifications Without Acceptance Criteria
+
+## The Template
+
 ```markdown
 # <descriptive title>
 
@@ -67,7 +83,7 @@ where the original work came from. The required sections keep their names and or
 sentences each, and may run over when the content needs it. File names and symbols stay in the plan,
 unless a criterion is about that file.
 
-### Acceptance Criteria
+## Acceptance Criteria
 
 - number them `AC1`, `AC2`, … in order. An ID is never renumbered or reused, even when a criterion
   is changed or deferred: other sections and the commit history refer to it
@@ -86,14 +102,14 @@ unless a criterion is about that file.
 - in a specification split into phases, a phase carries only the criteria it delivers, with their
   original IDs
 
-### Alignment Decisions
+## Alignment Decisions
 
 `## Alignment decisions` records each significant misalignment (see `repository-alignment.md`) the
 engineer chose to proceed with, one line each, so later checks don't raise it again:
 
 - `<the conflict, with the file that shows it> — proceeding because <the engineer's reason>`
 
-### Design Decision
+## Design Decision
 
 `## Design decision` records the design the user approved after weighing competing proposals.
 It states the alternatives considered, the chosen approach and why, the accepted trade-offs and
@@ -114,7 +130,7 @@ In a feature split into phases, the main specification holds the whole decision.
 the four fields, each cut to what that phase builds. When the decision can't be split by phase, the
 phase draft copies it whole.
 
-### Plan Items
+## Plan Items
 
 Each item in `## Plan` names the criteria it serves, in parentheses after its title, e.g.
 `1. **domain — let a list be shared** (AC1, AC3)`. Every criterion is served by at least one item.
@@ -162,7 +178,7 @@ Each item also names its layers and mode, and the items keep an order:
    month-end rule is unsettled. Touches domain
 ```
 
-### Design Notes
+## Design Notes
 
 Planning adds `## Design notes` after `## Plan` when the enabling refactoring analysis ran. Its seven
 answers say what the build must respect. `/aido:2-implement` and `/aido:verify` check them against
@@ -209,7 +225,7 @@ A deferred finding listed in the notes still states every field, as **What every
 - **Open questions:** none
 ```
 
-### Refactorings
+## Refactorings
 
 `## Refactorings` holds the refactorings the user accepted during implementation. They are built
 later, like plan items:
@@ -222,7 +238,7 @@ later, like plan items:
 - refactorings found by planning stay plan items, marked `(enabling)`, with no `r` code
 
 ```markdown
-### r1. <title>
+## r1. <title>
 
 - **Change:** …
 - **Why:** …
@@ -231,7 +247,7 @@ later, like plan items:
 - **Risk:** …
 ```
 
-### Acceptance in Progress
+## Acceptance in Progress
 
 `## Progress` records each criterion that has been checked, one line each:
 
@@ -250,7 +266,7 @@ the items and every other note, so they don't read as part of the last item:
 - [x] 1. complete a task
   - `Task.complete` refuses a task already completed
 
-### Acceptance
+## Acceptance
 
 - AC1: met — `completing a task moves it to the Done list`
 - AC2: unchecked
@@ -259,7 +275,7 @@ the items and every other note, so they don't read as part of the last item:
 A specification no implementing session has recorded progress for has no `### Acceptance` heading.
 Once one has, every criterion has a line there, `unchecked` until it is checked.
 
-### Items in Progress
+## Items in Progress
 
 `## Progress` ticks each item that is done, plan item or refactoring alike, on one line with its code
 and title. `/aido:2-implement` reads these lines to know what is left:
@@ -269,7 +285,7 @@ and title. `/aido:2-implement` reads these lines to know what is left:
 An item is done only when its line is ticked. An item not done yet has no line, or an unticked one:
 `- [ ] 4. <title>`.
 
-### Modes and Slices in Progress
+## Modes and Slices in Progress
 
 `## Progress` records what was built where it differs from, or adds to, the plan.
 `/aido:3-organize-commits` shapes the history from it:
@@ -277,7 +293,7 @@ An item is done only when its line is ticked. An item not done yet has no line, 
 - `Item 3 mode changed: outside-in → inside-out — <why>`
 - `Item 3 slices built: <slice>; <slice>`
 
-### Specifications Without Acceptance Criteria
+## Specifications Without Acceptance Criteria
 
 A specification approved before this structure existed may have no `## Acceptance criteria` section,
 or criteria without `AC` numbers. Skills then verify the plan alone, check no criteria, and ask

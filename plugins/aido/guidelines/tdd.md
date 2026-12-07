@@ -5,6 +5,11 @@
 - add only the most valuable and relevant tests
 - run the tests after every change
 
+## Contents
+
+- The Test-Driven Cycle
+- The Modes — Let Uncertainty Choose Step Size and Direction
+
 ## The Test-Driven Cycle
 
 A unit, such as a class, a service or a module, is built from its tests.

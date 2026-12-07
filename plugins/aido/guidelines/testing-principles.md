@@ -1,5 +1,13 @@
 # Testing Principles
 
+## Contents
+
+- Structure Tests as Arrange, Act, Assert
+- Don't Generate Tests in a Loop
+- Test Collaboration, Real Behaviour End-to-End
+- Assert Literal Expected Values, Not Recomputed Ones
+- Precise Assertions Over Partial Matches
+
 ## Structure Tests as Arrange, Act, Assert
 
 **Core Rule:** Every test reads top to bottom in three phases, separated by blank lines: **Arrange**

@@ -344,5 +344,34 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL - nothing asks which tests the implementation loop runs, not: README.md", result.stdout)
 
+    def test_a_long_guideline_without_contents_fails(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md"
+        guideline.write_text(guideline.read_text() + "\nA line.\n" * 50)
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - guidelines/pr-roadmap.md opens with its contents", result.stdout)
+
+    def test_contents_missing_a_section_fails(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline.write_text(guideline.read_text() + "\n## A Section Left Out\n")
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - guidelines/tdd.md lists A Section Left Out in its contents", result.stdout)
+
+    def test_a_heading_inside_a_code_block_is_not_a_section(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline.write_text(guideline.read_text() + "\n```markdown\n## A Heading In An Example\n```\n")
+
+        result = self.run_checks(copy)
+
+        self.assertNotIn("A Heading In An Example", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
