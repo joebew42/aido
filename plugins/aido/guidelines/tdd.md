@@ -5,6 +5,11 @@
 - add only the most valuable and relevant tests
 - run the tests after every change
 
+## Contents
+
+- The Test-Driven Cycle
+- The Modes — Let Uncertainty Choose Step Size and Direction
+
 ## The Test-Driven Cycle
 
 A unit, such as a class, a service or a module, is built from its tests.
@@ -22,8 +27,7 @@ A unit, such as a class, a service or a module, is built from its tests.
    changes with `git stash pop`, and confirm they are green again. A new test that still passes
    without the code doesn't test it: fix the test before going on.
 3. **REFACTOR**, once per unit, with all tests green:
-   - check for code smells (magic numbers, duplication), Single Level of Abstraction, SOLID
-     violations and separation of concerns
+   - look for duplication, and for methods that mix levels of abstraction
    - refactor in small steps, running the tests after each
    - commit stand-alone refactoring on its own, with a `refactor:` prefix
 
@@ -31,25 +35,27 @@ A unit, such as a class, a service or a module, is built from its tests.
 
 ## The Modes — Let Uncertainty Choose Step Size and Direction
 
-Uncertainty decides how small the steps are and which way the work grows, part by part. Planning
+Uncertainty decides how small the steps are and which way the work grows, item by item. Planning
 gives each feature item a mode, where the user can review it (see "Plan Items" in
-`specification.md`). Implementation follows it.
+`specification-structure.md`). Implementation follows it.
 
 | What's unknown | Mode | Approach |
 | --- | --- | --- |
-| Nothing: the part conforms to existing code or a known contract | `inside-out` | Layer by layer |
-| How the parts fit, or what an interface should be | `outside-in` | In tracer bullet slices |
+| Nothing: the item conforms to existing code or a known contract | `inside-out` | Layer by layer |
+| How the units fit, or what an interface should be | `outside-in` | In tracer bullet slices |
 | Logic within one unit | `in-unit` | In that unit, with no direction to choose |
 
 In every mode, each unit grows at the step size "Step Size" below gives it.
 
-**Inside-out is the default, and it has to be earned.** A part is inside-out only if the plan can cite
+**Inside-out is the default, and it has to be earned.** An item is inside-out only if the plan can cite
 the existing code or contract it conforms to. Otherwise the plan names the unknown. Prefer outside-in
 when the plan rests on something nobody has run. Mocks written from the plan agree with it even when
 it is wrong, so a bad assumption would show only at the end, after the other layers were built on it.
 
-In every mode, an automatable criterion gets an acceptance test at the boundary, written first. It
-stays red as the goal post while the units behind it grow.
+In every mode, an automatable criterion gets an acceptance test at the boundary, written first. Run
+it, and confirm it fails for the right reason: the behaviour is missing, not the test broken. It stays
+red as the goal post while the units behind it grow. It doesn't count as one of the inner loop's
+failing tests.
 
 ### Step Size
 
@@ -57,7 +63,7 @@ Step size is how many tests you write before the code: all of a unit's tests, or
 much design you still have to **discover** versus **conform to**. Ask: *what will the next test run
 tell me?* Anchor on uncertainty, not on layer. The examples are heuristics, not laws.
 
-- **conforming to a known shape** → **test-first**: the tests are a specification you satisfy, so
+- **conforming to a known shape** → **all tests together**: the tests are a specification you satisfy, so
   write the tests for every behaviour the plan gives the unit, together, then the code that makes them
   pass. Only a contract, a mapping or a DTO grows this way, and only when it relies on no existing code
 - **discovering an unknown shape** → **one test at a time**: each run tells you something you couldn't
@@ -70,7 +76,7 @@ tell me?* Anchor on uncertainty, not on layer. The examples are heuristics, not 
 
 Each failure mode is a smell that you picked the wrong step size:
 
-- test-first on genuinely complex logic → the red→green gap is huge, debugging is hard, and you
+- all tests together on genuinely complex logic → the red→green gap is huge, debugging is hard, and you
   over-build
 - one test at a time on a fixed contract → many runs that tell you nothing you didn't already know
 

@@ -13,7 +13,7 @@ on its own. A third compares them and recommends one. The design the user approv
 phases. This step is optional: planning without it works as before.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -24,11 +24,12 @@ pushes nothing.
 ## Step 0: Load Context
 
 - run `git fetch origin`
-- load `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` and
+- load `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`. Gather the host repository's conventions
   as the latter describes
 - on a leftover spec, stop, as "A Leftover Spec" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 - **`SPEC.md` exists** → say the specification is already approved, and stop without deliberating.
   Delete a `SPEC.draft.md` next to it first, as "The Specification File" says
 
@@ -58,9 +59,9 @@ for **the simplest design**. Brief each with "The Shared Brief" in
   agent instruction files to read
 - the constraints from earlier rounds, if any, word for word
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full. The agent hasn't loaded it
-- if there is an architecture index, its directory and the **Reading the Index** steps from
+- if there is an architecture index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full. Find it as
-  **Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+  "Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
   describes. Never offer to build it here: that belongs to planning
 - "The Proposal Brief" below, copied in full, with the agent's own objective
 - nothing else from this session, and never the other agent's proposal
@@ -149,12 +150,12 @@ With no answer, save nothing. End as "STOP — Skill Complete" describes.
 ## Step 5: Save the Approved Decision
 
 Write the approved design as a `## Design decision` section, as "Design Decision" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. The alternatives are the two
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. The alternatives are the two
 proposals, and the trade-offs and risks come from the proposals and the recommendation.
 
 - **no `SPEC.draft.md`, or the user chose Replace it with the request** → write `SPEC.draft.md`
   with the requirements deliberated on: a title, the marker line as "The Specification Structure" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` shows it, the requirements word for word, and,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it, the requirements word for word, and,
   for an issue, `GitHub Issue: [github repository link]/#NUMBER`. Then add the section at the end
 - **the draft has no `## Design decision`** → add it at the end of the draft
 - **the draft already has a `## Design decision`** → replace that section, and leave the rest of the

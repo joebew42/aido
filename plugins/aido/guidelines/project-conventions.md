@@ -22,12 +22,12 @@ Know these before writing code, and gather them once per skill:
 - how to run a single test, the tests for one file, and the whole suite
 - how to lint, format and type-check
 - the test framework, and where test files live and how they are named
-- where each architectural layer lives (see "Architecture" in `code-standards.md`)
+- where each architectural layer lives
 - the database migration tool: how to create, apply and roll back a migration, and whether a
   generated schema snapshot is committed
 - code-generation steps that must run after certain changes
 - any project-specific commit scopes, branch naming, PR template, labels or reviewers
-- where the feature specification goes, if the repository names it (see "The Specification File" in `specification.md`)
+- where the feature specification goes, if the repository names it
 
 A rule for one stack or project belongs in that repository's `CLAUDE.md` or `AGENTS.md`, never in
 these guidelines.

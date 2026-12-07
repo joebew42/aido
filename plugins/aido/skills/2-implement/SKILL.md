@@ -11,7 +11,7 @@ Build the feature from its specification, one small step at a time, with **test-
 development**, in the mode each plan item names.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -31,10 +31,10 @@ Before any implementation work:
 - no `SPEC.md` → stop. If only `SPEC.draft.md` exists, tell the user the specification isn't
   approved yet, and to run `/aido:1-plan`
 - `SPEC.draft.md` next to `SPEC.md` → act as "The Specification File" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` says
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` says
 - read `SPEC.md` for the full scope
 - check whether it has numbered acceptance criteria (`AC1`, `AC2`, …), as "The Specification
-  Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. With none, skip
+  Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. With none, skip
   everything below about acceptance criteria: goal posts, the Acceptance Criteria Check and their
   Progress lines. Don't ask about them
 
@@ -47,7 +47,8 @@ Load these once. They apply to every stack:
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 
 ### Project conventions
 
@@ -101,7 +102,7 @@ specification and guidelines. Only the orchestrator writes `SPEC.md`.
 **Before the first child**, run Step 0 and Step 0.5 once. Then choose the items to run, in plan order:
 
 - **`loop`** → every plan item not done, then every refactoring not done, as "Items in Progress" in
-  `specification.md` describes
+  `specification-structure.md` describes
 - **a range** → the items in it. Skip those already ticked in `## Progress`, and name them
 - **`r<N>`, or a range of refactorings** → those refactorings, in the same way
 - **a range that names an item the plan doesn't have** → don't start the loop, and say why
@@ -123,7 +124,7 @@ Show the items it will run, each with the criteria it serves, and start the firs
    - lint and the relevant tests pass, as "Before Every Commit" in `git-workflow.md` defines them,
      for the files the branch changed, the child's commits included. Never the whole test suite
 3. **all three pass** → record the item in `## Progress` from the child's results, as "What Progress
-   Records" lists, and tick it as "Items in Progress" in `specification.md` describes. For a `changed`
+   Records" lists, and tick it as "Items in Progress" in `specification-structure.md` describes. For a `changed`
    criterion, also update its wording in `## Acceptance criteria`, keeping its ID. Add each
    refactoring the child planned for later to `## Refactorings`, with the next free code. Commit it by
    the `SPEC.md` rule in "Special Cases" in `git-workflow.md`, then start the next item's child
@@ -186,16 +187,16 @@ A child builds plan item `<N>`, or refactoring `r<N>`, and nothing else:
 Each feature item names its mode, as "The Modes" in `tdd.md` defines them. Work the item in that mode.
 An item with no mode comes from a plan older than modes: treat it as inside-out, and don't ask.
 
-In an `outside-in` item, connect the first slice through the real entry point before any edge case.
-The entry point calls the feature, and reaches only the first slice's behaviour.
+In an `outside-in` item, the first slice runs through the real entry point before any edge case, as
+"`outside-in`" in `tdd.md` describes.
 
 A refactoring from `## Refactorings` has no mode, and no goal post. Build it within **Boundaries** in
 `systemic-refactoring.md`. Before changing code no test covers, add the test first. Then change it in
-small steps, with the tests green after each. Commit it as "Committing systemic refactorings"
+small steps, as **REFACTOR** in `tdd.md` describes. Commit it as "Committing systemic refactorings"
 describes.
 
-**When the plan proves wrong**, change the part's mode rather than keep one that no longer fits: an
-inside-out part hides an unknown, or an outside-in part has nothing left to discover. Tell the user in
+**When the plan proves wrong**, change the item's mode rather than keep one that no longer fits: an
+inside-out item hides an unknown, or an outside-in item has nothing left to discover. Tell the user in
 one line, without asking, and record it as "Modes and Slices in Progress" in "The Specification
 Structure" describes.
 
@@ -206,14 +207,10 @@ has one goal post per slice. Before growing the units of a plan item or slice:
 
 - [ ] before writing a criterion's acceptance test, compare it with every criterion in `SPEC.md`,
       not only the item's. When two contradict, as **contradictory criteria** in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` defines them, ask about them as
+      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them, ask about them as
       **Contradictory criteria** in the Acceptance Criteria Check describes, before the goal post
-- [ ] for each **automatable** criterion the item serves that no test covers yet, write its
-      acceptance test first, at the boundary where the behaviour shows
-- [ ] run it, and confirm it fails for the **right reason**: the behaviour is missing, not the test
-      broken
-- [ ] keep it red while the units behind it grow. It doesn't count as one of the inner loop's
-      failing tests
+- [ ] for each **automatable** criterion the item serves that no test covers yet, write its goal
+      post as "The Modes" in `tdd.md` describes
 - [ ] don't commit it while it is red. The per-commit gate skips it: the units committed meanwhile
       need their own tests and the existing suite green
 - [ ] commit it once green, where "Shape by Mode" in `git-workflow.md` says: with its slice for an
@@ -244,7 +241,7 @@ or a crossed boundary, run a **design check** (below) on green, before going on.
 its production changes set aside, and it is refactored. Commit the unit, then move to the next one.
 
 **Item done:** once every unit of a plan item or a refactoring is committed, a single session ticks
-it in `## Progress`, as "Items in Progress" in `specification.md` describes. With it, it records
+it in `## Progress`, as "Items in Progress" in `specification-structure.md` describes. With it, it records
 its units, any mode change, the slices built and the key decisions, as "What Progress Records"
 lists. The acceptance criteria wait for the end of the session. Then commit that before starting the
 next item, by the `SPEC.md` rule in "Special Cases" in `git-workflow.md`. A child puts all this in its
@@ -259,7 +256,7 @@ design review** before completion look beyond it. Their rules are in
 ### Starting context
 
 - the spec's `## Design notes`, if `/aido:1-plan` wrote them
-- the architecture index, if there is one, read as **Reading the Index** in
+- the architecture index, if there is one, read as "Reading the Index" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` describes. Search it, don't load it. Never
   offer to build or update it here: that belongs to planning
 - the diff, and a few searches for the domain's own words and symbols
@@ -270,14 +267,14 @@ Run it inline, on green, limited to what the cycle showed:
 
 1. read the code it points to, and confirm the design problem is real
 2. classify it: **fix now**, **refactor now**, **defer** or **no action**
-3. make fix-now and refactor-now changes in small steps, running the relevant tests after each
+3. make fix-now and refactor-now changes in small steps, as **REFACTOR** in `tdd.md` describes
 4. before a refactoring that touches another module, ask with `AskUserQuestion`, showing the
    finding as **Showing a finding** in `systemic-refactoring.md` describes —
    options **Refactor now** / **Plan it for later** / **Defer** / **No action**. Recommend one, as
-   **Asking about a finding** in `systemic-refactoring.md` describes. **Refactor now** matches a
+   **Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes. **Refactor now** matches a
    finding classed fix now or refactor now, and **Defer** one classed defer. On
    **Plan it for later**, add it to `## Refactorings` with the next free code, as "Refactorings" in
-   `specification.md` describes. Commit it by the `SPEC.md` rule in "Special Cases" in
+   `specification-structure.md` describes. Commit it by the `SPEC.md` rule in "Special Cases" in
    `git-workflow.md`, and carry on with the unit
 5. note deferred findings for `## Progress`, with every field under **What every finding states** in
    `systemic-refactoring.md`. Park them as **Parking an opportunity** in `systemic-refactoring.md`
@@ -313,7 +310,7 @@ On **Run the review**, launch one `Agent` with `model: "fable"`. Brief it with
 - the `SPEC.md` path. When it has `## Design notes`, ask the subagent to check them against what was
   built, and to say where they no longer hold. When it has a `## Design decision`, ask the subagent
   to say where the build departs from the chosen approach
-- if there is an index, its directory and the **Reading the Index** steps from
+- if there is an index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to return only findings, each with its **Classification** and every field under **What every
@@ -325,11 +322,11 @@ Then, in this session:
 
 1. confirm each finding before acting on it, as **Evidence before action** in
    `systemic-refactoring.md` describes
-2. ask about each finding on its own, as **Asking about a finding** in `systemic-refactoring.md`
+2. ask about each finding on its own, as **Asking about a finding** in `asking-one-at-a-time.md`
    describes — options **Plan it for later** / **Defer** / **No action**. **Plan it for later**
    matches a finding classed planned, and **Defer** one classed defer
 3. add each one planned for later to `## Refactorings` with the next free code, as "Refactorings" in
-   `specification.md` describes. Change no code: each one is built later, like a plan item
+   `specification-structure.md` describes. Change no code: each one is built later, like a plan item
 4. note the deferred ones for `## Progress`, and park them as **Parking an opportunity** in
    `systemic-refactoring.md` describes
 5. when any are planned, note it for `## Progress`, then finish as "STOP — Skill Complete"
@@ -374,7 +371,7 @@ options:
 - **Defer it** — leave it unmet, with the reason
 
 **Contradictory criteria.** Two criteria that contradict, as **contradictory criteria** in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` defines them, are never both `met`, even with a
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them, are never both `met`, even with a
 green test for each: those tests cover different inputs, and the clash stays. Ask with
 `AskUserQuestion`, showing both and an input where they clash — options **Change the criterion** /
 **Defer it**:
@@ -406,7 +403,7 @@ The `## Progress` section of `SPEC.md` is a short note for the next session:
 
 - each unit built, checked off
 - tick each item that is done, plan item or refactoring, as "Items in Progress" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
 - the slices built for each outside-in item, and every mode change, as "Modes and Slices in Progress"
   in "The Specification Structure" describes
 - the units remaining, if the session ended early
@@ -428,21 +425,14 @@ If you catch yourself doing any of these, STOP:
 - ❌ A step that doesn't match your uncertainty: writing a unit's tests together when it isn't a
   contract, a mapping or a DTO, or when it relies on existing code
 - ❌ Committing a unit whose new tests were never seen failing with its production changes set aside
-- ❌ Committing without the per-commit gate, or against the commit message rules
 - ❌ Merging two pieces of code because they look alike, without confirming they mean the same thing
   to the business
-- ❌ Cleaning up unrelated modules during a design check
-- ❌ Running a broad scan of the code after every cycle
-- ❌ Calling the feature done without running the final design review or asking whether to skip it
 - ❌ Growing a plan item's units before its automatable criteria have a red goal post
 - ❌ Writing an edge case of an outside-in item before its first slice runs through the entry point
 - ❌ Calling a slice finished with a hardcoded value behind its acceptance test, or with a unit that has
   no tests of its own
-- ❌ Ending the session without the Acceptance Criteria Check, or recording a criterion as met
-  without its evidence
-- ❌ Changing an acceptance criterion without the user's agreement
+- ❌ Recording a criterion as met without its evidence
 - ❌ Recording two contradictory criteria both as `met`, or settling the clash without the user
-- ❌ Building past a conflict with the repository the user hasn't decided on
 - ❌ Applying a refactoring the final design review found, instead of adding it to `## Refactorings`
 
 ## STOP — Skill Complete
@@ -464,11 +454,11 @@ now or earlier, or the user chose to skip it:
      `/aido:2-implement loop` continues them. Don't call the implementation complete, and don't offer
      or mention organizing the commits
    - **Organize the commits** → once the progress update is committed, start
-     `/aido:3-organize-commits`, as **Hand-off Outcomes** in `git-workflow.md` describes
+     `/aido:3-organize-commits`, as "Hand-off Outcomes" in `git-workflow.md` describes
    - **Organize in a fresh context** → once the progress update is committed, act as
-     **Hand-off Outcomes** in `git-workflow.md` describes
+     "Hand-off Outcomes" in `git-workflow.md` describes
    - **Stop here**, or no answer → tell the user the implementation is complete, then act as
-     **Hand-off Outcomes** in `git-workflow.md` describes
+     "Hand-off Outcomes" in `git-workflow.md` describes
 
 4. **End** as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, also when the
    session stops early. With plan items or refactorings left, `Needs you` names only running

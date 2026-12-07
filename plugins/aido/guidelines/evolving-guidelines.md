@@ -11,11 +11,26 @@ is done. A fact about the code you just wrote is not one, however hard-won it fe
 files are read before every task, so each addition costs attention forever: a weak rule dilutes the
 strong ones around it. Treat "nothing to add" as success, and say so in one line.
 
+## Contents
+
+- Process
+
 ## Process
 
 1. **Analyze the review comments and the fixes they led to.** Look for coding patterns, naming
    conventions, architectural decisions or workflow improvements specific to this repository, which
-   could help future work here.
+   could help future work here. A review comment can show a convention the codebase follows but
+   hasn't written down, or be one reviewer's view of one file. The two look alike, so run every
+   candidate through the generality test in step 3 before showing anything.
+
+   Worth examining:
+   - a helper or idiom of this codebase the reviewer pointed to, such as a preferred method over a
+     hand-written equivalent
+   - design feedback that shows an unwritten convention
+   - testing feedback that refines the testing strategy
+
+   Not worth examining, because it always fails the test:
+   - a correction that applies only to the file under review
 
 2. **Discard anything already written down:**
    - in the host repository's `CLAUDE.md` and `AGENTS.md`, nested ones included
@@ -58,7 +73,7 @@ strong ones around it. Treat "nothing to add" as success, and say so in one line
    PR's review shows it, and ask what to do with it — options **Accept it** / **Look in earlier PRs**
    / **Ignore it** / **Park it**, with none recommended. When `AskUserQuestion` isn't available, ask it
    as text, with the exact text to add and the four options, and stop there: push nothing until the
-   user answers, as "One Item at a Time" in `language.md` describes. Each answer:
+   user answers, as "One Item at a Time" in `asking-one-at-a-time.md` describes. Each answer:
    - **Accept it** → add it and commit it as step 7 describes, with no further question
    - **Ignore it** → add nothing, and ask nothing more about it
    - **Park it** → open an issue for it at once, and add nothing. To open it, get the PR's URL with

@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -5,6 +6,42 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+GUIDELINE_NAME = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?([a-z][a-z0-9-]*\.md)`")
+SECTION_REFERENCE = re.compile(r'(?:"([^"]{3,60})"|\*\*([^*]{3,60})\*\*) in `(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?([a-z][a-z0-9-]*\.md)`')
+
+
+def guidelines_named_in(text, guidelines):
+    return {name for name in GUIDELINE_NAME.findall(text) if (guidelines / name).exists()}
+
+
+def sections_of(text):
+    lines = text.split("\n")
+    starts = [i for i, line in enumerate(lines) if re.match(r"#+ |\*\*[^*]{3,60}\*\*", line)]
+    sections = {}
+    for position, start in enumerate(starts):
+        end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+        heading = re.match(r"#+ (.+)|\*\*([^*]{3,60}?)[:.]?\*\*", lines[start])
+        name = (heading.group(1) or heading.group(2)).strip()
+        sections.setdefault(name, "\n".join(lines[start:end]))
+    return sections
+
+
+def guidelines_missing_one_level_down(plugin):
+    guidelines = plugin / "guidelines"
+    sections = {path.name: sections_of(path.read_text()) for path in guidelines.glob("*.md")}
+    missing = []
+    for skill in sorted(plugin.glob("skills/*/SKILL.md")):
+        text = skill.read_text()
+        named = guidelines_named_in(text, guidelines)
+        for quoted, bold, guideline in SECTION_REFERENCE.findall(" ".join(text.split())):
+            section = sections.get(guideline, {}).get(quoted or bold)
+            if section is None:
+                continue
+            for needed in guidelines_named_in(section, guidelines) - named - {guideline}:
+                missing.append(f"{skill.parent.name} uses {quoted or bold} in {guideline}, which relies on {needed}")
+    return sorted(set(missing))
 
 
 class StaticChecks(unittest.TestCase):
@@ -29,6 +66,20 @@ class StaticChecks(unittest.TestCase):
         self.assertIn(old, text)
         path.write_text(text.replace(old, new))
 
+    def test_every_skill_names_the_guidelines_its_sections_rely_on(self):
+        missing = guidelines_missing_one_level_down(ROOT / "plugins" / "aido")
+
+        self.assertEqual(missing, [])
+
+    def test_a_section_relying_on_a_guideline_the_skill_does_not_name_is_found(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md"
+        self.replace_in(guideline, "## PR Roadmap Format\n", "## PR Roadmap Format\n\nAs \"Don't Generate Tests in a Loop\" in `testing-principles.md` describes.\n")
+
+        missing = guidelines_missing_one_level_down(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-plan uses PR Roadmap Format in pr-roadmap.md, which relies on testing-principles.md", missing)
+
     def test_the_repository_passes(self):
         result = self.run_checks(self.copy_of_the_repository())
 
@@ -43,6 +94,16 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('FAIL - "The Modes" exists in guidelines/tdd.md', result.stdout)
 
+    def test_a_bold_reference_to_a_heading_fails(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "2-implement" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nAs **The Modes** in `tdd.md` describes.\n')
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - **The Modes** is a bold label in guidelines/tdd.md", result.stdout)
+
     def test_a_reference_to_a_missing_file_fails(self):
         copy = self.copy_of_the_repository()
         (copy / "plugins" / "aido" / "guidelines" / "tdd.md").rename(copy / "plugins" / "aido" / "guidelines" / "tests.md")
@@ -52,14 +113,23 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('FAIL - "The Modes" exists in guidelines/tdd.md', result.stdout)
 
-    def test_a_removed_approval_question_fails(self):
+    def test_a_named_guideline_that_does_not_exist_fails(self):
         copy = self.copy_of_the_repository()
-        self.replace_in(copy / "plugins" / "aido" / "skills" / "1-plan" / "SKILL.md", '"Is the plan approved?"', '"Good?"')
+        (copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md").rename(copy / "plugins" / "aido" / "guidelines" / "roadmap.md")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - skills/1-plan/SKILL.md keeps: Is the plan approved?", result.stdout)
+        self.assertIn("FAIL - every guideline and skill the skills name exists, not: guidelines/pr-roadmap.md", result.stdout)
+
+    def test_a_removed_approval_question_fails(self):
+        copy = self.copy_of_the_repository()
+        self.replace_in(copy / "plugins" / "aido" / "guidelines" / "planning-approvals.md", '"Is the plan approved?"', '"Good?"')
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - guidelines/planning-approvals.md keeps: Is the plan approved?", result.stdout)
 
     def test_a_removed_evidence_rule_fails(self):
         copy = self.copy_of_the_repository()
@@ -130,26 +200,25 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL - 5-handle-review suggests conventions", result.stdout)
 
-    def test_review_guidance_after_the_ending_fails(self):
+    def test_review_guidance_restated_in_the_skill_fails(self):
         copy = self.copy_of_the_repository()
         skill = copy / "plugins" / "aido" / "skills" / "5-handle-review" / "SKILL.md"
-        self.replace_in(skill, "Worth examining:", "Worth noting:")
         skill.write_text(skill.read_text() + "\nWorth examining:\n")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - 5-handle-review gives the review guidance before its ending", result.stdout)
+        self.assertIn("FAIL - 5-handle-review points to evolving-guidelines.md instead of restating it", result.stdout)
 
     def test_a_finding_with_an_old_field_fails(self):
         copy = self.copy_of_the_repository()
-        guideline = copy / "plugins" / "aido" / "guidelines" / "specification.md"
+        guideline = copy / "plugins" / "aido" / "guidelines" / "specification-structure.md"
         guideline.write_text(guideline.read_text() + "\n- **Competing explanations:** …\n")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - guidelines/specification.md records a finding in the five fields", result.stdout)
+        self.assertIn("FAIL - guidelines/specification-structure.md records a finding in the five fields", result.stdout)
 
 
     def test_another_copy_of_the_design_check_brief_fails(self):
@@ -241,7 +310,7 @@ class StaticChecks(unittest.TestCase):
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - only specification.md names the commits that settle the spec", result.stdout)
+        self.assertIn("FAIL - only closing-the-specification.md, and specification-file.md to read a closed spec, name the commits that settle the spec", result.stdout)
 
     def test_settling_the_spec_after_the_push_fails(self):
         copy = self.copy_of_the_repository()
@@ -274,6 +343,35 @@ class StaticChecks(unittest.TestCase):
 
         self.assertEqual(result.returncode, 1)
         self.assertIn("FAIL - nothing asks which tests the implementation loop runs, not: README.md", result.stdout)
+
+    def test_a_long_guideline_without_contents_fails(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md"
+        guideline.write_text(guideline.read_text() + "\nA line.\n" * 50)
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - guidelines/pr-roadmap.md opens with its contents", result.stdout)
+
+    def test_contents_missing_a_section_fails(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline.write_text(guideline.read_text() + "\n## A Section Left Out\n")
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - guidelines/tdd.md lists A Section Left Out in its contents", result.stdout)
+
+    def test_a_heading_inside_a_code_block_is_not_a_section(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline.write_text(guideline.read_text() + "\n```markdown\n## A Heading In An Example\n```\n")
+
+        result = self.run_checks(copy)
+
+        self.assertNotIn("A Heading In An Example", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()

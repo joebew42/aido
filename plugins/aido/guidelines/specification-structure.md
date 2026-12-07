@@ -1,99 +1,23 @@
-# The Feature Specification
-
-## The Specification File
-
-Each feature's specification lives in one file at the repository root, `SPEC.md` by default. Its
-draft sits next to it, named after it with `.draft` before its last extension: `SPEC.draft.md` for
-`SPEC.md`, `FEATURE-SPEC.draft.md` for `FEATURE-SPEC.md`, and `feature.spec.draft.md` for
-`feature.spec.md`. A spec file with no extension gets `.draft` at the end. Some repositories have a
-`SPEC.md` of their own, so every skill resolves the name once per run. The first rule that matches
-wins:
-
-1. **The host repository names it** — its `CLAUDE.md` or `AGENTS.md` says where the feature
-   specification goes (e.g. "the aido feature specification lives in `FEATURE-SPEC.md`"). Use that
-   path
-2. **The branch already has one** — the spec file is the file the branch's
-   `docs: feature specification` commit added:
-   `git log --format=%H --grep='^docs: feature specification$' <default-branch>..HEAD`, then
-   `git show --name-only --format= <sha>`
-3. **No clash** — `SPEC.md` does not exist on the default branch
-   (`git cat-file -e origin/<default-branch>:SPEC.md` fails). Use `SPEC.md`
-4. **A leftover** — the `SPEC.md` on the default branch is a spec an earlier feature left behind, as
-   "A Leftover Spec" below describes. Use `SPEC.md`, and act as that section says
-5. **Clash** — `SPEC.md` is the repository's own. Ask with `AskUserQuestion`: "This repository
-   already has its own `SPEC.md`. Where should the feature specification go?" — options
-   **`FEATURE-SPEC.md` (Recommended)** / **Another path**, which the user types. A path outside the
-   root belongs to the repository, as "When the Spec Is Settled" describes. Never write to the
-   repository's own `SPEC.md`
-
-After a clash, offer to record the choice in the host repository's `CLAUDE.md`, or `AGENTS.md` if
-that is the file it uses, so rule 1 answers it next time. Ask with `AskUserQuestion` — options
-**Record it** / **Not now**. On **Record it**, add one line naming the path. Commit it on the feature
-branch right after the spec commit, as `docs: name the feature specification file`.
-
-Skills write **`SPEC.md`** and **`SPEC.draft.md`**: read them as the resolved spec file and its
-draft.
-
-The draft is refined with the user and is **never committed**. The spec file holds the approved
-specification, then the plan and the design notes. It is committed first on the feature branch, as
-"Special Cases" in `git-workflow.md` describes, and every later skill reads it.
-
-**Never keep a draft next to its spec file.** Whenever you find both, or right after you create the
-spec file, delete the draft and tell the user.
-
-### A Draft Under the Old Name
-
-Earlier versions of aido named the draft with `.draft` at the end, such as `SPEC.md.draft`. Once the
-spec file's name is resolved, look for its draft under both names, and act on the first case that
-matches:
-
-- **the spec file exists** → delete the draft under either name, as "Never keep a draft next to its
-  spec file" says
-- **only the old name exists** → rename it to the new name with `mv`, tell the user, then go on as
-  with a draft under the new name
-- **both names exist** → keep both, use the one under the new name, and tell the user the old one is
-  still there
-
-A skill that changes no files reads the spec file only, and renames nothing.
-
-### A Leftover Spec
-
-A branch merged without settling its spec leaves the spec file on the default branch. When the branch
-has no `docs: feature specification` commit of its own, check the resolved path on the default branch,
-rule 1's path included. The file there is a **leftover spec** when it has the marker line, or when
-the commit that added the file there is `docs: feature specification`:
-
-```
-git show origin/<default-branch>:<path> | grep -qxF '> Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.'
-git log -1 --diff-filter=A --format=%s origin/<default-branch> -- <path>
-```
-
-The first succeeds, or the second prints `docs: feature specification`: it is a leftover. A file
-added, removed and added again is judged by its latest add. A file with neither is the
-repository's own, and never counts as a leftover.
-
-On a leftover:
-
-- **a skill about to write a new spec** writes nothing, and stops. It tells the user: "`<path>` on
-  `<default-branch>` is a spec an earlier feature left behind. Remove it in its own PR, then run this
-  again."
-- **any other skill** says so in one line, and carries on
-
-### Reading the Approved Specification
-
-Once the commits are organized, the spec file may be reverted or distilled, as "Closing the
-Specification" describes. Read it from where it is now:
-
-- the spec file in the working tree. On an older branch, the path a
-  `docs: move feature specification to <path>` commit moved it to
-- otherwise, from the branch history, just before the `revert: docs: feature specification` commit:
-  `git show <revert-sha>^:<spec-file>`. This holds for a distilled spec too: the distilled doc is not
-  the spec
-
-## The Specification Structure
+# The Specification Structure
 
 Every skill that writes a specification uses this structure, and every skill that reads one relies
 on it. Skills point here rather than restating it.
+
+## Contents
+
+- The Template
+- Acceptance Criteria
+- Alignment Decisions
+- Design Decision
+- Plan Items
+- Design Notes
+- Refactorings
+- Acceptance in Progress
+- Items in Progress
+- Modes and Slices in Progress
+- Specifications Without Acceptance Criteria
+
+## The Template
 
 ```markdown
 # <descriptive title>
@@ -159,7 +83,7 @@ where the original work came from. The required sections keep their names and or
 sentences each, and may run over when the content needs it. File names and symbols stay in the plan,
 unless a criterion is about that file.
 
-### Acceptance Criteria
+## Acceptance Criteria
 
 - number them `AC1`, `AC2`, … in order. An ID is never renumbered or reused, even when a criterion
   is changed or deferred: other sections and the commit history refer to it
@@ -178,14 +102,14 @@ unless a criterion is about that file.
 - in a specification split into phases, a phase carries only the criteria it delivers, with their
   original IDs
 
-### Alignment Decisions
+## Alignment Decisions
 
 `## Alignment decisions` records each significant misalignment (see `repository-alignment.md`) the
 engineer chose to proceed with, one line each, so later checks don't raise it again:
 
 - `<the conflict, with the file that shows it> — proceeding because <the engineer's reason>`
 
-### Design Decision
+## Design Decision
 
 `## Design decision` records the design the user approved after weighing competing proposals.
 It states the alternatives considered, the chosen approach and why, the accepted trade-offs and
@@ -206,7 +130,7 @@ In a feature split into phases, the main specification holds the whole decision.
 the four fields, each cut to what that phase builds. When the decision can't be split by phase, the
 phase draft copies it whole.
 
-### Plan Items
+## Plan Items
 
 Each item in `## Plan` names the criteria it serves, in parentheses after its title, e.g.
 `1. **domain — let a list be shared** (AC1, AC3)`. Every criterion is served by at least one item.
@@ -254,7 +178,7 @@ Each item also names its layers and mode, and the items keep an order:
    month-end rule is unsettled. Touches domain
 ```
 
-### Design Notes
+## Design Notes
 
 Planning adds `## Design notes` after `## Plan` when the enabling refactoring analysis ran. Its seven
 answers say what the build must respect. `/aido:2-implement` and `/aido:verify` check them against
@@ -301,7 +225,7 @@ A deferred finding listed in the notes still states every field, as **What every
 - **Open questions:** none
 ```
 
-### Refactorings
+## Refactorings
 
 `## Refactorings` holds the refactorings the user accepted during implementation. They are built
 later, like plan items:
@@ -314,7 +238,7 @@ later, like plan items:
 - refactorings found by planning stay plan items, marked `(enabling)`, with no `r` code
 
 ```markdown
-### r1. <title>
+## r1. <title>
 
 - **Change:** …
 - **Why:** …
@@ -323,7 +247,7 @@ later, like plan items:
 - **Risk:** …
 ```
 
-### Acceptance in Progress
+## Acceptance in Progress
 
 `## Progress` records each criterion that has been checked, one line each:
 
@@ -342,7 +266,7 @@ the items and every other note, so they don't read as part of the last item:
 - [x] 1. complete a task
   - `Task.complete` refuses a task already completed
 
-### Acceptance
+## Acceptance
 
 - AC1: met — `completing a task moves it to the Done list`
 - AC2: unchecked
@@ -351,7 +275,7 @@ the items and every other note, so they don't read as part of the last item:
 A specification no implementing session has recorded progress for has no `### Acceptance` heading.
 Once one has, every criterion has a line there, `unchecked` until it is checked.
 
-### Items in Progress
+## Items in Progress
 
 `## Progress` ticks each item that is done, plan item or refactoring alike, on one line with its code
 and title. `/aido:2-implement` reads these lines to know what is left:
@@ -361,7 +285,7 @@ and title. `/aido:2-implement` reads these lines to know what is left:
 An item is done only when its line is ticked. An item not done yet has no line, or an unticked one:
 `- [ ] 4. <title>`.
 
-### Modes and Slices in Progress
+## Modes and Slices in Progress
 
 `## Progress` records what was built where it differs from, or adds to, the plan.
 `/aido:3-organize-commits` shapes the history from it:
@@ -369,73 +293,8 @@ An item is done only when its line is ticked. An item not done yet has no line, 
 - `Item 3 mode changed: outside-in → inside-out — <why>`
 - `Item 3 slices built: <slice>; <slice>`
 
-### Specifications Without Acceptance Criteria
+## Specifications Without Acceptance Criteria
 
 A specification approved before this structure existed may have no `## Acceptance criteria` section,
 or criteria without `AC` numbers. Skills then verify the plan alone, check no criteria, and ask
 nothing about them.
-
-## Closing the Specification
-
-The spec file lives as long as its branch. Before the branch is merged, the skill that settles it asks
-what happens to it. The answer becomes the branch's **last** commit, the **outcome commit**.
-
-### When the Spec Is Settled
-
-No skill asks about the spec when:
-
-- the branch has no spec
-- the spec is already settled
-- the branch is a main plan branch, whose name contains `main-plan-`. Its spec stays for the phases
-- the spec file lives outside the root of the host repository. It belongs to the repository, which
-  decides what happens to it
-
-The spec is **settled** when an outcome commit comes after the branch's `docs: feature specification`
-commit, found by rule 2 of "The Specification File":
-
-```
-git log --format=%s -E --grep='^(revert: docs: feature specification$|docs: move feature specification to )' <spec-sha>..HEAD
-```
-
-Any line it prints means settled: a revert, or an older move commit. The outcome commit is
-the last commit when it is made. Later commits, such as review fixes, don't reopen it.
-
-### Settling It
-
-By default, **revert** it. The specification then stays in the branch history, but leaves no file
-behind. What lasts beyond the branch, such as the problem and the decisions, can be **distilled**
-into the repository's docs first. The plan and the progress describe one moment, and are never kept.
-
-**Find where a distilled doc would belong**, in this order:
-
-1. the host repository's `CLAUDE.md` or `AGENTS.md`: a place they name for specifications, design
-   documents, decision records or other docs
-2. an existing documentation folder, such as `docs/specs/`, `docs/design/`, `docs/adr/` or `docs/`.
-   Name and place the file the way the files already there are. An existing doc on the same topic
-   counts too
-3. no documentation folder → offer only the default and a path the user types
-
-Name a new file after the feature, in the folder's own style, such as
-`docs/specs/shared-todo-lists.md`. Never overwrite an existing file: distilling into one adds to it.
-
-**Ask** with `AskUserQuestion`: "What should happen to `SPEC.md` once the feature is done?" —
-options:
-
-- **Revert it (Recommended)** — the last commit is `revert: docs: feature specification`
-- **Distil it into `<path>`** — one option per place found above, up to two. Each description says
-  why that place fits, and that the spec itself is still reverted
-- the user can always type a different path to distil into
-
-The answer gives the last commits:
-
-- **revert** → `revert: docs: feature specification`
-- **distil** → write the distilled text, then show it whole and ask with `AskUserQuestion` —
-  options **Approve it** / **Adjust it** / **Revert only**, so the user approves it before it is
-  committed. In the same call, ask whether to include the acceptance criteria — options **Leave them
-  out** / **Include them**. Commit it as `docs: distil feature specification into <path>`. The revert
-  still follows, as the last commit, and is the outcome commit
-
-**The distilled text** states the problem, from Context, and the decisions, from Intent, Out of
-scope, the design decision, the alignment decisions and the key decisions in `## Progress`, with the
-acceptance criteria only if the user wants them. It follows `language.md`, and reads as the repository's doc, not as a
-spec. The distilled text holds no plan, progress, design notes, refactorings or marker line.

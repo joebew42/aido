@@ -17,7 +17,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ## Step 0: Load Context
 
-- read **Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`. It
+- read "Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`. It
   says where the index lives and how each file this skill writes is shaped. Find `<repo-name>` and
   the index directory as it describes
 - load `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, whose "Architecture" section defines the
@@ -39,7 +39,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ### 2a. Discover the areas — `fable` subagent
 
-Launch one `Agent` with `model: "fable"`. Brief it to:
+Launch one `Agent` with `model: "fable"`. Brief it with "The Shared Brief" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, and to:
 
 - survey the directory tree and namespaces, and the repo's `CLAUDE.md` and `AGENTS.md` files. Read
   no file bodies, apart from a small sample to confirm what a directory holds
@@ -61,11 +62,16 @@ describes, and ask again. Everything else builds on the areas, so a person check
 
 ### 2c. Catalogue each area — `sonnet` subagents
 
-Launch one `Agent` per area with `model: "sonnet"`, in parallel. Brief each with:
+Launch one `Agent` per area with `model: "sonnet"`, in parallel. Brief each with "The Shared Brief"
+in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, with writing its own area's files as the
+exception, and:
 
+- "Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in
+  full. The area file format names the roles from the first, and holds descriptions to the bar of
+  the second
 - the area's name, responsibility and paths, and the full area list, so it knows what belongs
   elsewhere
-- the area file format and rules from **Index Location and Shape** in `architecture-index.md`,
+- the area file format and rules from "Index Location and Shape" in `architecture-index.md`,
   copied in full
 - to write that area's two files, `<area-slug>.md` and `<area-slug>.extra.md`, directly to
   `~/.claude/repos/<repo-name>/architecture/areas/`. Then to reply with one line: the number of

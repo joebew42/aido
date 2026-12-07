@@ -12,7 +12,7 @@ Take over a change started outside this workflow. Set it up so `/aido:2-implemen
 `/aido:multi-phase-plan` can split it into phases.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 This skill **reads** the original work and **prepares** a new branch and `SPEC.md`, or, in phases,
 only `SPEC.draft.md`. It builds nothing. It never pushes to, rewrites, comments on or closes the original PR or branch.
@@ -25,12 +25,16 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 - load `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`,
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 - gather the host repository's conventions as
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes
 - on a leftover spec, stop, as "A Leftover Spec" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 - if `SPEC.md` or `SPEC.draft.md` already exists in the working directory, stop and tell the user:
   this skill creates a new one
 
@@ -120,9 +124,9 @@ with a messy history → carry over.
 
 1. ask for a GitHub Issue ID, if there is one. If the original PR title, description or branch name
    already names an issue, offer it as the default
-2. name the branch as **Branch Naming** in `git-workflow.md` describes. It must differ from the
+2. name the branch as "Branch Naming" in `git-workflow.md` describes. It must differ from the
    original branch's name
-3. create it as **Creating a Branch** in `git-workflow.md` describes:
+3. create it as "Creating a Branch" in `git-workflow.md` describes:
    - **reimplement**:
      - local changes → first keep them aside, as **Keeping local changes aside** in Step 1 says, then
        create the branch
@@ -130,23 +134,21 @@ with a messy history → carry over.
    - **carry over**:
      - local changes → first keep them aside, as **Keeping local changes aside** in Step 1 says, then
        create the branch, then `git stash apply`. Keep the stash as a backup
-     - PR or remote branch → create the branch, then
-       `git diff origin/<default-branch>...origin/<original-branch> | git apply`
+     - PR → create the branch, then
+       `git fetch origin pull/<number>/head && git diff --binary origin/<default-branch>...FETCH_HEAD | git apply`.
+       The PR's ref works when its branch lives in a fork, and `--binary` keeps binary files whole
+     - remote branch → create the branch, then
+       `git diff --binary origin/<default-branch>...origin/<original-branch> | git apply`
    - if `git apply` or `git stash apply` hits conflicts, stop and show them to the user. Don't
      resolve them silently
 
 ## Step 5: Write and Approve the Specification
 
 Write the first version into `SPEC.draft.md`, which is never committed. It follows "The
-Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, with this skill's
-own lines and sections added:
+Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. This skill
+adds these lines after the `GitHub Issue:` line, and these sections before `## Context`:
 
 ```markdown
-# <descriptive title>
-
-> Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.
-
-GitHub Issue: <repo link>/#<NUMBER>   (or omit)
 Original work: <PR #N (url) | branch origin/<name> | local changes: stash "stabilize: original work", and any commits on <branch> not on the default branch>
 Strategy: <reimplement from scratch | carry over and adjust | rebuild in phases>
 
@@ -155,40 +157,27 @@ Strategy: <reimplement from scratch | carry over and adjust | rebuild in phases>
 
 ## Gaps against the guidelines
 <from Step 2>
-
-## Context
-<why the change is needed>
-
-## Intent
-<from Step 2 — what the change must achieve, not how>
-
-## Out of scope
-<what it deliberately does not do>
-
-## Acceptance criteria
-- AC1: <one checkable statement — the behaviour the original work was meant to deliver>
-
-## Plan
-<the changes, written and ordered as "Plan Items" in "The Specification Structure" describes, each
-feature item naming its mode and reason as "The Modes" in `tdd.md` defines them. A carry-over item is
-normally inside-out, citing the original work>
 ```
+
+The Intent comes from Step 2. Each acceptance criterion is a behaviour the original work was meant to
+deliver. In the plan, each feature item names its mode as "The Modes" in `tdd.md` defines them. A
+carry-over item is normally inside-out, citing the original work.
 
 - refine it with the user as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes,
   alignment check included. Don't ask about the enabling refactoring analysis
-- propose the plan and **wait for explicit approval**, as "Approve the plan" in `/aido:1-plan` Step 6
-  does. Leave its question on how to continue to Step 6 below. Update the draft with any changes the
+- propose the plan and **wait for explicit approval**, as "Approve the Plan" in `planning-approvals.md`
+  describes. Leave its question on how to continue to Step 6 below. Update the draft with any changes the
   user asks for
 - once approved, move it with `mv SPEC.draft.md SPEC.md`. Then follow "The Specification File" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` for the draft
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` for the draft
 - commit **only** `SPEC.md`, with the exact message `docs: feature specification`. In carry-over mode
   the original changes stay uncommitted, for `/aido:2-implement` to commit step by step
 
 ## Step 6: Hand Off
 
-Tell the user the branch is ready. Then ask "Choose how to continue" from Step 6 of
-`${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` with `AskUserQuestion`, and go on as its Step 8 and
-**Hand-off Outcomes** in `git-workflow.md` do. Ask nothing else about the hand-off.
+Tell the user the branch is ready. Then ask the question in "Choose How to Continue" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` with `AskUserQuestion`, and go on as its
+"Hand Off" describes. Ask nothing else about the hand-off.
 
 In carry-over mode, leave out **Implement in a worktree**, and keep **Implement in a fresh context**.
 The uncommitted original changes live in this working directory, and only the fresh context stays in
@@ -202,12 +191,12 @@ phases. Don't ask Step 3's question, and create no branch.
 
 1. **local changes** → keep local changes aside, as **Keeping local changes aside** in Step 1 says.
    The working directory is left clean
-2. write `SPEC.draft.md` from Step 5's template, with `Strategy: rebuild in phases`, and no `## Plan`.
+2. write `SPEC.draft.md` as Step 5 describes, with `Strategy: rebuild in phases`, and no `## Plan`.
    Don't refine it, and commit nothing. `/aido:multi-phase-plan` approves and refines it, splits the
    work into phases, and keeps the lines and sections about the original work
 3. ask with `AskUserQuestion`: "The draft specification is ready. Should I start
    `/aido:multi-phase-plan` now?" — options **Plan the phases now** / **Stop here**. Go on as
-   **Hand-off Outcomes** in `git-workflow.md` describes. On **Stop here**, tell the user to run
+   "Hand-off Outcomes" in `git-workflow.md` describes. On **Stop here**, tell the user to run
    `/aido:multi-phase-plan` later, not `/aido:1-plan`, which would plan the draft as one change
 
 ## STOP — Skill Complete

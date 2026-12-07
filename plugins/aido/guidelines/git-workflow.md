@@ -1,5 +1,15 @@
 # Git Workflow
 
+## Contents
+
+- Commits
+- The Default Branch
+- Pushing Changes
+- Using GitHub CLI
+- Commit Organization Strategy
+- Hand-off Outcomes
+- Branch Management
+
 ## Commits
 
 ### Before Every Commit
@@ -25,7 +35,7 @@ references and the comment clean-up still apply to each of its commits.
 ### Commit Message Format
 
 - always lower case
-- a semantic prefix: feat, refactor, chore, style, docs, test
+- a semantic prefix: feat, refactor, chore, style, docs, test, revert
 - `test` for a change that touches only test files
 - a subject line only, with no body
 - no reference to Claude Code
@@ -33,9 +43,9 @@ references and the comment clean-up still apply to each of its commits.
 
 #### Conventional-commit scopes
 
-Use a scope only when the host repository defines its own (see `project-conventions.md`), such as one
-per public API it exposes. Then a commit confined to one of those areas carries the scope, and
-application-code commits stay unscoped:
+Use a scope only when the host repository defines its own, such as one per public API it exposes.
+Then a commit confined to one of those areas carries the scope, and application-code commits stay
+unscoped:
 
 ```
 feat(public-api): expose the completion state on the task type
@@ -130,14 +140,13 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
 - one commit per class or module: a change to `SomeService` goes with the `SomeService` tests
 - give each changed service its own commit, even when the changes are alike: a one-line change to
   `ServiceA` and to `ServiceB` is two commits
-- inside-out: the innermost parts first, the outer parts last, within the shape each part's mode
+- inside-out: the innermost units first, the outer units last, within the shape each item's mode
   gives it (see "Shape by Mode" below)
-- request or acceptance tests go last, except for an outside-in part's
+- request or acceptance tests go last, except for an outside-in item's
 - API-layer changes get their own commit, apart from application code (models, services). If the
   project defines API scopes, that commit carries one (see "Conventional-commit scopes" above)
-- implementations of collaborators, such as `PostgresqlTaskRepository` (see "Collaborators and their
-  implementations" in `code-standards.md`), get their own commit, after application code and before
-  API-layer commits
+- implementations of collaborators, such as `PostgresqlTaskRepository`, get their own commit, after
+  application code and before API-layer commits
 - database migrations and any generated schema snapshot get their own commit, apart from model and
   application code, even when a migration and its model were created together
 - **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
@@ -145,20 +154,19 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
   front, or one found while implementing. It lands before the feature commits that depend on it.
   Refactoring the feature's own new code stays in that feature's commit
 - A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
-  commits, even when it only reshapes the feature's new code (see "Refactorings" in
-  `specification.md`)
+  commits, even when it only reshapes the feature's new code
 
 ### Shape by Mode
 
-Each part of a plan has a mode (see "The Modes" in `tdd.md`), which shapes its commits:
+Each plan item has a mode, which shapes its commits:
 
-- **`inside-out` and `in-unit`** — the principles above, with the part's acceptance tests last
+- **`inside-out` and `in-unit`** — the principles above, with the item's acceptance tests last
 - **`outside-in`** — one group of commits per slice, in slice order. Each group is inside-out, and
   closed by the slice's acceptance test once it is green. The history is slice-shaped, not literally
   outside-in, because an outer commit calling code from a later commit would fail the per-commit gate
 - **no plan, specification or mode** — inside-out. This also covers older specifications
 
-Thin slices can produce several schema changes. While they are unpushed, squash a part's schema
+Thin slices can produce several schema changes. While they are unpushed, squash an item's schema
 changes into one migration commit, in the first slice that needs it.
 
 A phase merges only as a complete set of slices. Merged partway, an outside-in phase could ship
@@ -166,13 +174,11 @@ without what its later slices add.
 
 ### Special Cases
 
-- the feature specification, `SPEC.md` or the file named per "The Specification File" in
-  `specification.md`, is committed as `docs: feature specification`. That commit is always the
-  **first** in history
+- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
+  `docs: feature specification`. That commit is always the **first** in history
 - while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
   `docs: update feature specification` commit instead
-- the very last commit is the outcome commit, which settles what happens to `SPEC.md`, as "Closing
-  the Specification" in `specification.md` describes
+- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
 - once commits are pushed, add new commits instead of rewriting history
 
 ## Hand-off Outcomes
@@ -225,7 +231,20 @@ Before a destructive history rewrite (`git reset --hard`, rebase, cherry-pick re
 `git reflog` for recovery**. Do NOT create backup branches or tags: the reflog already keeps the old
 tip, and an extra ref clutters the branch list.
 
-### Syncing with Main/Master Branch
+### Rebuilding Without an Interactive Rebase
 
-- **use `git rebase`, not `git merge`**, to bring the default branch into a feature branch, e.g.
-  `git rebase main`. The history stays linear, with no merge commits
+While history is unpushed, rebuild commits with no editor:
+
+1. note the old tip: `git rev-parse HEAD`
+2. undo the commits, keeping their changes in the working tree: `git reset <base>`
+3. make each new commit in order: `git add <files>`, then `git commit -m "<message>"`. To split one
+   file's changes between commits, write this commit's part as a patch and stage it with
+   `git apply --cached <patch>`
+4. check that the code is unchanged: `git diff <old-tip> HEAD` prints nothing. When it prints
+   anything, stop, and show the user the difference
+
+### Syncing with the Default Branch
+
+- **use `git rebase`, not `git merge`**, to bring `<default-branch>` into a feature branch: run
+  `git fetch origin`, then `git rebase origin/<default-branch>`. The history stays linear, with no
+  merge commits

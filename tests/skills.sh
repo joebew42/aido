@@ -70,6 +70,11 @@ section_exists() {
   grep -qE "^#+ $name( |\$)" "$file" || grep -qE "\*\*$name( |:?\*\*)" "$file"
 }
 
+bold_label_exists() {
+  local name="$1" file="$2"
+  [ -f "$file" ] && grep -qE "\*\*$name( |:?\*\*)" "$file"
+}
+
 references="$(
   for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
     on_one_line "$file" | grep -oE '("[^"]{3,60}"|\*\*[^*]{3,60}\*\*) in `[^`]+\.md`'
@@ -84,28 +89,50 @@ while IFS= read -r reference; do
     */*) ;;
     *) target="guidelines/$target" ;;
   esac
-  section_exists "$name" "$plugin/$target"
-  report $? "\"$name\" exists in $target"
+  case "$reference" in
+    \*\**)
+      bold_label_exists "$name" "$plugin/$target"
+      report $? "**$name** is a bold label in $target"
+      ;;
+    *)
+      section_exists "$name" "$plugin/$target"
+      report $? "\"$name\" exists in $target"
+      ;;
+  esac
 done <<< "$references"
+
+named_files="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    grep -oE '`(\$\{CLAUDE_PLUGIN_ROOT\}/)?((guidelines|skills)/[^`]+|[a-z][a-z0-9-]*)\.md`' "$file"
+  done | tr -d '`' | sed -E 's/^\$\{CLAUDE_PLUGIN_ROOT\}\///; s/^([a-z][a-z0-9-]*\.md)$/guidelines\/\1/' | sort -u
+)"
+
+missing_files="$(
+  while IFS= read -r named; do
+    [ -f "$plugin/$named" ] || echo "$named"
+  done <<< "$named_files"
+)"
+[ -z "$missing_files" ]
+report $? "every guideline and skill the skills name exists${missing_files:+, not: $(echo $missing_files)}"
 
 while IFS='|' read -r file phrase; do
   on_one_line "$plugin/$file" | grep -qF "$phrase"
   report $? "$file keeps: $phrase"
 done <<'EOF_PHRASES'
-skills/1-plan/SKILL.md|Is the plan approved?
+guidelines/planning-approvals.md|Is the plan approved?
 skills/1-plan/SKILL.md|ready to become `SPEC.md`
 skills/1-plan/SKILL.md|Do NOT move to Step 7 without approval
 skills/1-plan/SKILL.md|Do NOT implement anything in this skill
 skills/1-plan/SKILL.md|options **Plan it first** / **Defer** / **No action**
 skills/1-plan/SKILL.md|options **Include it** / **Leave it saved**
-skills/1-plan/SKILL.md|**Asking about a finding** in `systemic-refactoring.md`
+skills/1-plan/SKILL.md|**Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md`
 skills/1-plan/SKILL.md|Confirm each finding classed enabling or defer, as **Evidence before action** in `systemic-refactoring.md` describes
 skills/1-plan/SKILL.md|**Plan it first** matches a finding classed enabling, and **Defer** one classed defer
 skills/1-plan/SKILL.md|Recommend **Include it**, unless the idea is broader or riskier than this change justifies
-guidelines/refining-a-draft.md|Two acceptance criteria that contradict, as **contradictory criteria** in `specification.md` defines them, are never fixed here
+guidelines/refining-a-draft.md|Two acceptance criteria that contradict, as **contradictory criteria** in `specification-structure.md` defines them, are never fixed here
 guidelines/refining-a-draft.md|Show both, with an input where they clash, and ask which result holds. Then reword the affected criteria to agree, keeping their IDs
 guidelines/refining-a-draft.md|such as a behaviour the draft leaves open, contradictory criteria, a scope choice
-skills/1-plan/SKILL.md|and so are contradictory criteria, as **contradictory criteria** in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` defines them
+skills/1-plan/SKILL.md|and so are contradictory criteria, as **contradictory criteria** in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them
 skills/1-plan/SKILL.md|Contradictory criteria are not yours to fix: settle them with the user first
 skills/2-implement/SKILL.md|before writing a criterion's acceptance test, compare it with every criterion in `SPEC.md`, not only the item's
 skills/2-implement/SKILL.md|are never both `met`, even with a green test for each
@@ -118,7 +145,7 @@ skills/verify/SKILL.md|two requirements contradict when they demand different re
 skills/verify/SKILL.md|Sort at most one of them as **verified**. Sort the other as **insufficient evidence** or **unmet**, and name the contradiction on its line
 guidelines/refining-a-draft.md|a `## Design decision` stays unchanged, in its place after the acceptance criteria and any `## Alignment decisions`. Never ask whether to move or drop it
 guidelines/refining-a-draft.md|lines and sections a skill wrote after the title, such as the original work, stay unchanged and in place, and are never asked about
-guidelines/specification.md|A skill may add its own lines and sections after the title, such as where the original work came from
+guidelines/specification-structure.md|A skill may add its own lines and sections after the title, such as where the original work came from
 skills/1-plan/SKILL.md|keeping any `## Design decision` as "Rewrite it into the specification structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` says
 skills/1-plan/SKILL.md|Refine it as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes
 skills/stabilize/SKILL.md|refine it with the user as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes
@@ -137,21 +164,21 @@ skills/stabilize/SKILL.md|options **Plan the phases now** / **Stop here**
 skills/stabilize/SKILL.md|run `/aido:multi-phase-plan` later, not `/aido:1-plan`
 skills/stabilize/SKILL.md|or a draft spec to rebuild it in phases
 skills/stabilize/SKILL.md|or, in phases, only `SPEC.draft.md`. It builds nothing
-skills/multi-phase-plan/SKILL.md|"Approve the draft" in `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md`
+skills/multi-phase-plan/SKILL.md|"Approve the Draft" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`
 skills/multi-phase-plan/SKILL.md|refine it as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes
 skills/multi-phase-plan/SKILL.md|**`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, and go on at "Get the GitHub Issue", then propose the phases
-skills/multi-phase-plan/SKILL.md|**neither exists** → write `SPEC.draft.md` from one of the sources "Standalone Project Flow" in `${CLAUDE_PLUGIN_ROOT}/skills/1-plan/SKILL.md` offers
+skills/multi-phase-plan/SKILL.md|**neither exists** → write `SPEC.draft.md` from one of the sources "Where the Draft Comes From" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` offers
 skills/multi-phase-plan/SKILL.md|the acceptance criteria each phase delivers, by ID
 skills/multi-phase-plan/SKILL.md|when `SPEC.md` has a `## Design decision`, the phases follow its chosen approach
 skills/multi-phase-plan/SKILL.md|Update `SPEC.md` only with the user's agreement
 skills/multi-phase-plan/SKILL.md|with the exact message `docs: feature specification`
 skills/multi-phase-plan/SKILL.md|every item starts unchecked
 skills/multi-phase-plan/SKILL.md|created as a draft PR, not ready for review
-skills/multi-phase-plan/SKILL.md|When you are not on it yet, create it as **Creating a Branch** in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes
+skills/multi-phase-plan/SKILL.md|When you are not on it yet, create it as "Creating a Branch" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes
 guidelines/git-workflow.md|Create a branch from the up-to-date default branch: run `git fetch origin`, then `git checkout -b <branch> origin/<default-branch>`
-skills/stabilize/SKILL.md|create it as **Creating a Branch** in `git-workflow.md` describes
-skills/1-plan/SKILL.md|create a new branch as **Creating a Branch** in `git-workflow.md` describes
-skills/multi-phase-plan/SKILL.md|add its `GitHub Issue:` line to `SPEC.md`, where "The Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` shows it
+skills/stabilize/SKILL.md|create it as "Creating a Branch" in `git-workflow.md` describes
+skills/1-plan/SKILL.md|create a new branch as "Creating a Branch" in `git-workflow.md` describes
+skills/multi-phase-plan/SKILL.md|add its `GitHub Issue:` line to `SPEC.md`, where "The Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it
 skills/1-plan/SKILL.md|the user approved it, so findings work within the chosen approach
 skills/1-plan/SKILL.md|the plan follows its chosen approach
 skills/2-implement/SKILL.md|Never record a criterion as met without its evidence
@@ -172,10 +199,10 @@ skills/2-implement/SKILL.md|"the final design review ran and recorded r1, r2"
 skills/2-implement/SKILL.md|it is not offered again
 skills/2-implement/SKILL.md|**plan items or refactorings remain**
 skills/2-implement/SKILL.md|options **Plan it for later** / **Defer** / **No action**
-skills/2-implement/SKILL.md|Recommend one, as **Asking about a finding** in `systemic-refactoring.md` describes
+skills/2-implement/SKILL.md|Recommend one, as **Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes
 skills/2-implement/SKILL.md|**Refactor now** matches a finding classed fix now or refactor now, and **Defer** one classed defer
 skills/2-implement/SKILL.md|**Plan it for later** matches a finding classed planned, and **Defer** one classed defer
-skills/2-implement/SKILL.md|ask about each finding on its own, as **Asking about a finding** in `systemic-refactoring.md` describes
+skills/2-implement/SKILL.md|ask about each finding on its own, as **Asking about a finding** in `asking-one-at-a-time.md` describes
 skills/2-implement/SKILL.md|each option with what it does, and which one is recommended
 skills/2-implement/SKILL.md|keeping the option it recommends
 guidelines/systemic-refactoring.md|fix now and refactor now also collapse into one outcome: **planned**
@@ -213,11 +240,11 @@ skills/verify/SKILL.md|Every finding names its evidence
 skills/verify/SKILL.md|a change that a refactoring in `## Refactorings` explains is planned, and is not a deviation. It is never evidence that something is met
 skills/verify/SKILL.md|are not evidence
 guidelines/systemic-refactoring.md|Evidence before action
-guidelines/systemic-refactoring.md|**Asking about a finding:**
-guidelines/systemic-refactoring.md|**Asking about a finding:** when a skill says to ask about findings one at a time
-guidelines/systemic-refactoring.md|the skill names which of its options matches each class, and that option is recommended
-guidelines/systemic-refactoring.md|A low-confidence finding never recommends building or planning it
-guidelines/systemic-refactoring.md|a finding classed no action is listed in one line, with no question
+guidelines/asking-one-at-a-time.md|**Asking about a finding:**
+guidelines/asking-one-at-a-time.md|**Asking about a finding:** when a skill says to ask about findings one at a time
+guidelines/asking-one-at-a-time.md|the skill names which of its options matches each class, and that option is recommended
+guidelines/asking-one-at-a-time.md|A low-confidence finding never recommends building or planning it
+guidelines/asking-one-at-a-time.md|a finding classed no action is listed in one line, with no question
 guidelines/git-workflow.md|every push needs the user's approval
 guidelines/git-workflow.md|### Replying to Review Feedback
 guidelines/git-workflow.md|resolveReviewThread(input: {threadId: $threadId})
@@ -240,29 +267,28 @@ guidelines/copilot-cli.md|The first time a skill shows a document, such as a dra
 guidelines/copilot-cli.md|`create` never overwrites
 skills/1-plan/SKILL.md|Launch it even when the change looks small
 skills/1-plan/SKILL.md|Before anything else in this step, read `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`
-skills/1-plan/SKILL.md|has no route to choose. Show the draft, whole the first time, as "Showing What Changed"
+skills/1-plan/SKILL.md|has no route to choose. Approve it as "Approve the Draft"
+guidelines/planning-approvals.md|Show the draft, whole the first time, as "Showing What Changed"
 skills/1-plan/SKILL.md|Show the draft, whole the first time, as "Showing What Changed" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, and say whether
 skills/1-plan/SKILL.md|Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded
-guidelines/specification.md|An item is done only when its line is ticked
-guidelines/specification.md|under a `### Acceptance` heading, the last heading in `## Progress`
-guidelines/specification.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
-guidelines/specification.md|every criterion has a line there, `unchecked` until it is checked
-guidelines/specification.md|`- [x] r1. <title>`
-guidelines/specification.md|opens with one plain sentence saying what changes, before its mode
-guidelines/specification.md|names a file or symbol only when the item depends on it
-guidelines/specification.md|lists no tests to update, helper names or line numbers
-guidelines/language.md|### In a Plan
-guidelines/specification.md|### Design Notes
-guidelines/specification.md|each answer opens with one plain sentence saying what it means for the change
-guidelines/specification.md|names a file or symbol only when the build depends on it
-guidelines/specification.md|lists no tests to update, test helpers, method signatures or line numbers
-guidelines/specification.md|A deferred finding listed in the notes still states every field
-guidelines/language.md|### In Design Notes
-skills/1-plan/SKILL.md|as "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
-guidelines/specification.md|A refactoring's code is never renumbered or reused
-guidelines/specification.md|<added by implementation, when the user accepts a refactoring>
+guidelines/specification-structure.md|An item is done only when its line is ticked
+guidelines/specification-structure.md|under a `### Acceptance` heading, the last heading in `## Progress`
+guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
+guidelines/specification-structure.md|every criterion has a line there, `unchecked` until it is checked
+guidelines/specification-structure.md|`- [x] r1. <title>`
+guidelines/specification-structure.md|opens with one plain sentence saying what changes, before its mode
+guidelines/specification-structure.md|names a file or symbol only when the item depends on it
+guidelines/specification-structure.md|lists no tests to update, helper names or line numbers
+guidelines/specification-structure.md|## Design Notes
+guidelines/specification-structure.md|each answer opens with one plain sentence saying what it means for the change
+guidelines/specification-structure.md|names a file or symbol only when the build depends on it
+guidelines/specification-structure.md|lists no tests to update, test helpers, method signatures or line numbers
+guidelines/specification-structure.md|A deferred finding listed in the notes still states every field
+skills/1-plan/SKILL.md|as "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
+guidelines/specification-structure.md|A refactoring's code is never renumbered or reused
+guidelines/specification-structure.md|<added by implementation, when the user accepts a refactoring>
 skills/deliberate/SKILL.md|**`SPEC.md` exists** → say the specification is already approved, and stop without deliberating
-skills/deliberate/SKILL.md|on a leftover spec, stop, as "A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+skills/deliberate/SKILL.md|on a leftover spec, stop, as "A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 skills/deliberate/SKILL.md|**a GitHub issue**, as a number or a link → read it with `gh issue view <NUMBER>`
 skills/deliberate/SKILL.md|**a feature request**, any other text → the requirements are the request, as given
 skills/deliberate/SKILL.md|This skill writes `SPEC.draft.md`, and only once the user approves a design
@@ -296,30 +322,30 @@ skills/deliberate/SKILL.md|**Trade-offs:** <
 skills/deliberate/SKILL.md|ask it in free text. The answer joins the constraints, and a new round starts at Step 2, from fresh agents, with no earlier proposal
 skills/deliberate/SKILL.md|options **Accept the recommendation** / **Use the best design** / **Use the simplest design** / **Another round**
 skills/deliberate/SKILL.md|With no answer, save nothing
-skills/deliberate/SKILL.md|"Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+skills/deliberate/SKILL.md|"Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 skills/deliberate/SKILL.md|**no `SPEC.draft.md`, or the user chose Replace it with the request** → write `SPEC.draft.md` with the requirements deliberated on
 skills/deliberate/SKILL.md|`GitHub Issue: [github repository link]/#NUMBER`
 skills/deliberate/SKILL.md|**the draft has no `## Design decision`** → add it at the end of the draft
 skills/deliberate/SKILL.md|**the draft already has a `## Design decision`** → replace that section, and leave the rest of the draft as it is
 skills/deliberate/SKILL.md|Ask nothing more
-guidelines/specification.md|<added before planning, when the user approves a design>
-guidelines/specification.md|### Design Decision
-guidelines/specification.md|A phase draft keeps the four fields, each cut to what that phase builds
-guidelines/specification.md|When the decision can't be split by phase, the phase draft copies it whole
-skills/1-plan/SKILL.md|carry over any `## Design decision`, cut to this phase, as "Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
-guidelines/specification.md|the alternatives considered, the chosen approach and why, the accepted trade-offs and risks, and when to revisit it
-guidelines/specification.md|The one exception is `## Design decision`
-guidelines/specification.md|and the decisions, from Intent, Out of scope, the design decision, the alignment decisions
+guidelines/specification-structure.md|<added before planning, when the user approves a design>
+guidelines/specification-structure.md|## Design Decision
+guidelines/specification-structure.md|A phase draft keeps the four fields, each cut to what that phase builds
+guidelines/specification-structure.md|When the decision can't be split by phase, the phase draft copies it whole
+skills/1-plan/SKILL.md|carry over any `## Design decision`, cut to this phase, as "Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
+guidelines/specification-structure.md|the alternatives considered, the chosen approach and why, the accepted trade-offs and risks, and when to revisit it
+guidelines/specification-structure.md|The one exception is `## Design decision`
+guidelines/closing-the-specification.md|and the decisions, from Intent, Out of scope, the design decision, the alignment decisions
 guidelines/systemic-refactoring.md|the specification's `## Design notes`, `## Refactorings` and `## Progress`
 guidelines/language.md|`(enabling)`, `r1`, `inside-out`
 guidelines/language.md|show a short plain-language list of what changed since the user last saw it
 guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
-skills/1-plan/SKILL.md|show only `## Plan` and `## Design notes`, not the approved specification
+guidelines/planning-approvals.md|show only `## Plan` and `## Design notes`, not the approved specification
 guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
 guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
-guidelines/systemic-refactoring.md|the question shows the finding in two lines, as **Showing a finding** describes
+guidelines/asking-one-at-a-time.md|the question shows the finding in two lines, as **Showing a finding** in `systemic-refactoring.md` describes
 guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
 guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
 guidelines/systemic-refactoring.md|each sentence holds one idea
@@ -329,12 +355,10 @@ guidelines/systemic-refactoring.md|Every check that writes or saves a finding fo
 guidelines/systemic-refactoring.md|A finding already saved is left as it is
 guidelines/systemic-refactoring.md|a session that receives a finding from a subagent rewords it when it breaks these rules, keeping its meaning
 guidelines/systemic-refactoring.md|**An example finding:**
-guidelines/language.md|### In a Finding
 guidelines/systemic-refactoring.md|**Where** — `path` — `Symbol`, one line each - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high - **Risk** —
-guidelines/systemic-refactoring.md|These shape the finding and its confidence. They are not written down
 guidelines/systemic-refactoring.md|When the user asks for a finding in full, show every field
 guidelines/systemic-refactoring.md|A finding recorded in a file keeps every field
-skills/assess-architecture/SKILL.md|one line per candidate, with its size
+skills/assess-architecture/SKILL.md|one line per finding, with its size
 guidelines/language.md|end the last message with a short block labelled `Done`, `Decided` and `Needs you`
 guidelines/language.md|Leave out `Done` or `Decided` when it has nothing to say. `Needs you` always stays, and reads "nothing" when nothing needs the user
 guidelines/language.md|When the result is a report, show the report unchanged, and let the block list only what needs the user
@@ -344,9 +368,9 @@ guidelines/language.md|### In Chat
 guidelines/language.md|### In a Specification
 guidelines/language.md|### In a PR
 guidelines/language.md|### In an Issue
-guidelines/language.md|### One Item at a Time
-guidelines/language.md|the exception to being interrupted once per stage
-guidelines/language.md|ask about the first undecided item only, as text, and stop
+guidelines/asking-one-at-a-time.md|## One Item at a Time
+guidelines/asking-one-at-a-time.md|the exception to being interrupted once per stage
+guidelines/asking-one-at-a-time.md|ask about the first undecided item only, as text, and stop
 guidelines/subagents.md|it returns a report and adds no ending block
 guidelines/subagents.md|never to edit files, unless the skill's own brief names an exception
 skills/verify/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
@@ -356,11 +380,11 @@ skills/assess-architecture/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}
 skills/1-plan/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 skills/2-implement/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 skills/assess-architecture/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
-skills/1-plan/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/2-implement/SKILL.md|**Reading the Index** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/assess-architecture/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/map-architecture/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-guidelines/systemic-refactoring.md|`<repo-name>` is as **Index Location and Shape** in `architecture-index.md` defines it
+skills/1-plan/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/2-implement/SKILL.md|"Reading the Index" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/assess-architecture/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/map-architecture/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+guidelines/systemic-refactoring.md|`<repo-name>` is as "Index Location and Shape" in `architecture-index.md` defines it
 guidelines/github-issues.md|## Writing a GitHub Body
 guidelines/github-issues.md|These rules apply to every body written for GitHub: a PR, an issue, a comment or a reply
 guidelines/github-issues.md|A skill that has already asked about each point skips this step, and starts at "Check for Duplicates"
@@ -368,7 +392,7 @@ guidelines/github-issues.md|When the points come from a PR, the issue in its `Cl
 guidelines/github-issues.md|## Report the Result
 guidelines/github-issues.md|Report each issue opened or commented on, with its URL, and each point skipped, with the issue it duplicates
 skills/4-open-pr/SKILL.md|"Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
-skills/1-plan/SKILL.md|**Implement in a fresh context**
+guidelines/planning-approvals.md|**Implement in a fresh context**
 guidelines/git-workflow.md|finish this skill's own work, including its commits, start nothing, and tell the user to run `/clear`, then the next skill
 guidelines/git-workflow.md|The fresh-context option carries the recommendation whenever continuing would, and is not recommended when continuing isn't
 skills/stabilize/SKILL.md|keep **Implement in a fresh context**
@@ -385,45 +409,45 @@ skills/2-implement/SKILL.md|Ask even when the remaining items look obvious
 skills/2-implement/SKILL.md|Files with different jobs are different areas, even within one feature
 skills/5-handle-review/SKILL.md|and before the push, follow the process
 skills/5-handle-review/SKILL.md|triage every comment before asking about any
-skills/5-handle-review/SKILL.md|"One Item at a Time" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md`
+skills/5-handle-review/SKILL.md|"One Item at a Time" in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md`
 skills/5-handle-review/SKILL.md|options **Should fix** / **Out of scope** / **Park**, with the triage's choice recommended
 skills/5-handle-review/SKILL.md|Nothing is changed, opened or posted until every comment is decided
 skills/5-handle-review/SKILL.md|"Check for Duplicates" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
 skills/5-handle-review/SKILL.md|"Replying to Review Feedback" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
-guidelines/specification.md|**Distil it into `<path>`**
-guidelines/specification.md|`docs: distil feature specification into <path>`
-guidelines/specification.md|the user approves it before it is committed
-guidelines/specification.md|The revert still follows, as the last commit
-guidelines/specification.md|The distilled text holds no plan, progress, design notes, refactorings or marker line
-guidelines/specification.md|with the acceptance criteria only if the user wants them
-guidelines/specification.md|the spec file lives outside the root of the host repository
-guidelines/specification.md|A spec written outside the root of the host repository has none
-guidelines/specification.md|**`FEATURE-SPEC.md` (Recommended)** / **Another path**
-guidelines/specification.md|`docs: move feature specification to <path>` commit
-guidelines/specification.md|### When the Spec Is Settled
-guidelines/specification.md|comes after the branch's `docs: feature specification` commit
-guidelines/specification.md|Later commits, such as review fixes, don't reopen it
-guidelines/specification.md|No skill asks about the spec when:
-guidelines/specification.md|the branch has no spec
-guidelines/specification.md|the spec is already settled
-guidelines/specification.md|the branch is a main plan branch, whose name contains `main-plan-`
-skills/4-open-pr/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/5-handle-review/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/4-open-pr/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/5-handle-review/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/5-handle-review/SKILL.md|`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, to settle the spec
+guidelines/closing-the-specification.md|**Distil it into `<path>`**
+guidelines/closing-the-specification.md|`docs: distil feature specification into <path>`
+guidelines/closing-the-specification.md|the user approves it before it is committed
+guidelines/closing-the-specification.md|The revert still follows, as the last commit
+guidelines/closing-the-specification.md|The distilled text holds no plan, progress, design notes, refactorings or marker line
+guidelines/closing-the-specification.md|with the acceptance criteria only if the user wants them
+guidelines/closing-the-specification.md|the spec file lives outside the root of the host repository
+guidelines/specification-structure.md|A spec written outside the root of the host repository has none
+guidelines/specification-file.md|**`FEATURE-SPEC.md` (Recommended)** / **Another path**
+guidelines/specification-file.md|`docs: move feature specification to <path>` commit
+guidelines/closing-the-specification.md|### When the Spec Is Settled
+guidelines/closing-the-specification.md|comes after the branch's `docs: feature specification` commit
+guidelines/closing-the-specification.md|Later commits, such as review fixes, don't reopen it
+guidelines/closing-the-specification.md|No skill asks about the spec when:
+guidelines/closing-the-specification.md|the branch has no spec
+guidelines/closing-the-specification.md|the spec is already settled
+guidelines/closing-the-specification.md|the branch is a main plan branch, whose name contains `main-plan-`
+skills/4-open-pr/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
+skills/5-handle-review/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
+skills/4-open-pr/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
+skills/5-handle-review/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
+skills/5-handle-review/SKILL.md|`${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`, to settle the spec
 skills/1-plan/SKILL.md|keep a single marker line under the title
-guidelines/specification.md|### A Leftover Spec
-guidelines/specification.md|A file with neither is the repository's own, and never counts as a leftover
-guidelines/specification.md|rule 1's path included
-guidelines/specification.md|git log -1 --diff-filter=A --format=%s origin/<default-branch> -- <path>
-guidelines/specification.md|the commit that added the file there is `docs: feature specification`
-skills/1-plan/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/stabilize/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/multi-phase-plan/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-guidelines/specification.md|Remove it in its own PR, then run this again
-skills/3-organize-commits/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-skills/3-organize-commits/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+guidelines/specification-file.md|### A Leftover Spec
+guidelines/specification-file.md|A file with neither is the repository's own, and never counts as a leftover
+guidelines/specification-file.md|rule 1's path included
+guidelines/specification-file.md|git log -1 --diff-filter=A --format=%s origin/<default-branch> -- <path>
+guidelines/specification-file.md|the commit that added the file there is `docs: feature specification`
+skills/1-plan/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
+skills/stabilize/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
+skills/multi-phase-plan/SKILL.md|"A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
+guidelines/specification-file.md|Remove it in its own PR, then run this again
+skills/3-organize-commits/SKILL.md|"Closing the Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
+skills/3-organize-commits/SKILL.md|"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 skills/5-handle-review/SKILL.md|list in `Needs you` every commit left unpushed, a convention's included
 guidelines/evolving-guidelines.md|options **Accept it** / **Look in earlier PRs** / **Ignore it** / **Park it**, with none recommended
 guidelines/evolving-guidelines.md|**Ignore it** → add nothing, and ask nothing more about it
@@ -442,15 +466,55 @@ skills/verify/SKILL.md|a convention finding never changes how a requirement is s
 skills/verify/SKILL.md|list them under conventions, never under deviations
 skills/verify/SKILL.md|departures from the agreed scope, `## Out of scope`, the plan, the `## Design decision` or the `## Design notes`
 skills/2-implement/SKILL.md|When it has a `## Design decision`, ask the subagent to say where the build departs from the chosen approach
-guidelines/specification.md|named after it with `.draft` before its last extension
-guidelines/specification.md|`SPEC.draft.md` for `SPEC.md`, `FEATURE-SPEC.draft.md` for `FEATURE-SPEC.md`, and `feature.spec.draft.md` for `feature.spec.md`
-guidelines/specification.md|A spec file with no extension gets `.draft` at the end
-guidelines/specification.md|### A Draft Under the Old Name
-guidelines/specification.md|**the spec file exists** → delete the draft under either name, as "Never keep a draft next to its spec file" says
-guidelines/specification.md|**only the old name exists** → rename it to the new name with `mv`, tell the user, then go on as with a draft under the new name
-guidelines/specification.md|**both names exist** → keep both, use the one under the new name, and tell the user the old one is still there
-guidelines/specification.md|A skill that changes no files reads the spec file only, and renames nothing
+guidelines/specification-file.md|named after it with `.draft` before its last extension
+guidelines/specification-file.md|`SPEC.draft.md` for `SPEC.md`, `FEATURE-SPEC.draft.md` for `FEATURE-SPEC.md`, and `feature.spec.draft.md` for `feature.spec.md`
+guidelines/specification-file.md|A spec file with no extension gets `.draft` at the end
+guidelines/specification-file.md|### A Draft Under the Old Name
+guidelines/specification-file.md|**the spec file exists** → delete the draft under either name, as "Never keep a draft next to its spec file" says
+guidelines/specification-file.md|**only the old name exists** → rename it to the new name with `mv`, tell the user, then go on as with a draft under the new name
+guidelines/specification-file.md|**both names exist** → keep both, use the one under the new name, and tell the user the old one is still there
+guidelines/specification-file.md|A skill that changes no files reads the spec file only, and renames nothing
 skills/3-organize-commits/SKILL.md|no draft is left in the working tree, under either name: `SPEC.draft.md` or `SPEC.md.draft`
+skills/resolve-migration-conflict/SKILL.md|commit the rest of the original commit, when `git status --short` still lists files, with the same message
+skills/resolve-migration-conflict/SKILL.md|confirm `git status --short` prints nothing, then continue the rebase
+skills/resolve-migration-conflict/SKILL.md|Then ask the user to run `git rebase -i <commit-before-migration>` themselves
+guidelines/git-workflow.md|`git diff <old-tip> HEAD` prints nothing. When it prints anything, stop, and show the user the difference
+skills/multi-phase-sync/SKILL.md|Never rebase it: it is pushed, so only add commits on top
+skills/multi-phase-sync/SKILL.md|Should I update the main plan PR's description?" — options **Update it** / **Leave it**
+skills/multi-phase-sync/SKILL.md|Should I change the specification?" — options **Change it** / **Leave it**
+skills/multi-phase-sync/SKILL.md|commit it as `docs: update feature specification`, and run `git push origin <main_plan_branch>`
+skills/multi-phase-sync/SKILL.md|Every phase is merged. Should I close the main plan PR?" — options **Close it** / **Leave it open**
+guidelines/code-standards.md|Each automatable acceptance criterion gets its own acceptance test, as "The Modes" in `tdd.md` says
+guidelines/pr-roadmap.md|leave out how it is built, such as refactorings, backfills or specific classes
+skills/multi-phase-plan/SKILL.md|word and format each item as "PR Roadmap Format" in `pr-roadmap.md` describes
+skills/4-open-pr/SKILL.md|**no PR** → `gh pr create --draft --title "<title>" --body-file <file>`
+skills/4-open-pr/SKILL.md|**a PR exists** → `gh pr edit <NUMBER> --title "<title>" --body-file <file>`
+skills/3-organize-commits/SKILL.md|as "Rebuilding Without an Interactive Rebase" in `git-workflow.md` describes, with `git merge-base HEAD origin/<default-branch>` as the base
+skills/3-organize-commits/SKILL.md|When `git diff <old-tip> HEAD` prints anything, the code changed while the commits moved. Stop, show the user the difference
+skills/3-organize-commits/SKILL.md|ask the user to run the interactive rebase themselves
+guidelines/closing-the-specification.md|`git revert --no-commit <spec-sha>`, then `git commit -m "revert: docs: feature specification"`
+guidelines/git-workflow.md|a semantic prefix: feat, refactor, chore, style, docs, test, revert
+skills/stabilize/SKILL.md|`git fetch origin pull/<number>/head && git diff --binary origin/<default-branch>...FETCH_HEAD | git apply`
+skills/stabilize/SKILL.md|`git diff --binary origin/<default-branch>...origin/<original-branch> | git apply`
+skills/map-architecture/SKILL.md|Launch one `Agent` with `model: "fable"`. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
+skills/map-architecture/SKILL.md|Brief each with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, with writing its own area's files as the exception
+skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full
+skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" — options **Create it** / **Change it**
+skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
+guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
+skills/assess-architecture/SKILL.md|Fill its **Category** from the finding's
+skills/2-implement/SKILL.md|as "`outside-in`" in `tdd.md` describes
+skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` describes
+skills/2-implement/SKILL.md|in small steps, as **REFACTOR** in `tdd.md` describes
+guidelines/tdd.md|confirm it fails for the right reason: the behaviour is missing, not the test broken
+guidelines/tdd.md|It doesn't count as one of the inner loop's failing tests
+guidelines/evolving-guidelines.md|Worth examining
+guidelines/evolving-guidelines.md|Not worth examining, because it always fails the test
+guidelines/testing-principles.md|stays thin, as "1. Infrastructure" in `code-standards.md` describes
+skills/4-open-pr/SKILL.md|**Context** and **This PR** follow "Default Sections"
+skills/4-open-pr/SKILL.md|every section in "Optional Sections" whose condition holds is there
+skills/stabilize/SKILL.md|This skill adds these lines after the `GitHub Issue:` line, and these sections before `## Context`
+skills/1-plan/SKILL.md|### Before Moving the Draft
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -464,9 +528,9 @@ for skill in "$plugin"/skills/*/SKILL.md; do
   fi
 done
 
-old_draft="$(grep -rlF '.md.draft' "$plugin/skills" "$plugin/guidelines" "$root/README.md" | grep -vxF -e "$plugin/guidelines/specification.md" -e "$plugin/skills/3-organize-commits/SKILL.md")"
+old_draft="$(grep -rlF '.md.draft' "$plugin/skills" "$plugin/guidelines" "$root/README.md" | grep -vxF -e "$plugin/guidelines/specification-file.md" -e "$plugin/skills/3-organize-commits/SKILL.md")"
 [ -z "$old_draft" ]
-report $? "only specification.md and 3-organize-commits name the draft's old name${old_draft:+, not: $(echo $old_draft)}"
+report $? "only specification-file.md and 3-organize-commits name the draft's old name${old_draft:+, not: $(echo $old_draft)}"
 
 ! grep -rniE 'auto-memory|allowMemoryWrites' "$plugin/skills" "$plugin/guidelines"
 report $? "skills and guidelines leave Claude's memory to the user"
@@ -511,6 +575,25 @@ for fixture in "$plugin"/evals/*/fixture.sh; do
   report $? "${fixture#"$plugin"/evals/} records acceptance results last, under ### Acceptance"
 done
 
+! grep -nF 'git rebase' "$plugin/skills/multi-phase-sync/SKILL.md"
+report $? "multi-phase-sync never rebases the main plan branch"
+
+for skill in "$plugin"/skills/*/SKILL.md; do
+  grep -qF 'guidelines/refining-a-draft.md' "$skill" || continue
+  name="$(basename "$(dirname "$skill")")"
+  for guideline in repository-alignment.md project-conventions.md code-standards.md; do
+    grep -qF "\${CLAUDE_PLUGIN_ROOT}/guidelines/$guideline" "$skill"
+    report $? "$name refines a draft and loads $guideline"
+  done
+done
+
+! grep -rniF 'rather than adding new' "$plugin/skills" "$plugin/guidelines"
+report $? "no guideline tells agents to avoid new integration tests"
+
+roadmap_wording="$(grep -rlE 'backfills|specific words|vague outcome' "$plugin/skills" "$plugin/guidelines")"
+[ "$roadmap_wording" = "$plugin/guidelines/pr-roadmap.md" ]
+report $? "only pr-roadmap.md says how roadmap items are worded${roadmap_wording:+, not: $(echo $roadmap_wording)}"
+
 search_warnings="$(grep -rlF -- '--search`' "$plugin/skills" "$plugin/guidelines")"
 [ "$search_warnings" = "$plugin/guidelines/git-workflow.md" ]
 report $? "only git-workflow.md warns against \`gh pr list --search\`"
@@ -529,8 +612,8 @@ contradiction_rules="$(
   done
 )"
 [ "$contradiction_rules" = "$plugin/skills/verify/SKILL.md
-$plugin/guidelines/specification.md" ]
-report $? "only specification.md, and the verification brief that copies it, say what makes criteria contradict"
+$plugin/guidelines/specification-structure.md" ]
+report $? "only specification-structure.md, and the verification brief that copies it, say what makes criteria contradict"
 
 test_run_reasons="$(grep -rlF -- 'tested while they were built' "$plugin/skills" "$plugin/guidelines")"
 [ "$test_run_reasons" = "$plugin/guidelines/git-workflow.md" ]
@@ -544,13 +627,14 @@ index_rules_in_skill="$(grep -rlF -- 'skills/map-architecture/SKILL.md' "$plugin
 [ -z "$index_rules_in_skill" ]
 report $? "no skill points into map-architecture for the index rules"
 
-outcome_namers="$(grep -rlE -- 'revert: docs: feature specification|docs: (move|keep|distil) feature specification' "$plugin/skills" "$plugin/guidelines")"
-[ "$outcome_namers" = "$plugin/guidelines/specification.md" ]
-report $? "only specification.md names the commits that settle the spec"
+outcome_namers="$(grep -rlE -- 'revert: docs: feature specification|docs: (move|keep|distil) feature specification' "$plugin/skills" "$plugin/guidelines" | sort)"
+[ "$outcome_namers" = "$plugin/guidelines/closing-the-specification.md
+$plugin/guidelines/specification-file.md" ]
+report $? "only closing-the-specification.md, and specification-file.md to read a closed spec, name the commits that settle the spec"
 
 skip_listers="$(grep -rlF -- 'main plan branch** → ask nothing' "$plugin/skills" "$plugin/guidelines")"
 [ -z "$skip_listers" ]
-report $? "only specification.md says when no skill asks about the spec"
+report $? "only closing-the-specification.md says when no skill asks about the spec"
 
 ! grep -rnE -- 'Keep it where it is|docs: keep feature specification|`docs/specs/<feature-slug>\.md`' "$plugin/skills" "$plugin/guidelines"
 report $? "no skill keeps the spec in the docs, or offers a docs folder for it"
@@ -582,10 +666,8 @@ report $? "only github-issues.md says to report each issue opened or commented o
 report $? "declining a convention reads Ignore it everywhere"
 
 handle_review="$plugin/skills/5-handle-review/SKILL.md"
-guidance_line="$(grep -n -m1 -F 'Worth examining' "$handle_review" | cut -d: -f1)"
-ending_line="$(grep -n -m1 -F '"Ending a Skill"' "$handle_review" | cut -d: -f1)"
-[ -n "$guidance_line" ] && [ -n "$ending_line" ] && [ "$guidance_line" -lt "$ending_line" ]
-report $? "5-handle-review gives the review guidance before its ending"
+! on_one_line "$handle_review" | grep -qE 'generality test|Expect to propose nothing|Worth examining'
+report $? "5-handle-review points to evolving-guidelines.md instead of restating it"
 
 open_pr="$plugin/skills/4-open-pr/SKILL.md"
 verify_line="$(grep -n -m1 -E '^## Step [0-9.]+: Offer Verification' "$open_pr" | cut -d: -f1)"
@@ -611,7 +693,7 @@ awk '
 report $? "the verification report lists conventions after deviations"
 
 marker='> Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.'
-for file in guidelines/specification.md skills/stabilize/SKILL.md; do
+for file in guidelines/specification-structure.md; do
   awk -v marker="$marker" '
     /^# <descriptive title>$/ { title = NR; templates++ }
     title && NR == title + 2 { if ($0 == marker) marked++; title = 0 }
@@ -620,7 +702,7 @@ for file in guidelines/specification.md skills/stabilize/SKILL.md; do
   report $? "$file puts the marker line after the title of every spec it writes"
 done
 
-[ "$(grep -cF -- "$marker" "$plugin/guidelines/specification.md")" -ge 2 ]
+grep -qF -- "$marker" "$plugin/guidelines/specification-file.md"
 report $? "the leftover check looks for the marker line the template writes"
 
 [ "$(grep -cF 'git stash push -u -m "stabilize: original work"' "$plugin/skills/stabilize/SKILL.md")" -eq 1 ]
@@ -653,6 +735,57 @@ phases_line="$(grep -n -m1 -F '## The Phases Route' "$stabilize" | cut -d: -f1)"
 stop_line="$(grep -n -m1 -F '## STOP — Skill Complete' "$stabilize" | cut -d: -f1)"
 [ -n "$phases_line" ] && [ -n "$stop_line" ] && [ "$phases_line" -lt "$stop_line" ]
 report $? "stabilize describes the phases route before it ends"
+
+! grep -nE '^### In (a Plan|Design Notes|a Finding)$' "$plugin/guidelines/language.md"
+report $? "language.md leaves plan, design-notes and finding examples to the guidelines that define them"
+
+one_at_a_time="$(grep -rlF -- 'ask about the first undecided item only' "$plugin/skills" "$plugin/guidelines")"
+[ "$one_at_a_time" = "$plugin/guidelines/asking-one-at-a-time.md" ]
+report $? "only asking-one-at-a-time.md says how to ask one item at a time${one_at_a_time:+, not: $(echo $one_at_a_time)}"
+
+one_at_a_time_loaders="$(grep -lF -- '${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md' "$plugin"/skills/*/SKILL.md | sort)"
+[ "$one_at_a_time_loaders" = "$plugin/skills/1-plan/SKILL.md
+$plugin/skills/2-implement/SKILL.md
+$plugin/skills/5-handle-review/SKILL.md" ]
+report $? "only the skills that ask one item at a time load asking-one-at-a-time.md${one_at_a_time_loaders:+, not: $(echo $one_at_a_time_loaders)}"
+
+generic_lore="$(grep -rlE -- 'magic numbers|SOLID|parameter order|parameter object|keep concerns separate|multi-line formatting|^## (Common Issues|When to Use This Skill)$|Before recording a finding|erodes trust|use semantic selectors' "$plugin/skills" "$plugin/guidelines")"
+[ -z "$generic_lore" ]
+report $? "skills and guidelines leave out advice a strong model already knows${generic_lore:+, not: $(echo $generic_lore)}"
+
+implement_restates_tdd="$(on_one_line "$plugin/skills/2-implement/SKILL.md" | grep -oE 'connect the first slice through the real entry point|keep it red while the units behind it grow|with the tests green after each|running the relevant tests after each')"
+[ -z "$implement_restates_tdd" ]
+report $? "2-implement points to tdd.md instead of restating it${implement_restates_tdd:+, not: $(echo $implement_restates_tdd)}"
+
+thin_infrastructure="$(grep -rlE -- 'translates (the external )?input|it delegates, it doesn.t decide' "$plugin/skills" "$plugin/guidelines")"
+[ "$thin_infrastructure" = "$plugin/guidelines/code-standards.md" ]
+report $? "only code-standards.md explains thin infrastructure${thin_infrastructure:+, not: $(echo $thin_infrastructure)}"
+
+[ "$(grep -cF 'list of commits' "$plugin/skills/4-open-pr/SKILL.md")" -eq 1 ] && ! grep -qF 'stays a paragraph' "$plugin/skills/4-open-pr/SKILL.md"
+report $? "4-open-pr states its PR description rules once"
+
+! grep -qE '^# <descriptive title>$|^## (Context|Intent|Out of scope|Acceptance criteria|Plan)$' "$plugin/skills/stabilize/SKILL.md"
+report $? "stabilize shows only what it adds to the spec structure"
+
+[ "$(grep -cF 'mv SPEC.draft.md SPEC.md' "$plugin/skills/1-plan/SKILL.md")" -eq 1 ]
+report $? "1-plan states the checks before moving the draft once"
+
+! sed -n '/^## Step 3:/,/^## STOP/p' "$plugin/skills/assess-architecture/SKILL.md" | grep -qi 'candidate'
+report $? "assess-architecture says finding, not candidate, in Steps 3 to 5"
+
+other_plan_pr_names="$(grep -rlE -- 'tracking PR|multi-phase PR\b|the draft PR that tracks' "$plugin/skills" "$plugin/guidelines" "$root/README.md")"
+[ -z "$other_plan_pr_names" ]
+report $? "the PR that tracks phases is called the main plan PR${other_plan_pr_names:+, not in: $(echo $other_plan_pr_names)}"
+
+! grep -rnF -- 'test-first' "$plugin/skills" "$plugin/guidelines"
+report $? "the step size that writes a unit's tests together is called all tests together"
+
+part_for_item="$(grep -rlE -- "part's (mode|acceptance|schema)|(inside-out|outside-in) part|parts (first|last)|[Aa] part is inside-out|part by part|each part (by|is built)|Each part of a plan|How the parts fit" "$plugin/skills" "$plugin/guidelines" "$root/README.md")"
+[ -z "$part_for_item" ]
+report $? "item, unit and slice name what carries a mode, not part${part_for_item:+, not in: $(echo $part_for_item)}"
+
+grep -qF -- 'git rebase origin/<default-branch>' "$plugin/guidelines/git-workflow.md" && ! grep -qiE -- 'main/master|git rebase main' "$plugin/guidelines/git-workflow.md"
+report $? "git-workflow.md rebases onto origin/<default-branch>"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do
@@ -689,6 +822,19 @@ done
 # macOS sed rejects GNU's `sed -i` form and `\n` in a replacement. `perl -pi` works on both.
 ! grep -rnIE --exclude=skills.sh --exclude-dir=__pycache__ --exclude-dir=results '\bsed -i\b' "$root/tests" "$root/plugins/aido/evals"
 report $? "tests and eval fixtures edit files in place with perl -pi"
+
+for guideline in "$plugin"/guidelines/*.md; do
+  [ "$(wc -l < "$guideline")" -gt 100 ] || continue
+  sections="$(awk '/^```/ { fenced = !fenced } !fenced && sub(/^## /, "")' "$guideline")"
+  [ "$(head -n 1 <<< "$sections")" = 'Contents' ]
+  report $? "guidelines/$(basename "$guideline") opens with its contents"
+
+  contents="$(sed -n '/^## Contents$/,/^## /{/^- /p;}' "$guideline")"
+  while IFS= read -r section; do
+    grep -qxF -- "- $section" <<< "$contents"
+    report $? "guidelines/$(basename "$guideline") lists $section in its contents"
+  done < <(grep -vxF 'Contents' <<< "$sections")
+done
 
 if [ "$failures" -eq 0 ]; then
   echo "all passed"

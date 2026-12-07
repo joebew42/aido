@@ -10,7 +10,7 @@ disable-model-invocation: false
 Turn the branch's commits into a clean, logical history that follows the project's conventions.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -19,19 +19,22 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 Before you touch any commit, load:
 
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Follow **every** commit convention in it
+- "Comments" in `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, which "Before Every Commit" relies
+  on
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`. Then gather the host repository's
   conventions as it describes. Step 1 needs them to place `SPEC.md`
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 
 Do NOT skip this step.
 
 ## Step 1: Decide What Happens to `SPEC.md`
 
-Skip this step unless "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+Skip this step unless "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 says to ask.
 
 Before you propose the commit structure, settle the spec as "Closing the Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits close the structure
+`${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits close the structure
 below, the outcome commit last.
 
 ## Commit Organization Rules
@@ -46,12 +49,12 @@ This skill owns **final history shaping**: the order, the splits and the outcome
 
 ### Follow What Was Actually Built
 
-"Shape by Mode" in `git-workflow.md` shapes each part by its mode. Take the mode from the first of
+"Shape by Mode" in `git-workflow.md` shapes each item by its mode. Take the mode from the first of
 these that has one, reading the specification as "Reading the Approved Specification" in
-`specification.md` describes:
+`specification-file.md` describes:
 
 1. `## Progress`: a mode change and the slices built, as "Modes and Slices in Progress" in
-   `specification.md` describes
+   `specification-structure.md` describes
 2. the plan: the mode the item names, and its slices
 3. otherwise inside-out, for a branch with no plan, specification or mode
 
@@ -70,7 +73,7 @@ Before any rebase or history rewrite, read the current commits. Then show the pr
 > "Here's how I plan to reorganize the commits:
 > 1. `docs: feature specification` (first)
 > 2. `feat: ...` (grouped by class/module with tests)
-> 3. for an outside-in part, each slice in turn: its commits inside-out, then its acceptance test
+> 3. for an outside-in item, each slice in turn: its commits inside-out, then its acceptance test
 > 4. ...
 > N. the outcome commit (last, as chosen in Step 1), after the distilled doc if the user chose one
 >
@@ -88,7 +91,7 @@ approved. "Hand Off" acts on it:
 
 Options: **Open the PR in a fresh context** (recommended) / **Open the PR** / **Stop here**.
 
-Read `## Progress` first, as "Acceptance in Progress" in `specification.md` describes. The question
+Read `## Progress` first, as "Acceptance in Progress" in `specification-structure.md` describes. The question
 names each criterion recorded as `unchecked` or `deferred`, so the user notices it before going on.
 Always mark **Open the PR in a fresh context** as recommended, whatever `## Progress` says. This skill
 organizes the commits; whether the plan is finished is not its call.
@@ -97,6 +100,16 @@ When `/aido:resolve-migration-conflict` runs this skill, make no offer. Ask only
 and return to its "Wrap Up" once the commits are organized.
 
 **Wait for approval before the rebase.** A rebase is destructive and hard to undo.
+
+## Step 3: Rebuild the History
+
+Rebuild the unpushed commits as "Rebuilding Without an Interactive Rebase" in `git-workflow.md`
+describes, with `git merge-base HEAD origin/<default-branch>` as the base. Never run `git rebase -i`:
+it opens an editor. When the commits can't be rebuilt that way, ask the user to run the interactive
+rebase themselves, and wait for them to say it is done.
+
+When `git diff <old-tip> HEAD` prints anything, the code changed while the commits moved. Stop, show
+the user the difference, and run no tests until they decide.
 
 ## Run the Tests Once
 
@@ -125,12 +138,12 @@ Once the commits are organized, check ALL of these:
 
 - [ ] the docs commit message is EXACTLY "docs: feature specification" (if docs present)
 - [ ] the last commit is the outcome commit chosen in Step 1, as "Closing the Specification" in
-      `specification.md` names it (if Step 1 ran)
+      `closing-the-specification.md` names it (if Step 1 ran)
 - [ ] no draft is left in the working tree, under either name: `SPEC.draft.md` or `SPEC.md.draft`
 - [ ] the docs commit is the FIRST commit in history (if docs present)
 - [ ] every commit message follows "Commit Message Format" in `git-workflow.md`
 - [ ] the order and grouping follow "Commit Organization Strategy" in `git-workflow.md`, with each
-      part shaped by the mode "Follow What Was Actually Built" gives it
+      item shaped by the mode "Follow What Was Actually Built" gives it
 - [ ] "Before Every Commit" in `git-workflow.md` holds for every commit, apart from its test run
 - [ ] the relevant tests passed in the one run "Run the Tests Once" describes
 
@@ -138,12 +151,12 @@ Once the commits are organized, check ALL of these:
 
 Go on as the user chose in Step 2, without asking again:
 
-- **Open the PR** → once the Final Checklist holds, start `/aido:4-open-pr`, as **Hand-off
-  Outcomes** in `git-workflow.md` describes. Its verification offer, the push approval and the review
+- **Open the PR** → once the Final Checklist holds, start `/aido:4-open-pr`, as "Hand-off
+  Outcomes" in `git-workflow.md` describes. Its verification offer, the push approval and the review
   of the PR all still happen. If the checklist can't hold, tell the user why
-- **Open the PR in a fresh context** → once the Final Checklist holds, act as **Hand-off Outcomes** in
+- **Open the PR in a fresh context** → once the Final Checklist holds, act as "Hand-off Outcomes" in
   `git-workflow.md` describes. If the checklist can't hold, tell the user why
-- **Stop here**, or no answer → as **Hand-off Outcomes** in `git-workflow.md` describes
+- **Stop here**, or no answer → as "Hand-off Outcomes" in `git-workflow.md` describes
 
 Then end as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. When
 `/aido:resolve-migration-conflict` started this skill, add no block.

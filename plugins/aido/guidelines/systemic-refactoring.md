@@ -16,6 +16,19 @@ the user. The design check during a cycle is part of the cycle.
 It works with any testing strategy: the strategy decides how to discover behaviour, and this check
 decides how widely to look before settling the design.
 
+## Contents
+
+- What it looks for
+- Evidence before action
+- What every finding states
+- An example finding
+- Confidence
+- Showing a finding
+- Classify every finding
+- Parking an opportunity
+- Boundaries
+- Stop searching
+
 **What it looks for**, each judged by the rule in `code-standards.md` that defines it:
 
 - **duplicated knowledge** — another module enforces the same business rule or invariant → "avoid
@@ -35,15 +48,6 @@ decides how widely to look before settling the design.
 - "nothing to refactor" is a normal, valid outcome
 - a session that receives a finding from a subagent opens the cited files and confirms the finding
   against the current code before relying on it. Each skill says which findings this covers
-
-**Before recording a finding**, weigh it:
-
-- the competing explanations for what the code shows, always including that no change is needed, and
-  what settles each
-- what the finding assumes that the code does not show
-- what evidence would change the conclusion
-
-These shape the finding and its confidence. They are not written down.
 
 **What every finding states**, in short plain sentences:
 
@@ -128,23 +132,13 @@ specification's `## Refactorings` and built later, like a plan item.
 A low-confidence finding is classified only as **defer** or **no action**, and names the evidence
 still missing.
 
-**Asking about a finding:** when a skill says to ask about findings one at a time, ask about each
-one on its own, as "One Item at a Time" in `language.md` describes. A skill that has the user pick
-from a list keeps its list:
-
-- the question shows the finding in two lines, as **Showing a finding** describes, with the options
-  the skill names
-- the skill names which of its options matches each class, and that option is recommended. A
-  low-confidence finding never recommends building or planning it
-- a finding classed no action is listed in one line, with no question
-
 **Parking an opportunity:** a refactoring is made as part of a working feature, so it is never
 tracked as an issue. Park one worth keeping until a planned change can pull it in:
 
 - each opportunity has its own file,
   `~/.claude/repos/<repo-name>/refactoring-opportunities/YYYY-MM-DD-<refactoring-title>.md`, named
   with the day it was parked and its title in lower case with hyphens. `<repo-name>` is as
-  **Index Location and Shape** in `architecture-index.md` defines it
+  "Index Location and Shape" in `architecture-index.md` defines it
 - the file holds the finding:
 
   ```markdown
@@ -152,12 +146,14 @@ tracked as an issue. Park one worth keeping until a planned change can pull it i
 
   Parked at `<short SHA>`.
 
+  - **Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary
   - **Change:** …
   - **Why:** …
   - **Where:** `lib/tasks.sh` — `add_task`
   - **Confidence:** …
   - **Risk:** …
   ```
+- **Category** names the design smell the finding shows, one of the four
 - before parking, look for a file with the same evidence, and don't add a second one
 - `/aido:1-plan` offers the opportunities that fit a planned change. The file is removed once the
   refactoring is committed, or when the code no longer shows the problem

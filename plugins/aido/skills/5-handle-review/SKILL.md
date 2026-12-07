@@ -11,7 +11,7 @@ Go through a PR's review feedback one comment at a time. Fix it, answer that it 
 park it in a GitHub issue.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -25,7 +25,8 @@ Before any change:
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, if testing patterns matter here
-  - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, to settle the spec before the push
+  - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` and `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`, to settle
+    the spec before the push
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`, to park comments in issues and write replies
 - load the host repository's conventions as `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
   describes. Its agent instruction files (`CLAUDE.md` and `AGENTS.md`) win on the topics they cover,
@@ -49,7 +50,7 @@ Before any change:
    Replies follow "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`.
 3. say in one line each which comments ask for nothing. They get no question
 4. **ask about one comment at a time**, as "One Item at a Time" in
-   `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. The question names the comment's author
+   `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes. The question names the comment's author
    and where it is, such as the file and line or the review's summary, and sums it up in a sentence.
    Ask with options **Should fix** / **Out of scope** / **Park**, with the triage's choice
    recommended:
@@ -92,34 +93,16 @@ Apply "Before Every Commit" in `git-workflow.md` before every commit.
 ## Suggest Repository Conventions
 
 Once the fixes are committed, and before the push, follow the process in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/evolving-guidelines.md`. It only proposes additions to this
-repository's `CLAUDE.md` or `AGENTS.md`, and the user picks them through `AskUserQuestion`. A
-convention it adds is committed then, so the push carries it with the review fixes.
-
-A review comment can show a convention the codebase follows but hasn't written down. It can also be
-one reviewer's view of one file. The two look alike when you read them, so run every candidate through
-the **generality test** in that process before showing anything. Most review feedback is about *this*
-code and gives no convention. Expect to propose nothing.
-
-Worth examining:
-- a helper or idiom of this codebase the reviewer pointed to, such as a preferred method over a
-  hand-written equivalent
-- design feedback that shows an unwritten convention
-- testing feedback that refines the testing strategy
-
-Not worth examining, because it always fails the test:
-- a correction that applies only to the file under review
-
-The process decides the rest: what is already written down, and what to do with a point only this
-PR's review makes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/evolving-guidelines.md`. A convention it adds is committed then, so
+the push carries it with the review fixes.
 
 ## Settle the Specification
 
 Once the review commits and any convention are committed, and before the push, settle the spec if
-"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` says to ask.
+"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` says to ask.
 
 To settle it, act as "Closing the Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits go on top of the review
+`${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits go on top of the review
 commits, the outcome commit last. When nobody answers, or the question can't be asked, push nothing,
 and end as below, listing the unpushed commits.
 

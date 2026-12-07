@@ -7,23 +7,15 @@ disable-model-invocation: false
 
 **In Copilot CLI only:** before anything else, read `guidelines/copilot-cli.md` in the plugin root, two folders above this skill's base directory, and follow it. Read every guideline this skill names whole, with `view`, one file per call.
 
-Resolve database migration conflicts after a rebase onto the main/master branch. The steps work with
+Resolve database migration conflicts after a rebase onto the default branch. The steps work with
 any migration tool. The commands come from the host repository.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
-## When to Use This Skill
-
-Use this skill when:
-
-- your PR has been open for a while
-- another PR with a migration was merged to main/master
-- after a rebase, a generated schema snapshot conflicts, or your migration is no longer the latest
-- the migration tool reports two migrations at the same position, or more than one "head"
-
 ## Step 0: Learn the Project's Migration Tooling
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Gather the host repository's conventions as
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, and "Comments" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, which its "Before Every Commit" relies on. Gather the host repository's conventions as
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes. From its agent instruction files,
 docs, scripts and existing migrations, find out:
 
@@ -66,10 +58,15 @@ Make sure your migration sits in a commit of its own, with no schema snapshot ch
 - [ ] if the project commits a schema snapshot, restore it to its state before the migration:
       `git checkout HEAD -- <schema-snapshot>`
 - [ ] stage and commit only the migration file(s): `git add <migration-file> && git commit -m "<original message>"`
-- [ ] continue the rebase: `git rebase --continue`
+- [ ] commit the rest of the original commit, when `git status --short` still lists files, with the
+      same message: `git add -A && git commit -m "<original message>"`
+- [ ] confirm `git status --short` prints nothing, then continue the rebase: `git rebase --continue`
 
-Not every environment supports an interactive rebase. If it isn't available, ask the user to run
-this step. Or, while history is unpushed, rebuild the commits with `git reset` and fresh commits.
+An interactive rebase opens an editor, which some environments can't run. Then ask the user to run
+`git rebase -i <commit-before-migration>` themselves, mark the commit as `edit`, and say when the
+rebase has paused there. Carry on from the soft reset. Or, while history is unpushed, rebuild the
+commits with `git reset` and fresh commits, as "Rebuilding Without an Interactive Rebase" in
+`git-workflow.md` describes.
 
 ## Step 3: Rebase Against Latest Main
 
@@ -154,22 +151,3 @@ Once every quality check passes:
    "Pushing Changes" in `git-workflow.md` describes
 3. end as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, also when the
    skill stops early
-
-## Common Issues
-
-**Migration fails after moving it**
-
-- check that nothing taken from the file name, such as a class or module name, changed with the
-  rename
-- check that what your migration depends on, such as tables, columns or other migrations, still
-  exists after main's changes
-
-**Schema snapshot conflicts persist**
-
-- make sure you rolled back **before** rebasing
-- make sure your migration is now truly the latest, or the single head of the chain
-
-**Tests fail after migrating**
-
-- prepare the test database again with the project's command
-- look for tests that depend on migration order or on data the merged migration changed

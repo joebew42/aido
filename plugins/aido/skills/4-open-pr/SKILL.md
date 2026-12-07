@@ -10,7 +10,7 @@ disable-model-invocation: false
 Open or update a draft pull request for the current feature.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -20,7 +20,8 @@ Load these:
 
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. It owns the **pushing** and **branch** rules
   used below
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
 
 Check the host repository's agent instruction files for PR conventions of their own, as
@@ -29,10 +30,10 @@ Check the host repository's agent instruction files for PR conventions of their 
 ### Read the specification
 
 Read it as "Reading the Approved Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Check whether it has numbered acceptance criteria, as "The Specification Structure" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. With none, skip every
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. With none, skip every
 acceptance-criteria step below.
 
 ## Step 0.5: Offer Verification
@@ -57,12 +58,12 @@ After **Verify**, once the report is shown, ask with `AskUserQuestion`:
 ## Step 0.75: Settle the Specification
 
 A spec left on the branch would reach the default branch with the merge. Before anything is pushed,
-settle it if "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` says
+settle it if "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` says
 to ask. Otherwise continue at Step 1.
 
 To settle it, gather the host repository's conventions as
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes, then act as "Closing the
-Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits go on
+Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits go on
 top of the branch, the outcome commit last. When nobody answers, or the question can't be asked, push
 nothing, and stop.
 
@@ -105,7 +106,7 @@ Look for a PR template where GitHub supports one. Match the file name in any cas
 - `pull_request_template.md` in `.github/`, the project root, or `docs/`
 - any `.md` file in `.github/PULL_REQUEST_TEMPLATE/`. A project can offer several
 
-If there is none, use the **Default Sections** below.
+If there is none, use the "Default Sections" below.
 
 If there are templates, ask with `AskUserQuestion` before using one:
 - **one template**: "This project has a PR template at `<path>`. Use it for the description?" —
@@ -113,7 +114,7 @@ If there are templates, ask with `AskUserQuestion` before using one:
 - **several templates**: "Which PR template should I use?" — one option per template, plus **Use
   default format**
 
-On **Use default format**, use the **Default Sections** below.
+On **Use default format**, use the "Default Sections" below.
 
 With a template chosen:
 - follow its headings and order exactly. Leave out sections that end up empty
@@ -166,24 +167,18 @@ written as prose. Use a bullet list.
 
 ### PR Description Checklist (MANDATORY)
 
-The format rules, narrative or bullets and the Context style, apply to the Default Sections. With a
-project template, apply the rest of the checklist as **Project PR Template** describes.
+The rules in "Default Sections" apply to the default format. With a project template, apply the
+rest of the checklist as "Project PR Template" describes.
 
 - [ ] **NO reference to Claude Code, and NO hard-wrapped prose**, as "Writing a GitHub Body" in
       `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
-- [ ] **This PR** is a narrative for a small, focused change, and bullets for 3+ distinct changes.
-      Never bullets run together into a paragraph
-- [ ] **Context** stays a paragraph: it is about the *why*
-- [ ] **NO detailed list of commits**
-- [ ] **NO detailed list of files changed**
+- [ ] **Context** and **This PR** follow "Default Sections"
 - [ ] **NO information about testing or tests**
 - [ ] **Follow `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md`**, so a reader quickly gets the context
       and purpose of the PR
-- [ ] a follow-up PR mentions the previous PR in the Context section
-- [ ] a follow-up PR includes the updated Roadmap section
-- [ ] if `## Progress` records a **deferred acceptance criterion**, a **Not Included** section names
-      it
-- [ ] if the user **acknowledged deviations** in Step 0.5, a **Deviations** section names each one
+- [ ] a follow-up PR mentions the previous PR in the Context section, and includes the updated
+      Roadmap section
+- [ ] every section in "Optional Sections" whose condition holds is there
 - [ ] if `SPEC.md` has a **GitHub Issue ID**, add `Closes #NUMBER` at the bottom of the description.
       Merging into the default branch then closes the issue
 
@@ -194,10 +189,8 @@ project template, apply the rest of the checklist as **Project PR Template** des
 For a PR that is part of a multi-phase feature, follow `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`:
 its rule for the Context section, and the format of the Roadmap section.
 
-**Process:**
-1. take the phase descriptions from the main feature specification or tracking PR
-2. copy or adapt them, so they match the main plan
-3. use technical, specific words that tell reviewers what will actually be built
+Take the phase descriptions from the main feature specification or the main plan PR, and keep them
+matching the main plan.
 
 ## Step 3.5: Review PR Before Opening
 
@@ -217,9 +210,19 @@ When the user asks for changes, show what changed, as "Showing What Changed" in
 
 **Wait for the answer before opening the PR.**
 
+### Open or update it
+
+Write the description to a file in the scratchpad. Then look for this branch's PR with
+`gh pr view --json number,url,isDraft`:
+
+- **no PR** → `gh pr create --draft --title "<title>" --body-file <file>`. Leave out `--draft` when
+  the user chose **ready for review**
+- **a PR exists** → `gh pr edit <NUMBER> --title "<title>" --body-file <file>`. When the user chose
+  **ready for review** and it is a draft, also run `gh pr ready <NUMBER>`
+
 ## Step 4: Assign PR
 
-After opening the PR:
+After opening or updating the PR:
 
 - [ ] assign its author: `gh pr edit --add-assignee "@me"`
 - [ ] if the host repository's agent instruction files ask for specific labels or reviewers, apply

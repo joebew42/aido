@@ -10,15 +10,22 @@ disable-model-invocation: false
 Turn a feature or phase into an approved specification and plan in `SPEC.md`. Then hand off to
 `/aido:2-implement`.
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before asking how to continue in Step 6. It
-holds the rules for branch names, the spec commit and hand-offs.
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`, which holds the questions that approve
+each stage and choose how to continue. Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before
+asking how to continue in Step 6. It holds the rules for branch names, the spec commit and hand-offs.
+
+Before loading the context for a draft, load what refining relies on:
+`${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
+`${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
 ## The Specification Files
 
 Planning refines `SPEC.draft.md` with the user, then moves it to `SPEC.md`. Step 1 resolves both
-names. "The Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` holds their
+names. "The Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` holds their
 rules: the names, which one is committed, and that they never exist together.
 
 The stages run in order. Each approval also settles the choice after it, as "Asking Questions" in
@@ -37,7 +44,7 @@ covers Draft, Refine and Plan.
 Questions about what the specification says are not approvals. Ask them whenever a decision belongs
 to the user. Add no confirmations beyond those this skill names.
 
-## Step 0: Sync with Main Branch
+## Step 0: Sync with the Default Branch
 
 Before any planning:
 
@@ -51,11 +58,11 @@ Go on only once the sync is done.
 ## Step 1: Check the Specification State
 
 Resolve the spec file as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. After a clash, remember whether the
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes. After a clash, remember whether the
 user wants the choice recorded. Step 7 commits it.
 
 On a leftover spec, stop before anything below, as "A Leftover Spec" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 - **`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, read
   `SPEC.md`, and continue at Step 4
@@ -105,50 +112,34 @@ On a leftover spec, stop before anything below, as "A Leftover Spec" in
    - take only the part of the overall specification that this phase builds
    - carry over only the acceptance criteria this phase delivers, as the overall plan names them.
      Keep their IDs, as "The Specification Structure" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
    - carry over any `## Design decision`, cut to this phase, as "Design Decision" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
    - add the GitHub Issue ID, if there is one
    - keep a single marker line under the title, as "The Specification Structure" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` shows it, whether or not the overall
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it, whether or not the overall
      specification has one
 
 ### Standalone Project Flow
 
-`AskUserQuestion`: "Where should the feature specification come from?" — options:
-
-- **GitHub Issue** — ask for the issue link, read it with `gh issue view <NUMBER>`, and write
-  `SPEC.draft.md` from it, with the issue reference
-  (`GitHub Issue: [github repository link]/#NUMBER`)
-- **Write it myself** — ask the user to create `SPEC.draft.md`, and wait until they say it is ready
-- **Start from a conversation** — interview the user, as "Interview the user" below describes, and
-  write `SPEC.draft.md`
-
-#### Interview the user
-
-1. Ask in free text what they want to change, and why
-2. Ask follow-up questions in groups with `AskUserQuestion`, with the likely answers as options. When
-   the code can answer a question, read the code instead
-3. Stop once nothing blocks the draft. Refining comes later. Write what you learned into
-   `SPEC.draft.md`, in the user's words where they work, then continue as for the other options
+Ask where the draft comes from, as "Where the Draft Comes From" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes.
 
 ### Approve the draft
 
-A phase of a multi-phase project has no route to choose. Show the draft, whole the first time, as
-"Showing What Changed" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then `AskUserQuestion`: "Is this draft the right starting point? If so, I'll refine it with you next." —
-options **Approve the draft** (continue at Step 3) / **I'll edit it first** (wait for the user, then
-ask again) / **Cancel** (stop, and leave the draft in place).
+A phase of a multi-phase project has no route to choose. Approve it as "Approve the Draft" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes, and continue at Step 3 on
+**Approve the draft**.
 
 ### Approve the draft and choose the route
 
-For standalone work. Load the context as **Load the context** in
+For standalone work. Load the context as "Load the context" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes. Then judge the draft. A change is **small and clear** only when all of these hold:
 
 - it has no open decision. A conflict with the repository, as "What Counts as Significant" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md` defines it, is an open decision, and so
   are contradictory criteria, as **contradictory criteria** in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` defines them
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them
 - it touches one module or area
 - it adds no new domain concept or abstraction
 
@@ -167,7 +158,7 @@ The specification and the plan are written together and approved once. Steps 3 t
 except Step 5.5. Don't ask about the enabling refactoring analysis.
 
 1. Rewrite `SPEC.draft.md` into "The Specification Structure" in
-   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, with every section brief, keeping any
+   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`, with every section brief, keeping any
    `## Design decision` as "Rewrite it into the specification structure" in
    `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` says. Propose the acceptance criteria
    yourself when the draft has none
@@ -184,20 +175,11 @@ except Step 5.5. Don't ask about the enabling refactoring analysis.
    `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then ask two questions in one
    `AskUserQuestion` call:
    - "Do you approve this specification and plan? This is the only approval for this change." — options:
-     - **Approve — move it to SPEC.md** — continue with the checks below
+     - **Approve — move it to SPEC.md** — continue at "Before Moving the Draft", then at Step 7
      - **Change it** — ask what to change, update the draft, and ask again
      - **Plan it fully** — see "Moving to the full route" below
-   - the question from "Choose how to continue" in Step 6. Its answer counts only on approval
-
-On approval:
-
-- [ ] no open questions remain in the draft
-- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order, then any
-      `## Design decision`, then the plan
-- [ ] every acceptance criterion follows "Acceptance Criteria" in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
-- [ ] move it: `mv SPEC.draft.md SPEC.md`
-- [ ] confirm `SPEC.draft.md` is gone, and continue at Step 7
+   - the question from "Choose How to Continue" in
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`. Its answer counts only on approval
 
 **Moving to the full route.** When an open decision comes up, tell the user why the change is no
 longer small. When the user picked the option above, say nothing. Remove `## Plan` and the
@@ -223,27 +205,32 @@ Show what you changed and why, as "Showing What Changed" in
 - "Once it's approved, should I look for refactorings that would make this feature easier? This can take a while." — options **Run the analysis** /
   **Skip it**. Mark neither as recommended. The answer counts only on approval. Step 4 acts on it
 
-On approval:
+On approval, continue at "Before Moving the Draft", then at Step 4.
+
+### Before Moving the Draft
+
+Both routes check the draft before it becomes `SPEC.md`:
 
 - [ ] no open questions remain in the draft. Settle any with the user first
 - [ ] the alignment check ran, and each conflict with the repository was revised or recorded
-- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order
+- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order, then any
+      `## Design decision`. On the small-change route, the plan follows
 - [ ] every acceptance criterion follows "Acceptance Criteria" in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`. Fix any that don't, and ask again.
+      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. Fix any that don't, and ask again.
       Contradictory criteria are not yours to fix: settle them with the user first
 - [ ] move it: `mv SPEC.draft.md SPEC.md`
 - [ ] confirm `SPEC.draft.md` is gone
 
 ## Step 4: Check the Architecture Index
 
-If you entered at Step 4 with an existing `SPEC.md`, first load the context as **Load the context** in
+If you entered at Step 4 with an existing `SPEC.md`, first load the context as "Load the context" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes. Then ask the analysis question from "Approve the specification" on its own,
 without its "Once it's approved" opening.
 
 The architecture index feeds the analysis in Step 5. When the user chose to skip the analysis, skip
 the rest of this step and Step 5, and continue at Step 5.5.
 
-**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines the
+"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines the
 index. Find `<repo-name>` as it describes, then:
 
 - **`.skip-map-architecture` exists** → skip this step, and say nothing
@@ -251,7 +238,7 @@ index. Find `<repo-name>` as it describes, then:
   - **Build it now** — run `/aido:map-architecture`, then continue here
   - **Continue without** — plan without it this time
   - **Never ask for this repo** — create an empty `~/.claude/repos/<repo-name>/.skip-map-architecture`
-- **index out of date** (see **Staleness** in that same file) →
+- **index out of date** (see "Staleness" in that same file) →
   `AskUserQuestion`: "The architecture map is `<n>` commits behind `<default-branch>`. Should I update it?" — options **Update it
   now** (run `/aido:map-architecture` in update mode) / **Use it as is**
 
@@ -269,13 +256,13 @@ replace it. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guideline
 - the path to `SPEC.md` and the repository root
 - when `SPEC.md` has a `## Design decision`, that the user approved it, so findings work within
   the chosen approach
-- if there is an index, its directory and the **Reading the Index** steps from
+- if there is an index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to search the domain's own words for where this behaviour belongs, what already implements related
   rules or abstractions, and which boundaries apply. It widens the search only on evidence
 - to return only the Design notes, written as "Design Notes" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes, and each finding classified as
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes, and each finding classified as
   **enabling** (makes this feature easier, or keeps it from duplicating existing knowledge), **defer**
   or **no action**, with every field under **What every finding states** in `systemic-refactoring.md`
 
@@ -284,7 +271,7 @@ If `fable` is unavailable, act as "When the Model Is Unavailable" in `${CLAUDE_P
 Confirm each finding classed enabling or defer, as **Evidence before action** in
 `systemic-refactoring.md` describes, since either can become a plan item. Then ask about each one,
 one at a time, as **Asking about a
-finding** in `systemic-refactoring.md` describes — options **Plan it first** / **Defer** /
+finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes — options **Plan it first** / **Defer** /
 **No action**. **Plan it first** matches a finding classed enabling, and **Defer** one classed
 defer:
 
@@ -299,7 +286,7 @@ List the findings classed no action in one line, with no question.
 Every plan checks whether a saved refactoring idea can be made as part of this work, even when the
 analysis was skipped.
 
-Find `<repo-name>` as **Index Location and Shape** in
+Find `<repo-name>` as "Index Location and Shape" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines it, and list
 `~/.claude/repos/<repo-name>/refactoring-opportunities/`. With no folder or no files, continue and
 say nothing.
@@ -312,7 +299,7 @@ the current code:
 - **the code no longer shows the problem** → remove the file and tell the user
 - **none fits** → say so in one line and continue
 - **some still hold** → ask about each one on its own, as **Asking about a finding** in
-  `systemic-refactoring.md` describes, from its file's **Change** and **Why** (`## Refactoring` and
+  `asking-one-at-a-time.md` describes, from its file's **Change** and **Why** (`## Refactoring` and
   `## Why it matters` in an older file) — options **Include it** / **Leave it saved**. Recommend
   **Include it**, unless the idea is broader or riskier than this change justifies
 
@@ -324,7 +311,7 @@ Before anything else in this step, read `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md
 modes each feature item needs.
 
 - propose a plan of the changes, with items written and ordered as "Plan Items" in "The
-  Specification Structure" (`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`) describes
+  Specification Structure" (`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`) describes
 - choose each feature item's mode as "The Modes" in `tdd.md` describes. Open what an inside-out item
   cites, and confirm it exists and fits.
   Agents tend to call work obvious too often: when you can't cite anything, name the unknown instead
@@ -337,7 +324,7 @@ modes each feature item needs.
 - a `SPEC.md` without numbered acceptance criteria (see "Specifications Without Acceptance
   Criteria" in the same guideline) is planned without this check
 - add a `## Plan` section. When the analysis ran, also add a `## Design notes` section, written as
-  "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Rewrite the
+  "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. Rewrite the
   subagent's notes that way when they don't read so
 - when the user skipped the analysis in Step 4, plan only the enabling refactorings pulled in at
   Step 5.5, and add no `## Design notes`. Add this line after `## Plan` instead:
@@ -346,36 +333,17 @@ modes each feature item needs.
   such as when the code rules the approach out, raise it as below
 - if planning shows the specification is wrong or incomplete, ask with `AskUserQuestion`. Update
   `SPEC.md` only with the user's agreement
-- ask for approval as "Approve the plan" below describes. Do NOT move to Step 7 without approval
+- ask for approval as "Approve the Plan" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`
+  describes, showing each finding in the notes as **Showing a finding** in `systemic-refactoring.md`
+  describes. Do NOT move to Step 7 without approval
 - once the plan is approved, park each deferred finding, as **Parking an opportunity** in
   `systemic-refactoring.md` describes
-
-### Approve the plan
-
-The specification is already approved, so show only `## Plan` and `## Design notes`, not the approved
-specification. Show each finding in the notes as **Showing a finding** in `systemic-refactoring.md`
-describes. After a change, show what changed, as "Showing What Changed" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then ask two questions in one
-`AskUserQuestion` call:
-
-- "Is the plan approved?" — options **Approve the plan** / **Change it** (ask what to change, update
-  `SPEC.md`, and ask again)
-- the question below. Its answer counts only on approval
 
 ### Choose how to continue
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded. Steps 7 and 8
-follow its rules for branch names, the spec commit and hand-offs.
-
-"Once it is approved, how should we continue?" — options:
-
-- **Implement in a fresh context** (recommended) — commit the specification, so implementing starts
-  without the planning conversation
-- **Implement here** — start `/aido:2-implement` in this directory
-- **Implement in a worktree** — a separate working copy, so this directory stays free for other work
-- **Stop here** — commit the specification and go no further
-
-Step 8 acts on the answer.
+follow its rules for branch names, the spec commit and hand-offs. Step 8 acts on the answer to "Choose
+How to Continue" in `planning-approvals.md`.
 
 ## Step 7: Prepare the Feature Branch
 
@@ -389,7 +357,7 @@ Go on only when all of these hold:
 
 ### Branch Creation Checklist
 
-- [ ] create a new branch as **Creating a Branch** in `git-workflow.md` describes
+- [ ] create a new branch as "Creating a Branch" in `git-workflow.md` describes
 - [ ] name it as "Branch Naming" in `git-workflow.md` describes
 
 ### Commit the Specification
@@ -397,23 +365,12 @@ Go on only when all of these hold:
 - [ ] commit `SPEC.md` as `docs: feature specification`, as "Special Cases" in `git-workflow.md`
       describes
 - [ ] if the user chose to record the spec file name after a clash, record and commit it as "The
-      Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+      Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 
 ## Step 8: Hand Off
 
-The branch exists and the specification is committed. Continue as the user chose in "Choose how to
-continue", without asking again:
-
-- **Implement in a fresh context** → as **Hand-off Outcomes** in `git-workflow.md` describes
-- **Implement here** → start `/aido:2-implement`, as **Hand-off Outcomes** in `git-workflow.md`
-  describes
-- **Implement in a worktree**:
-  1. A branch can be checked out in only one place, so switch this directory back to the default
-     branch: `git switch <default-branch>`
-  2. Create a worktree from the feature branch: `git worktree add ../<repo-name>-<branch-slug> <branch-name>`
-  3. Tell the user the worktree path
-  4. Tell them to open that directory and run `/aido:2-implement` there, then stop
-- **Stop here**, or no answer → as **Hand-off Outcomes** in `git-workflow.md` describes
+The branch exists and the specification is committed. Continue as the user chose, as "Hand Off" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` describes.
 
 ## STOP — Skill Complete
 
