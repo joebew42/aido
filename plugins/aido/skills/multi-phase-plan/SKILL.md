@@ -130,10 +130,21 @@ Write each section as `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes.
 - **Link to `SPEC.md`**: a link to the feature specification at the top of the description
 
 ### PR Guidelines Checklist
-- [ ] no reference to Claude
+- [ ] no reference to Claude, and no hard-wrapped prose, as "Writing a GitHub Body" in
+      `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
 - [ ] no prefix in the title, such as an issue number or a semantic commit type
 - [ ] a descriptive title instead
 - [ ] created as a draft PR, not ready for review
+
+### Preview and Create It
+
+Show the title and the whole description. Then `AskUserQuestion`: "Should I create the main plan PR
+as shown?" — options **Create it** / **Change it** (ask what to change, show what changed as "Showing
+What Changed" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, and ask again) /
+**Cancel** (create nothing, and stop).
+
+On **Create it**, write the description to a file in the scratchpad, and run
+`gh pr create --draft --title "<title>" --body-file <file>`.
 
 Once the PR is created, or the skill stops early, end as "Ending a Skill" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, with the PR's URL in `Done`.
