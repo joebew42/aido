@@ -334,6 +334,7 @@ modes each feature item needs.
 - if planning shows the specification is wrong or incomplete, ask with `AskUserQuestion`. Update
   `SPEC.md` only with the user's agreement
 - ask for approval as "Approve the Plan" in `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`
+  describes, showing each finding in the notes as **Showing a finding** in `systemic-refactoring.md`
   describes. Do NOT move to Step 7 without approval
 - once the plan is approved, park each deferred finding, as **Parking an opportunity** in
   `systemic-refactoring.md` describes

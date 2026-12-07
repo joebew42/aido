@@ -19,6 +19,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 Before you touch any commit, load:
 
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Follow **every** commit convention in it
+- "Comments" in `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, which "Before Every Commit" relies
+  on
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`. Then gather the host repository's
   conventions as it describes. Step 1 needs them to place `SPEC.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and

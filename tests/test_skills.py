@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import tempfile
@@ -5,6 +6,42 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+GUIDELINE_NAME = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?([a-z][a-z0-9-]*\.md)`")
+SECTION_REFERENCE = re.compile(r'(?:"([^"]{3,60})"|\*\*([^*]{3,60})\*\*) in `(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?([a-z][a-z0-9-]*\.md)`')
+
+
+def guidelines_named_in(text, guidelines):
+    return {name for name in GUIDELINE_NAME.findall(text) if (guidelines / name).exists()}
+
+
+def sections_of(text):
+    lines = text.split("\n")
+    starts = [i for i, line in enumerate(lines) if re.match(r"#+ |\*\*[^*]{3,60}\*\*", line)]
+    sections = {}
+    for position, start in enumerate(starts):
+        end = starts[position + 1] if position + 1 < len(starts) else len(lines)
+        heading = re.match(r"#+ (.+)|\*\*([^*]{3,60}?)[:.]?\*\*", lines[start])
+        name = (heading.group(1) or heading.group(2)).strip()
+        sections.setdefault(name, "\n".join(lines[start:end]))
+    return sections
+
+
+def guidelines_missing_one_level_down(plugin):
+    guidelines = plugin / "guidelines"
+    sections = {path.name: sections_of(path.read_text()) for path in guidelines.glob("*.md")}
+    missing = []
+    for skill in sorted(plugin.glob("skills/*/SKILL.md")):
+        text = skill.read_text()
+        named = guidelines_named_in(text, guidelines)
+        for quoted, bold, guideline in SECTION_REFERENCE.findall(" ".join(text.split())):
+            section = sections.get(guideline, {}).get(quoted or bold)
+            if section is None:
+                continue
+            for needed in guidelines_named_in(section, guidelines) - named - {guideline}:
+                missing.append(f"{skill.parent.name} uses {quoted or bold} in {guideline}, which relies on {needed}")
+    return sorted(set(missing))
 
 
 class StaticChecks(unittest.TestCase):
@@ -28,6 +65,20 @@ class StaticChecks(unittest.TestCase):
         text = path.read_text()
         self.assertIn(old, text)
         path.write_text(text.replace(old, new))
+
+    def test_every_skill_names_the_guidelines_its_sections_rely_on(self):
+        missing = guidelines_missing_one_level_down(ROOT / "plugins" / "aido")
+
+        self.assertEqual(missing, [])
+
+    def test_a_section_relying_on_a_guideline_the_skill_does_not_name_is_found(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md"
+        self.replace_in(guideline, "## PR Roadmap Format\n", "## PR Roadmap Format\n\nAs \"Don't Generate Tests in a Loop\" in `testing-principles.md` describes.\n")
+
+        missing = guidelines_missing_one_level_down(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-plan uses PR Roadmap Format in pr-roadmap.md, which relies on testing-principles.md", missing)
 
     def test_the_repository_passes(self):
         result = self.run_checks(self.copy_of_the_repository())

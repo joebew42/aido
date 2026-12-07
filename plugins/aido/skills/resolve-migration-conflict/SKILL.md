@@ -14,7 +14,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ## Step 0: Learn the Project's Migration Tooling
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Gather the host repository's conventions as
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, and "Comments" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, which its "Before Every Commit" relies on. Gather the host repository's conventions as
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes. From its agent instruction files,
 docs, scripts and existing migrations, find out:
 

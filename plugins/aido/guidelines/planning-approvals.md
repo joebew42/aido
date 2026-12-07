@@ -33,8 +33,7 @@ ask again) / **Cancel** (stop, and leave the draft in place).
 ## Approve the Plan
 
 The specification is already approved, so show only `## Plan` and `## Design notes`, not the approved
-specification. Show each finding in the notes as **Showing a finding** in `systemic-refactoring.md`
-describes. After a change, show what changed, as "Showing What Changed" in `language.md` describes.
+specification. After a change, show what changed, as "Showing What Changed" in `language.md` describes.
 Then ask two questions in one `AskUserQuestion` call:
 
 - "Is the plan approved?" — options **Approve the plan** / **Change it** (ask what to change, update
