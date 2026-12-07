@@ -175,21 +175,11 @@ except Step 5.5. Don't ask about the enabling refactoring analysis.
    `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. Then ask two questions in one
    `AskUserQuestion` call:
    - "Do you approve this specification and plan? This is the only approval for this change." — options:
-     - **Approve — move it to SPEC.md** — continue with the checks below
+     - **Approve — move it to SPEC.md** — continue at "Before Moving the Draft", then at Step 7
      - **Change it** — ask what to change, update the draft, and ask again
      - **Plan it fully** — see "Moving to the full route" below
    - the question from "Choose How to Continue" in
      `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`. Its answer counts only on approval
-
-On approval:
-
-- [ ] no open questions remain in the draft
-- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order, then any
-      `## Design decision`, then the plan
-- [ ] every acceptance criterion follows "Acceptance Criteria" in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
-- [ ] move it: `mv SPEC.draft.md SPEC.md`
-- [ ] confirm `SPEC.draft.md` is gone, and continue at Step 7
 
 **Moving to the full route.** When an open decision comes up, tell the user why the change is no
 longer small. When the user picked the option above, say nothing. Remove `## Plan` and the
@@ -215,11 +205,16 @@ Show what you changed and why, as "Showing What Changed" in
 - "Once it's approved, should I look for refactorings that would make this feature easier? This can take a while." — options **Run the analysis** /
   **Skip it**. Mark neither as recommended. The answer counts only on approval. Step 4 acts on it
 
-On approval:
+On approval, continue at "Before Moving the Draft", then at Step 4.
+
+### Before Moving the Draft
+
+Both routes check the draft before it becomes `SPEC.md`:
 
 - [ ] no open questions remain in the draft. Settle any with the user first
 - [ ] the alignment check ran, and each conflict with the repository was revised or recorded
-- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order
+- [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order, then any
+      `## Design decision`. On the small-change route, the plan follows
 - [ ] every acceptance criterion follows "Acceptance Criteria" in
       `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. Fix any that don't, and ask again.
       Contradictory criteria are not yours to fix: settle them with the user first

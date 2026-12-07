@@ -93,26 +93,8 @@ Apply "Before Every Commit" in `git-workflow.md` before every commit.
 ## Suggest Repository Conventions
 
 Once the fixes are committed, and before the push, follow the process in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/evolving-guidelines.md`. It only proposes additions to this
-repository's `CLAUDE.md` or `AGENTS.md`, and the user picks them through `AskUserQuestion`. A
-convention it adds is committed then, so the push carries it with the review fixes.
-
-A review comment can show a convention the codebase follows but hasn't written down. It can also be
-one reviewer's view of one file. The two look alike when you read them, so run every candidate through
-the **generality test** in that process before showing anything. Most review feedback is about *this*
-code and gives no convention. Expect to propose nothing.
-
-Worth examining:
-- a helper or idiom of this codebase the reviewer pointed to, such as a preferred method over a
-  hand-written equivalent
-- design feedback that shows an unwritten convention
-- testing feedback that refines the testing strategy
-
-Not worth examining, because it always fails the test:
-- a correction that applies only to the file under review
-
-The process decides the rest: what is already written down, and what to do with a point only this
-PR's review makes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/evolving-guidelines.md`. A convention it adds is committed then, so
+the push carries it with the review fixes.
 
 ## Settle the Specification
 

@@ -495,6 +495,13 @@ skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` descr
 skills/2-implement/SKILL.md|in small steps, as **REFACTOR** in `tdd.md` describes
 guidelines/tdd.md|confirm it fails for the right reason: the behaviour is missing, not the test broken
 guidelines/tdd.md|It doesn't count as one of the inner loop's failing tests
+guidelines/evolving-guidelines.md|Worth examining
+guidelines/evolving-guidelines.md|Not worth examining, because it always fails the test
+guidelines/testing-principles.md|stays thin, as "1. Infrastructure" in `code-standards.md` describes
+skills/4-open-pr/SKILL.md|**Context** and **This PR** follow **Default Sections**
+skills/4-open-pr/SKILL.md|every section in **Optional Sections** whose condition holds is there
+skills/stabilize/SKILL.md|This skill adds these lines after the `GitHub Issue:` line, and these sections before `## Context`
+skills/1-plan/SKILL.md|### Before Moving the Draft
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -646,10 +653,8 @@ report $? "only github-issues.md says to report each issue opened or commented o
 report $? "declining a convention reads Ignore it everywhere"
 
 handle_review="$plugin/skills/5-handle-review/SKILL.md"
-guidance_line="$(grep -n -m1 -F 'Worth examining' "$handle_review" | cut -d: -f1)"
-ending_line="$(grep -n -m1 -F '"Ending a Skill"' "$handle_review" | cut -d: -f1)"
-[ -n "$guidance_line" ] && [ -n "$ending_line" ] && [ "$guidance_line" -lt "$ending_line" ]
-report $? "5-handle-review gives the review guidance before its ending"
+! on_one_line "$handle_review" | grep -qE 'generality test|Expect to propose nothing|Worth examining'
+report $? "5-handle-review points to evolving-guidelines.md instead of restating it"
 
 open_pr="$plugin/skills/4-open-pr/SKILL.md"
 verify_line="$(grep -n -m1 -E '^## Step [0-9.]+: Offer Verification' "$open_pr" | cut -d: -f1)"
@@ -675,7 +680,7 @@ awk '
 report $? "the verification report lists conventions after deviations"
 
 marker='> Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.'
-for file in guidelines/specification-structure.md skills/stabilize/SKILL.md; do
+for file in guidelines/specification-structure.md; do
   awk -v marker="$marker" '
     /^# <descriptive title>$/ { title = NR; templates++ }
     title && NR == title + 2 { if ($0 == marker) marked++; title = 0 }
@@ -738,6 +743,19 @@ report $? "skills and guidelines leave out advice a strong model already knows${
 implement_restates_tdd="$(on_one_line "$plugin/skills/2-implement/SKILL.md" | grep -oE 'connect the first slice through the real entry point|keep it red while the units behind it grow|with the tests green after each|running the relevant tests after each')"
 [ -z "$implement_restates_tdd" ]
 report $? "2-implement points to tdd.md instead of restating it${implement_restates_tdd:+, not: $(echo $implement_restates_tdd)}"
+
+thin_infrastructure="$(grep -rlE -- 'translates (the external )?input|it delegates, it doesn.t decide' "$plugin/skills" "$plugin/guidelines")"
+[ "$thin_infrastructure" = "$plugin/guidelines/code-standards.md" ]
+report $? "only code-standards.md explains thin infrastructure${thin_infrastructure:+, not: $(echo $thin_infrastructure)}"
+
+[ "$(grep -cF 'list of commits' "$plugin/skills/4-open-pr/SKILL.md")" -eq 1 ] && ! grep -qF 'stays a paragraph' "$plugin/skills/4-open-pr/SKILL.md"
+report $? "4-open-pr states its PR description rules once"
+
+! grep -qE '^# <descriptive title>$|^## (Context|Intent|Out of scope|Acceptance criteria|Plan)$' "$plugin/skills/stabilize/SKILL.md"
+report $? "stabilize shows only what it adds to the spec structure"
+
+[ "$(grep -cF 'mv SPEC.draft.md SPEC.md' "$plugin/skills/1-plan/SKILL.md")" -eq 1 ]
+report $? "1-plan states the checks before moving the draft once"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do

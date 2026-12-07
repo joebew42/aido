@@ -15,7 +15,18 @@ strong ones around it. Treat "nothing to add" as success, and say so in one line
 
 1. **Analyze the review comments and the fixes they led to.** Look for coding patterns, naming
    conventions, architectural decisions or workflow improvements specific to this repository, which
-   could help future work here.
+   could help future work here. A review comment can show a convention the codebase follows but
+   hasn't written down, or be one reviewer's view of one file. The two look alike, so run every
+   candidate through the generality test in step 3 before showing anything.
+
+   Worth examining:
+   - a helper or idiom of this codebase the reviewer pointed to, such as a preferred method over a
+     hand-written equivalent
+   - design feedback that shows an unwritten convention
+   - testing feedback that refines the testing strategy
+
+   Not worth examining, because it always fails the test:
+   - a correction that applies only to the file under review
 
 2. **Discard anything already written down:**
    - in the host repository's `CLAUDE.md` and `AGENTS.md`, nested ones included

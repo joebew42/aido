@@ -108,9 +108,9 @@ test "a task with a blank title is refused" for each title in ["", "   ", "\t"]:
 
 ## Test Collaboration, Real Behaviour End-to-End
 
-Thin **infrastructure that calls in** (a controller, API endpoint or CLI handler) translates input,
-delegates to an application service, and maps the result back. Its unit test documents that
-**collaboration**, without exercising the service again:
+**Infrastructure that calls in**, such as a controller, API endpoint or CLI handler, stays thin, as
+"1. Infrastructure" in `code-standards.md` describes. Its unit test documents that **collaboration**,
+without exercising the service again:
 
 - **stub the service**, and assert it is **called with the expected input**, or **not called** when
   it short-circuits (e.g. an auth guard, a validation refusal)
@@ -131,10 +131,6 @@ Application and domain code follow the same split, down to the collaborators the
 Leave the **real, end-to-end behaviour** (infrastructure, the real service and persistence) to
 integration and acceptance tests. The unit tests stay fast and focused, and don't repeat the
 service's own tests.
-
-**Example (API endpoint):** the endpoint test stubs `Service.call`, asserts it received the mapped
-arguments (and is skipped for a guest), and asserts the endpoint returned the right result type. The
-integration test drives the endpoint against the real service and database.
 
 ### Keep the stub in the test that needs it
 

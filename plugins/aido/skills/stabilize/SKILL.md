@@ -145,15 +145,10 @@ with a messy history → carry over.
 ## Step 5: Write and Approve the Specification
 
 Write the first version into `SPEC.draft.md`, which is never committed. It follows "The
-Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`, with this skill's
-own lines and sections added:
+Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. This skill
+adds these lines after the `GitHub Issue:` line, and these sections before `## Context`:
 
 ```markdown
-# <descriptive title>
-
-> Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.
-
-GitHub Issue: <repo link>/#<NUMBER>   (or omit)
 Original work: <PR #N (url) | branch origin/<name> | local changes: stash "stabilize: original work", and any commits on <branch> not on the default branch>
 Strategy: <reimplement from scratch | carry over and adjust | rebuild in phases>
 
@@ -162,24 +157,11 @@ Strategy: <reimplement from scratch | carry over and adjust | rebuild in phases>
 
 ## Gaps against the guidelines
 <from Step 2>
-
-## Context
-<why the change is needed>
-
-## Intent
-<from Step 2 — what the change must achieve, not how>
-
-## Out of scope
-<what it deliberately does not do>
-
-## Acceptance criteria
-- AC1: <one checkable statement — the behaviour the original work was meant to deliver>
-
-## Plan
-<the changes, written and ordered as "Plan Items" in "The Specification Structure" describes, each
-feature item naming its mode and reason as "The Modes" in `tdd.md` defines them. A carry-over item is
-normally inside-out, citing the original work>
 ```
+
+The Intent comes from Step 2. Each acceptance criterion is a behaviour the original work was meant to
+deliver. In the plan, each feature item names its mode as "The Modes" in `tdd.md` defines them. A
+carry-over item is normally inside-out, citing the original work.
 
 - refine it with the user as `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes,
   alignment check included. Don't ask about the enabling refactoring analysis
@@ -209,7 +191,7 @@ phases. Don't ask Step 3's question, and create no branch.
 
 1. **local changes** → keep local changes aside, as **Keeping local changes aside** in Step 1 says.
    The working directory is left clean
-2. write `SPEC.draft.md` from Step 5's template, with `Strategy: rebuild in phases`, and no `## Plan`.
+2. write `SPEC.draft.md` as Step 5 describes, with `Strategy: rebuild in phases`, and no `## Plan`.
    Don't refine it, and commit nothing. `/aido:multi-phase-plan` approves and refines it, splits the
    work into phases, and keeps the lines and sections about the original work
 3. ask with `AskUserQuestion`: "The draft specification is ready. Should I start
