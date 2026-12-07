@@ -17,7 +17,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ## Step 0: Load Context
 
-- read **Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`. It
+- read "Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`. It
   says where the index lives and how each file this skill writes is shaped. Find `<repo-name>` and
   the index directory as it describes
 - load `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, whose "Architecture" section defines the
@@ -71,7 +71,7 @@ exception, and:
   the second
 - the area's name, responsibility and paths, and the full area list, so it knows what belongs
   elsewhere
-- the area file format and rules from **Index Location and Shape** in `architecture-index.md`,
+- the area file format and rules from "Index Location and Shape" in `architecture-index.md`,
   copied in full
 - to write that area's two files, `<area-slug>.md` and `<area-slug>.extra.md`, directly to
   `~/.claude/repos/<repo-name>/architecture/areas/`. Then to reply with one line: the number of

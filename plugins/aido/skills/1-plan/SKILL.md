@@ -44,7 +44,7 @@ covers Draft, Refine and Plan.
 Questions about what the specification says are not approvals. Ask them whenever a decision belongs
 to the user. Add no confirmations beyond those this skill names.
 
-## Step 0: Sync with Main Branch
+## Step 0: Sync with the Default Branch
 
 Before any planning:
 
@@ -133,7 +133,7 @@ A phase of a multi-phase project has no route to choose. Approve it as "Approve 
 
 ### Approve the draft and choose the route
 
-For standalone work. Load the context as **Load the context** in
+For standalone work. Load the context as "Load the context" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes. Then judge the draft. A change is **small and clear** only when all of these hold:
 
 - it has no open decision. A conflict with the repository, as "What Counts as Significant" in
@@ -223,14 +223,14 @@ Both routes check the draft before it becomes `SPEC.md`:
 
 ## Step 4: Check the Architecture Index
 
-If you entered at Step 4 with an existing `SPEC.md`, first load the context as **Load the context** in
+If you entered at Step 4 with an existing `SPEC.md`, first load the context as "Load the context" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` describes. Then ask the analysis question from "Approve the specification" on its own,
 without its "Once it's approved" opening.
 
 The architecture index feeds the analysis in Step 5. When the user chose to skip the analysis, skip
 the rest of this step and Step 5, and continue at Step 5.5.
 
-**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines the
+"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines the
 index. Find `<repo-name>` as it describes, then:
 
 - **`.skip-map-architecture` exists** → skip this step, and say nothing
@@ -238,7 +238,7 @@ index. Find `<repo-name>` as it describes, then:
   - **Build it now** — run `/aido:map-architecture`, then continue here
   - **Continue without** — plan without it this time
   - **Never ask for this repo** — create an empty `~/.claude/repos/<repo-name>/.skip-map-architecture`
-- **index out of date** (see **Staleness** in that same file) →
+- **index out of date** (see "Staleness" in that same file) →
   `AskUserQuestion`: "The architecture map is `<n>` commits behind `<default-branch>`. Should I update it?" — options **Update it
   now** (run `/aido:map-architecture` in update mode) / **Use it as is**
 
@@ -256,7 +256,7 @@ replace it. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guideline
 - the path to `SPEC.md` and the repository root
 - when `SPEC.md` has a `## Design decision`, that the user approved it, so findings work within
   the chosen approach
-- if there is an index, its directory and the **Reading the Index** steps from
+- if there is an index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to search the domain's own words for where this behaviour belongs, what already implements related
@@ -286,7 +286,7 @@ List the findings classed no action in one line, with no question.
 Every plan checks whether a saved refactoring idea can be made as part of this work, even when the
 analysis was skipped.
 
-Find `<repo-name>` as **Index Location and Shape** in
+Find `<repo-name>` as "Index Location and Shape" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines it, and list
 `~/.claude/repos/<repo-name>/refactoring-opportunities/`. With no folder or no files, continue and
 say nothing.
@@ -356,7 +356,7 @@ Go on only when all of these hold:
 
 ### Branch Creation Checklist
 
-- [ ] create a new branch as **Creating a Branch** in `git-workflow.md` describes
+- [ ] create a new branch as "Creating a Branch" in `git-workflow.md` describes
 - [ ] name it as "Branch Naming" in `git-workflow.md` describes
 
 ### Commit the Specification

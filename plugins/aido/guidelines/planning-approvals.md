@@ -56,8 +56,8 @@ Then ask two questions in one `AskUserQuestion` call:
 Once the branch exists and the specification is committed, continue as the user chose, without asking
 again:
 
-- **Implement in a fresh context** → as **Hand-off Outcomes** in `git-workflow.md` describes
-- **Implement here** → start `/aido:2-implement`, as **Hand-off Outcomes** in `git-workflow.md`
+- **Implement in a fresh context** → as "Hand-off Outcomes" in `git-workflow.md` describes
+- **Implement here** → start `/aido:2-implement`, as "Hand-off Outcomes" in `git-workflow.md`
   describes
 - **Implement in a worktree**:
   1. A branch can be checked out in only one place, so switch this directory back to the default
@@ -65,4 +65,4 @@ again:
   2. Create a worktree from the feature branch: `git worktree add ../<repo-name>-<branch-slug> <branch-name>`
   3. Tell the user the worktree path
   4. Tell them to open that directory and run `/aido:2-implement` there, then stop
-- **Stop here**, or no answer → as **Hand-off Outcomes** in `git-workflow.md` describes
+- **Stop here**, or no answer → as "Hand-off Outcomes" in `git-workflow.md` describes

@@ -175,18 +175,18 @@ Every plan item names the criteria it serves. Implementation tests each criterio
 them all before it finishes. A criterion only you can check is marked `(manual)`. When one isn't
 met, you build it, change it or defer it. Deferred ones can become GitHub issues.
 
-### Uncertainty chooses how each part is built
+### Uncertainty chooses how each item is built
 
 Each plan item names its mode and why, so you can challenge it before any code exists.
 
 | What's unknown | Mode&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | How it is built | History |
 | :--- | :--- | :--- | :--- |
 | Nothing: it follows existing code or a known contract | `inside-out` | Layer by layer | Inside-out, acceptance tests last |
-| How the parts fit, or what an interface should be | `outside-in` | In tracer bullet slices | One group of commits per slice |
+| How the units fit, or what an interface should be | `outside-in` | In tracer bullet slices | One group of commits per slice |
 | Logic within one unit | `in-unit` | In that unit | As inside-out |
 
 In every mode, "Step Size" in [`tdd.md`](plugins/aido/guidelines/tdd.md) decides how many tests come
-before the code. A part is inside-out only if the plan can cite what it follows. When the plan proves
+before the code. An item is inside-out only if the plan can cite what it follows. When the plan proves
 wrong, implementation switches the mode and tells you.
 
 ### The repository is part of the conversation
@@ -230,7 +230,7 @@ rule never changes how a requirement is sorted.
 
 | Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Purpose |
 | :--- | :--- |
-| `/aido:multi-phase-plan` | Plan a feature in phases, and open the PR that tracks them. |
+| `/aido:multi-phase-plan` | Plan a feature in phases, and open the main plan PR that tracks them. |
 | `/aido:multi-phase-switch` | Switch to the main plan branch. |
 | `/aido:multi-phase-sync` | Sync the main plan with progress. |
 
@@ -254,7 +254,7 @@ rule never changes how a requirement is sorted.
 1. Optionally, run `/aido:deliberate` to compare designs for the whole feature first. Each phase
    then plans from its part of the approved design.
 2. Run `/aido:multi-phase-plan` to refine the overall specification, plan the phases and open the
-   tracking PR. It starts from your `SPEC.draft.md`, a GitHub issue, or a conversation.
+   main plan PR. It starts from your `SPEC.draft.md`, a GitHub issue, or a conversation.
 3. For each phase (or independent phases in parallel), run `/aido:1-plan`, `/aido:2-implement`,
    `/aido:3-organize-commits`, and `/aido:4-open-pr`. Planning can offer parallel worktrees.
 4. Run `/aido:multi-phase-sync` to update the main plan and begin the next phase.

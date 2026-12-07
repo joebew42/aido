@@ -18,7 +18,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ## Step 0: Load Context
 
-- find `<repo-name>` and the index directory, as **Index Location and Shape** in
+- find `<repo-name>` and the index directory, as "Index Location and Shape" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` defines them
 - load:
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/systemic-refactoring.md`: what to look for, the evidence rule
@@ -30,7 +30,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 - run `git fetch origin`
 - **no index** → `AskUserQuestion`: "This repository has no map of its architecture, and the assessment needs one. Should I build it first?" — options **Run /aido:map-architecture first** / **Cancel**. On the first, run that skill, then
   continue here
-- **index stale** (see **Staleness** under **Index Location and Shape**) →
+- **index stale** (see "Staleness" under "Index Location and Shape") →
   `AskUserQuestion`: "The architecture map is `<n>` commits old. Should I update it first?" — options **Update it first
   (Recommended)** / **Assess with it as is**
 
@@ -48,7 +48,7 @@ Launch one `Agent` per area with `model: "fable"`, in parallel. Brief each with
   infrastructure, misfits and observations this assessment needs. Add the `README.md` path and the
   repository root
 - to look across the area's boundary by searching the other areas' files for this area's rules and
-  terms, as **Reading the Index** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+  terms, as "Reading the Index" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
   describes. Not by reading them whole
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to apply it inside the area **and** across its boundary, such as the same rule enforced in this area
@@ -74,8 +74,8 @@ If `fable` is unavailable, act as "When the Model Is Unavailable" in
 Confirm each finding before showing it, as **Evidence before action** in `systemic-refactoring.md`
 describes. Drop a finding the code doesn't support. It isn't offered for parking.
 
-Number every confirmed candidate across all areas, and show them grouped by area: one line per
-candidate, with its size, as **Showing a finding** in `systemic-refactoring.md` describes. Close with
+Number every confirmed finding across all areas, and show them grouped by area: one line per
+finding, with its size, as **Showing a finding** in `systemic-refactoring.md` describes. Close with
 the dropped findings, each with its reason and outside the numbering. Then the rejected hypotheses,
 and which areas had no findings.
 
@@ -84,18 +84,18 @@ result.
 
 ## Step 4: Park the Opportunities
 
-Ask which of the numbered candidates from Step 3 to park: "Which of these should I save for later?",
+Ask which of the numbered findings from Step 3 to park: "Which of these should I save for later?",
 as "Asking Questions" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes for picking from a
 list.
 
-Park each picked candidate as **Parking an opportunity** in `systemic-refactoring.md` describes. Fill its
-**Category** from the candidate's. When a file with the same evidence already exists, show it and
+Park each picked finding as **Parking an opportunity** in `systemic-refactoring.md` describes. Fill its
+**Category** from the finding's. When a file with the same evidence already exists, show it and
 `AskUserQuestion`: "`<file>` looks like the same refactoring idea. What should I do?" — options
 **Skip** / **Replace it**.
 
 ## Step 5: Report
 
-List each refactoring idea saved, with its file path. List each skipped candidate and each dropped
+List each refactoring idea saved, with its file path. List each skipped finding and each dropped
 finding, with the reason, and any step that fell back from `fable` to the session's model. Then end
 as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. When nothing was
 found, end the same way.

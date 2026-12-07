@@ -47,7 +47,7 @@ This skill owns **final history shaping**: the order, the splits and the outcome
 
 ### Follow What Was Actually Built
 
-"Shape by Mode" in `git-workflow.md` shapes each part by its mode. Take the mode from the first of
+"Shape by Mode" in `git-workflow.md` shapes each item by its mode. Take the mode from the first of
 these that has one, reading the specification as "Reading the Approved Specification" in
 `specification-file.md` describes:
 
@@ -71,7 +71,7 @@ Before any rebase or history rewrite, read the current commits. Then show the pr
 > "Here's how I plan to reorganize the commits:
 > 1. `docs: feature specification` (first)
 > 2. `feat: ...` (grouped by class/module with tests)
-> 3. for an outside-in part, each slice in turn: its commits inside-out, then its acceptance test
+> 3. for an outside-in item, each slice in turn: its commits inside-out, then its acceptance test
 > 4. ...
 > N. the outcome commit (last, as chosen in Step 1), after the distilled doc if the user chose one
 >
@@ -141,7 +141,7 @@ Once the commits are organized, check ALL of these:
 - [ ] the docs commit is the FIRST commit in history (if docs present)
 - [ ] every commit message follows "Commit Message Format" in `git-workflow.md`
 - [ ] the order and grouping follow "Commit Organization Strategy" in `git-workflow.md`, with each
-      part shaped by the mode "Follow What Was Actually Built" gives it
+      item shaped by the mode "Follow What Was Actually Built" gives it
 - [ ] "Before Every Commit" in `git-workflow.md` holds for every commit, apart from its test run
 - [ ] the relevant tests passed in the one run "Run the Tests Once" describes
 
@@ -149,12 +149,12 @@ Once the commits are organized, check ALL of these:
 
 Go on as the user chose in Step 2, without asking again:
 
-- **Open the PR** → once the Final Checklist holds, start `/aido:4-open-pr`, as **Hand-off
-  Outcomes** in `git-workflow.md` describes. Its verification offer, the push approval and the review
+- **Open the PR** → once the Final Checklist holds, start `/aido:4-open-pr`, as "Hand-off
+  Outcomes" in `git-workflow.md` describes. Its verification offer, the push approval and the review
   of the PR all still happen. If the checklist can't hold, tell the user why
-- **Open the PR in a fresh context** → once the Final Checklist holds, act as **Hand-off Outcomes** in
+- **Open the PR in a fresh context** → once the Final Checklist holds, act as "Hand-off Outcomes" in
   `git-workflow.md` describes. If the checklist can't hold, tell the user why
-- **Stop here**, or no answer → as **Hand-off Outcomes** in `git-workflow.md` describes
+- **Stop here**, or no answer → as "Hand-off Outcomes" in `git-workflow.md` describes
 
 Then end as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. When
 `/aido:resolve-migration-conflict` started this skill, add no block.

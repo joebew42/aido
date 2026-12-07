@@ -106,7 +106,7 @@ Look for a PR template where GitHub supports one. Match the file name in any cas
 - `pull_request_template.md` in `.github/`, the project root, or `docs/`
 - any `.md` file in `.github/PULL_REQUEST_TEMPLATE/`. A project can offer several
 
-If there is none, use the **Default Sections** below.
+If there is none, use the "Default Sections" below.
 
 If there are templates, ask with `AskUserQuestion` before using one:
 - **one template**: "This project has a PR template at `<path>`. Use it for the description?" —
@@ -114,7 +114,7 @@ If there are templates, ask with `AskUserQuestion` before using one:
 - **several templates**: "Which PR template should I use?" — one option per template, plus **Use
   default format**
 
-On **Use default format**, use the **Default Sections** below.
+On **Use default format**, use the "Default Sections" below.
 
 With a template chosen:
 - follow its headings and order exactly. Leave out sections that end up empty
@@ -167,18 +167,18 @@ written as prose. Use a bullet list.
 
 ### PR Description Checklist (MANDATORY)
 
-The rules in **Default Sections** apply to the default format. With a project template, apply the
-rest of the checklist as **Project PR Template** describes.
+The rules in "Default Sections" apply to the default format. With a project template, apply the
+rest of the checklist as "Project PR Template" describes.
 
 - [ ] **NO reference to Claude Code, and NO hard-wrapped prose**, as "Writing a GitHub Body" in
       `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
-- [ ] **Context** and **This PR** follow **Default Sections**
+- [ ] **Context** and **This PR** follow "Default Sections"
 - [ ] **NO information about testing or tests**
 - [ ] **Follow `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md`**, so a reader quickly gets the context
       and purpose of the PR
 - [ ] a follow-up PR mentions the previous PR in the Context section, and includes the updated
       Roadmap section
-- [ ] every section in **Optional Sections** whose condition holds is there
+- [ ] every section in "Optional Sections" whose condition holds is there
 - [ ] if `SPEC.md` has a **GitHub Issue ID**, add `Closes #NUMBER` at the bottom of the description.
       Merging into the default branch then closes the issue
 

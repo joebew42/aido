@@ -1,5 +1,5 @@
 ---
-description: Plans a multi-phase feature — refines its specification with the user, splits the work into phases, and opens the draft PR that tracks them. Invoked when the user wants to plan a multi-phase feature, create the main tracking PR, set up a multi-phase feature, or runs /aido:multi-phase-plan.
+description: Plans a multi-phase feature — refines its specification with the user, splits the work into phases, and opens the main plan PR that tracks them. Invoked when the user wants to plan a multi-phase feature, create the main plan PR, set up a multi-phase feature, or runs /aido:multi-phase-plan.
 disable-model-invocation: false
 ---
 
@@ -51,7 +51,7 @@ describes. Otherwise:
   `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` offers: a GitHub issue, the user writing
   it, or a conversation. Then go on as above
 
-**BEFORE creating the multi-phase PR, review and finish the `SPEC.md` file.**
+**BEFORE creating the main plan PR, review and finish the `SPEC.md` file.**
 
 Common refinements:
 - **Documentation**: remove temporary analysis files that won't be committed
@@ -94,9 +94,9 @@ approved.
 **AFTER the user approves the plan, make sure you are on a branch with the main plan name.**
 
 Branch naming pattern: `issue-NUMBER-main-plan-FEATURE_NAME`, or `main-plan-FEATURE_NAME` when there
-is no issue, as **Branch Naming** in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes.
+is no issue, as "Branch Naming" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes.
 
-When you are not on it yet, create it as **Creating a Branch** in
+When you are not on it yet, create it as "Creating a Branch" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes. The uncommitted `SPEC.md` comes along.
 
 ### Add the GitHub Issue to Feature Spec

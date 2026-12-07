@@ -124,9 +124,9 @@ with a messy history → carry over.
 
 1. ask for a GitHub Issue ID, if there is one. If the original PR title, description or branch name
    already names an issue, offer it as the default
-2. name the branch as **Branch Naming** in `git-workflow.md` describes. It must differ from the
+2. name the branch as "Branch Naming" in `git-workflow.md` describes. It must differ from the
    original branch's name
-3. create it as **Creating a Branch** in `git-workflow.md` describes:
+3. create it as "Creating a Branch" in `git-workflow.md` describes:
    - **reimplement**:
      - local changes → first keep them aside, as **Keeping local changes aside** in Step 1 says, then
        create the branch
@@ -196,7 +196,7 @@ phases. Don't ask Step 3's question, and create no branch.
    work into phases, and keeps the lines and sections about the original work
 3. ask with `AskUserQuestion`: "The draft specification is ready. Should I start
    `/aido:multi-phase-plan` now?" — options **Plan the phases now** / **Stop here**. Go on as
-   **Hand-off Outcomes** in `git-workflow.md` describes. On **Stop here**, tell the user to run
+   "Hand-off Outcomes" in `git-workflow.md` describes. On **Stop here**, tell the user to run
    `/aido:multi-phase-plan` later, not `/aido:1-plan`, which would plan the draft as one change
 
 ## STOP — Skill Complete

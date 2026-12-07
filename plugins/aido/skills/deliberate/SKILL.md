@@ -59,9 +59,9 @@ for **the simplest design**. Brief each with "The Shared Brief" in
   agent instruction files to read
 - the constraints from earlier rounds, if any, word for word
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full. The agent hasn't loaded it
-- if there is an architecture index, its directory and the **Reading the Index** steps from
+- if there is an architecture index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full. Find it as
-  **Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+  "Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
   describes. Never offer to build it here: that belongs to planning
 - "The Proposal Brief" below, copied in full, with the agent's own objective
 - nothing else from this session, and never the other agent's proposal

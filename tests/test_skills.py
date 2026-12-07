@@ -43,6 +43,16 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('FAIL - "The Modes" exists in guidelines/tdd.md', result.stdout)
 
+    def test_a_bold_reference_to_a_heading_fails(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "2-implement" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nAs **The Modes** in `tdd.md` describes.\n')
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - **The Modes** is a bold label in guidelines/tdd.md", result.stdout)
+
     def test_a_reference_to_a_missing_file_fails(self):
         copy = self.copy_of_the_repository()
         (copy / "plugins" / "aido" / "guidelines" / "tdd.md").rename(copy / "plugins" / "aido" / "guidelines" / "tests.md")

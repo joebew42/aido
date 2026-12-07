@@ -70,6 +70,11 @@ section_exists() {
   grep -qE "^#+ $name( |\$)" "$file" || grep -qE "\*\*$name( |:?\*\*)" "$file"
 }
 
+bold_label_exists() {
+  local name="$1" file="$2"
+  [ -f "$file" ] && grep -qE "\*\*$name( |:?\*\*)" "$file"
+}
+
 references="$(
   for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
     on_one_line "$file" | grep -oE '("[^"]{3,60}"|\*\*[^*]{3,60}\*\*) in `[^`]+\.md`'
@@ -84,8 +89,16 @@ while IFS= read -r reference; do
     */*) ;;
     *) target="guidelines/$target" ;;
   esac
-  section_exists "$name" "$plugin/$target"
-  report $? "\"$name\" exists in $target"
+  case "$reference" in
+    \*\**)
+      bold_label_exists "$name" "$plugin/$target"
+      report $? "**$name** is a bold label in $target"
+      ;;
+    *)
+      section_exists "$name" "$plugin/$target"
+      report $? "\"$name\" exists in $target"
+      ;;
+  esac
 done <<< "$references"
 
 named_files="$(
@@ -161,10 +174,10 @@ skills/multi-phase-plan/SKILL.md|Update `SPEC.md` only with the user's agreement
 skills/multi-phase-plan/SKILL.md|with the exact message `docs: feature specification`
 skills/multi-phase-plan/SKILL.md|every item starts unchecked
 skills/multi-phase-plan/SKILL.md|created as a draft PR, not ready for review
-skills/multi-phase-plan/SKILL.md|When you are not on it yet, create it as **Creating a Branch** in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes
+skills/multi-phase-plan/SKILL.md|When you are not on it yet, create it as "Creating a Branch" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` describes
 guidelines/git-workflow.md|Create a branch from the up-to-date default branch: run `git fetch origin`, then `git checkout -b <branch> origin/<default-branch>`
-skills/stabilize/SKILL.md|create it as **Creating a Branch** in `git-workflow.md` describes
-skills/1-plan/SKILL.md|create a new branch as **Creating a Branch** in `git-workflow.md` describes
+skills/stabilize/SKILL.md|create it as "Creating a Branch" in `git-workflow.md` describes
+skills/1-plan/SKILL.md|create a new branch as "Creating a Branch" in `git-workflow.md` describes
 skills/multi-phase-plan/SKILL.md|add its `GitHub Issue:` line to `SPEC.md`, where "The Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it
 skills/1-plan/SKILL.md|the user approved it, so findings work within the chosen approach
 skills/1-plan/SKILL.md|the plan follows its chosen approach
@@ -345,7 +358,7 @@ guidelines/systemic-refactoring.md|**An example finding:**
 guidelines/systemic-refactoring.md|**Where** — `path` — `Symbol`, one line each - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high - **Risk** —
 guidelines/systemic-refactoring.md|When the user asks for a finding in full, show every field
 guidelines/systemic-refactoring.md|A finding recorded in a file keeps every field
-skills/assess-architecture/SKILL.md|one line per candidate, with its size
+skills/assess-architecture/SKILL.md|one line per finding, with its size
 guidelines/language.md|end the last message with a short block labelled `Done`, `Decided` and `Needs you`
 guidelines/language.md|Leave out `Done` or `Decided` when it has nothing to say. `Needs you` always stays, and reads "nothing" when nothing needs the user
 guidelines/language.md|When the result is a report, show the report unchanged, and let the block list only what needs the user
@@ -367,11 +380,11 @@ skills/assess-architecture/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}
 skills/1-plan/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 skills/2-implement/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 skills/assess-architecture/SKILL.md|"The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
-skills/1-plan/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/2-implement/SKILL.md|**Reading the Index** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/assess-architecture/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-skills/map-architecture/SKILL.md|**Index Location and Shape** in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
-guidelines/systemic-refactoring.md|`<repo-name>` is as **Index Location and Shape** in `architecture-index.md` defines it
+skills/1-plan/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/2-implement/SKILL.md|"Reading the Index" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/assess-architecture/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+skills/map-architecture/SKILL.md|"Index Location and Shape" in `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`
+guidelines/systemic-refactoring.md|`<repo-name>` is as "Index Location and Shape" in `architecture-index.md` defines it
 guidelines/github-issues.md|## Writing a GitHub Body
 guidelines/github-issues.md|These rules apply to every body written for GitHub: a PR, an issue, a comment or a reply
 guidelines/github-issues.md|A skill that has already asked about each point skips this step, and starts at "Check for Duplicates"
@@ -489,7 +502,7 @@ skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PL
 skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" — options **Create it** / **Change it**
 skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
 guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
-skills/assess-architecture/SKILL.md|Fill its **Category** from the candidate's
+skills/assess-architecture/SKILL.md|Fill its **Category** from the finding's
 skills/2-implement/SKILL.md|as "`outside-in`" in `tdd.md` describes
 skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` describes
 skills/2-implement/SKILL.md|in small steps, as **REFACTOR** in `tdd.md` describes
@@ -498,8 +511,8 @@ guidelines/tdd.md|It doesn't count as one of the inner loop's failing tests
 guidelines/evolving-guidelines.md|Worth examining
 guidelines/evolving-guidelines.md|Not worth examining, because it always fails the test
 guidelines/testing-principles.md|stays thin, as "1. Infrastructure" in `code-standards.md` describes
-skills/4-open-pr/SKILL.md|**Context** and **This PR** follow **Default Sections**
-skills/4-open-pr/SKILL.md|every section in **Optional Sections** whose condition holds is there
+skills/4-open-pr/SKILL.md|**Context** and **This PR** follow "Default Sections"
+skills/4-open-pr/SKILL.md|every section in "Optional Sections" whose condition holds is there
 skills/stabilize/SKILL.md|This skill adds these lines after the `GitHub Issue:` line, and these sections before `## Context`
 skills/1-plan/SKILL.md|### Before Moving the Draft
 EOF_PHRASES
@@ -756,6 +769,23 @@ report $? "stabilize shows only what it adds to the spec structure"
 
 [ "$(grep -cF 'mv SPEC.draft.md SPEC.md' "$plugin/skills/1-plan/SKILL.md")" -eq 1 ]
 report $? "1-plan states the checks before moving the draft once"
+
+! sed -n '/^## Step 3:/,/^## STOP/p' "$plugin/skills/assess-architecture/SKILL.md" | grep -qi 'candidate'
+report $? "assess-architecture says finding, not candidate, in Steps 3 to 5"
+
+other_plan_pr_names="$(grep -rlE -- 'tracking PR|multi-phase PR\b|the draft PR that tracks' "$plugin/skills" "$plugin/guidelines" "$root/README.md")"
+[ -z "$other_plan_pr_names" ]
+report $? "the PR that tracks phases is called the main plan PR${other_plan_pr_names:+, not in: $(echo $other_plan_pr_names)}"
+
+! grep -rnF -- 'test-first' "$plugin/skills" "$plugin/guidelines"
+report $? "the step size that writes a unit's tests together is called all tests together"
+
+part_for_item="$(grep -rlE -- "part's (mode|acceptance|schema)|(inside-out|outside-in) part|parts (first|last)|[Aa] part is inside-out|part by part|each part (by|is built)|Each part of a plan|How the parts fit" "$plugin/skills" "$plugin/guidelines" "$root/README.md")"
+[ -z "$part_for_item" ]
+report $? "item, unit and slice name what carries a mode, not part${part_for_item:+, not in: $(echo $part_for_item)}"
+
+grep -qF -- 'git rebase origin/<default-branch>' "$plugin/guidelines/git-workflow.md" && ! grep -qiE -- 'main/master|git rebase main' "$plugin/guidelines/git-workflow.md"
+report $? "git-workflow.md rebases onto origin/<default-branch>"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do

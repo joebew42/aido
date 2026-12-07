@@ -195,8 +195,8 @@ A refactoring from `## Refactorings` has no mode, and no goal post. Build it wit
 small steps, as **REFACTOR** in `tdd.md` describes. Commit it as "Committing systemic refactorings"
 describes.
 
-**When the plan proves wrong**, change the part's mode rather than keep one that no longer fits: an
-inside-out part hides an unknown, or an outside-in part has nothing left to discover. Tell the user in
+**When the plan proves wrong**, change the item's mode rather than keep one that no longer fits: an
+inside-out item hides an unknown, or an outside-in item has nothing left to discover. Tell the user in
 one line, without asking, and record it as "Modes and Slices in Progress" in "The Specification
 Structure" describes.
 
@@ -256,7 +256,7 @@ design review** before completion look beyond it. Their rules are in
 ### Starting context
 
 - the spec's `## Design notes`, if `/aido:1-plan` wrote them
-- the architecture index, if there is one, read as **Reading the Index** in
+- the architecture index, if there is one, read as "Reading the Index" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md` describes. Search it, don't load it. Never
   offer to build or update it here: that belongs to planning
 - the diff, and a few searches for the domain's own words and symbols
@@ -310,7 +310,7 @@ On **Run the review**, launch one `Agent` with `model: "fable"`. Brief it with
 - the `SPEC.md` path. When it has `## Design notes`, ask the subagent to check them against what was
   built, and to say where they no longer hold. When it has a `## Design decision`, ask the subagent
   to say where the build departs from the chosen approach
-- if there is an index, its directory and the **Reading the Index** steps from
+- if there is an index, its directory and the "Reading the Index" steps from
   `${CLAUDE_PLUGIN_ROOT}/guidelines/architecture-index.md`, copied in full
 - "The Design-Check Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
 - to return only findings, each with its **Classification** and every field under **What every
@@ -454,11 +454,11 @@ now or earlier, or the user chose to skip it:
      `/aido:2-implement loop` continues them. Don't call the implementation complete, and don't offer
      or mention organizing the commits
    - **Organize the commits** → once the progress update is committed, start
-     `/aido:3-organize-commits`, as **Hand-off Outcomes** in `git-workflow.md` describes
+     `/aido:3-organize-commits`, as "Hand-off Outcomes" in `git-workflow.md` describes
    - **Organize in a fresh context** → once the progress update is committed, act as
-     **Hand-off Outcomes** in `git-workflow.md` describes
+     "Hand-off Outcomes" in `git-workflow.md` describes
    - **Stop here**, or no answer → tell the user the implementation is complete, then act as
-     **Hand-off Outcomes** in `git-workflow.md` describes
+     "Hand-off Outcomes" in `git-workflow.md` describes
 
 4. **End** as "Ending a Skill" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, also when the
    session stops early. With plan items or refactorings left, `Needs you` names only running

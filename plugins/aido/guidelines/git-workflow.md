@@ -130,9 +130,9 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
 - one commit per class or module: a change to `SomeService` goes with the `SomeService` tests
 - give each changed service its own commit, even when the changes are alike: a one-line change to
   `ServiceA` and to `ServiceB` is two commits
-- inside-out: the innermost parts first, the outer parts last, within the shape each part's mode
+- inside-out: the innermost units first, the outer units last, within the shape each item's mode
   gives it (see "Shape by Mode" below)
-- request or acceptance tests go last, except for an outside-in part's
+- request or acceptance tests go last, except for an outside-in item's
 - API-layer changes get their own commit, apart from application code (models, services). If the
   project defines API scopes, that commit carries one (see "Conventional-commit scopes" above)
 - implementations of collaborators, such as `PostgresqlTaskRepository`, get their own commit, after
@@ -148,15 +148,15 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
 
 ### Shape by Mode
 
-Each part of a plan has a mode, which shapes its commits:
+Each plan item has a mode, which shapes its commits:
 
-- **`inside-out` and `in-unit`** — the principles above, with the part's acceptance tests last
+- **`inside-out` and `in-unit`** — the principles above, with the item's acceptance tests last
 - **`outside-in`** — one group of commits per slice, in slice order. Each group is inside-out, and
   closed by the slice's acceptance test once it is green. The history is slice-shaped, not literally
   outside-in, because an outer commit calling code from a later commit would fail the per-commit gate
 - **no plan, specification or mode** — inside-out. This also covers older specifications
 
-Thin slices can produce several schema changes. While they are unpushed, squash a part's schema
+Thin slices can produce several schema changes. While they are unpushed, squash an item's schema
 changes into one migration commit, in the first slice that needs it.
 
 A phase merges only as a complete set of slices. Merged partway, an outside-in phase could ship
@@ -233,7 +233,8 @@ While history is unpushed, rebuild commits with no editor:
 4. check that the code is unchanged: `git diff <old-tip> HEAD` prints nothing. When it prints
    anything, stop, and show the user the difference
 
-### Syncing with Main/Master Branch
+### Syncing with the Default Branch
 
-- **use `git rebase`, not `git merge`**, to bring the default branch into a feature branch, e.g.
-  `git rebase main`. The history stays linear, with no merge commits
+- **use `git rebase`, not `git merge`**, to bring `<default-branch>` into a feature branch: run
+  `git fetch origin`, then `git rebase origin/<default-branch>`. The history stays linear, with no
+  merge commits
