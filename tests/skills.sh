@@ -470,6 +470,11 @@ skills/resolve-migration-conflict/SKILL.md|commit the rest of the original commi
 skills/resolve-migration-conflict/SKILL.md|confirm `git status --short` prints nothing, then continue the rebase
 skills/resolve-migration-conflict/SKILL.md|Then ask the user to run `git rebase -i <commit-before-migration>` themselves
 guidelines/git-workflow.md|`git diff <old-tip> HEAD` prints nothing. When it prints anything, stop, and show the user the difference
+skills/multi-phase-sync/SKILL.md|Never rebase it: it is pushed, so only add commits on top
+skills/multi-phase-sync/SKILL.md|Should I update the main plan PR's description?" — options **Update it** / **Leave it**
+skills/multi-phase-sync/SKILL.md|Should I change the specification?" — options **Change it** / **Leave it**
+skills/multi-phase-sync/SKILL.md|commit it as `docs: update feature specification`, and run `git push origin <main_plan_branch>`
+skills/multi-phase-sync/SKILL.md|Every phase is merged. Should I close the main plan PR?" — options **Close it** / **Leave it open**
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -529,6 +534,9 @@ for fixture in "$plugin"/evals/*/fixture.sh; do
   ' "$fixture"
   report $? "${fixture#"$plugin"/evals/} records acceptance results last, under ### Acceptance"
 done
+
+! grep -nF 'git rebase' "$plugin/skills/multi-phase-sync/SKILL.md"
+report $? "multi-phase-sync never rebases the main plan branch"
 
 search_warnings="$(grep -rlF -- '--search`' "$plugin/skills" "$plugin/guidelines")"
 [ "$search_warnings" = "$plugin/guidelines/git-workflow.md" ]
