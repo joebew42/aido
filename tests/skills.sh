@@ -88,6 +88,20 @@ while IFS= read -r reference; do
   report $? "\"$name\" exists in $target"
 done <<< "$references"
 
+named_files="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    grep -oE '`(\$\{CLAUDE_PLUGIN_ROOT\}/)?((guidelines|skills)/[^`]+|[a-z][a-z0-9-]*)\.md`' "$file"
+  done | tr -d '`' | sed -E 's/^\$\{CLAUDE_PLUGIN_ROOT\}\///; s/^([a-z][a-z0-9-]*\.md)$/guidelines\/\1/' | sort -u
+)"
+
+missing_files="$(
+  while IFS= read -r named; do
+    [ -f "$plugin/$named" ] || echo "$named"
+  done <<< "$named_files"
+)"
+[ -z "$missing_files" ]
+report $? "every guideline and skill the skills name exists${missing_files:+, not: $(echo $missing_files)}"
+
 while IFS='|' read -r file phrase; do
   on_one_line "$plugin/$file" | grep -qF "$phrase"
   report $? "$file keeps: $phrase"

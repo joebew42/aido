@@ -52,6 +52,15 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('FAIL - "The Modes" exists in guidelines/tdd.md', result.stdout)
 
+    def test_a_named_guideline_that_does_not_exist_fails(self):
+        copy = self.copy_of_the_repository()
+        (copy / "plugins" / "aido" / "guidelines" / "pr-roadmap.md").rename(copy / "plugins" / "aido" / "guidelines" / "roadmap.md")
+
+        result = self.run_checks(copy)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("FAIL - every guideline and skill the skills name exists, not: guidelines/pr-roadmap.md", result.stdout)
+
     def test_a_removed_approval_question_fails(self):
         copy = self.copy_of_the_repository()
         self.replace_in(copy / "plugins" / "aido" / "skills" / "1-plan" / "SKILL.md", '"Is the plan approved?"', '"Good?"')
