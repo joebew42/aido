@@ -133,8 +133,11 @@ with a messy history → carry over.
    - **carry over**:
      - local changes → first keep them aside, as **Keeping local changes aside** in Step 1 says, then
        create the branch, then `git stash apply`. Keep the stash as a backup
-     - PR or remote branch → create the branch, then
-       `git diff origin/<default-branch>...origin/<original-branch> | git apply`
+     - PR → create the branch, then
+       `git fetch origin pull/<number>/head && git diff --binary origin/<default-branch>...FETCH_HEAD | git apply`.
+       The PR's ref works when its branch lives in a fork, and `--binary` keeps binary files whole
+     - remote branch → create the branch, then
+       `git diff --binary origin/<default-branch>...origin/<original-branch> | git apply`
    - if `git apply` or `git stash apply` hits conflicts, stop and show them to the user. Don't
      resolve them silently
 

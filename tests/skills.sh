@@ -485,6 +485,8 @@ skills/3-organize-commits/SKILL.md|When `git diff <old-tip> HEAD` prints anythin
 skills/3-organize-commits/SKILL.md|ask the user to run the interactive rebase themselves
 guidelines/specification.md|`git revert --no-commit <spec-sha>`, then `git commit -m "revert: docs: feature specification"`
 guidelines/git-workflow.md|a semantic prefix: feat, refactor, chore, style, docs, test, revert
+skills/stabilize/SKILL.md|`git fetch origin pull/<number>/head && git diff --binary origin/<default-branch>...FETCH_HEAD | git apply`
+skills/stabilize/SKILL.md|`git diff --binary origin/<default-branch>...origin/<original-branch> | git apply`
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
