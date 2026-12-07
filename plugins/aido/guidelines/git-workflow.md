@@ -33,9 +33,9 @@ references and the comment clean-up still apply to each of its commits.
 
 #### Conventional-commit scopes
 
-Use a scope only when the host repository defines its own (see `project-conventions.md`), such as one
-per public API it exposes. Then a commit confined to one of those areas carries the scope, and
-application-code commits stay unscoped:
+Use a scope only when the host repository defines its own, such as one per public API it exposes.
+Then a commit confined to one of those areas carries the scope, and application-code commits stay
+unscoped:
 
 ```
 feat(public-api): expose the completion state on the task type
@@ -135,9 +135,8 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
 - request or acceptance tests go last, except for an outside-in part's
 - API-layer changes get their own commit, apart from application code (models, services). If the
   project defines API scopes, that commit carries one (see "Conventional-commit scopes" above)
-- implementations of collaborators, such as `PostgresqlTaskRepository` (see "Collaborators and their
-  implementations" in `code-standards.md`), get their own commit, after application code and before
-  API-layer commits
+- implementations of collaborators, such as `PostgresqlTaskRepository`, get their own commit, after
+  application code and before API-layer commits
 - database migrations and any generated schema snapshot get their own commit, apart from model and
   application code, even when a migration and its model were created together
 - **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
@@ -145,12 +144,11 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
   front, or one found while implementing. It lands before the feature commits that depend on it.
   Refactoring the feature's own new code stays in that feature's commit
 - A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
-  commits, even when it only reshapes the feature's new code (see "Refactorings" in
-  `specification.md`)
+  commits, even when it only reshapes the feature's new code
 
 ### Shape by Mode
 
-Each part of a plan has a mode (see "The Modes" in `tdd.md`), which shapes its commits:
+Each part of a plan has a mode, which shapes its commits:
 
 - **`inside-out` and `in-unit`** — the principles above, with the part's acceptance tests last
 - **`outside-in`** — one group of commits per slice, in slice order. Each group is inside-out, and
@@ -166,13 +164,11 @@ without what its later slices add.
 
 ### Special Cases
 
-- the feature specification, `SPEC.md` or the file named per "The Specification File" in
-  `specification.md`, is committed as `docs: feature specification`. That commit is always the
-  **first** in history
+- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
+  `docs: feature specification`. That commit is always the **first** in history
 - while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
   `docs: update feature specification` commit instead
-- the very last commit is the outcome commit, which settles what happens to `SPEC.md`, as "Closing
-  the Specification" in `specification.md` describes
+- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
 - once commits are pushed, add new commits instead of rewriting history
 
 ## Hand-off Outcomes

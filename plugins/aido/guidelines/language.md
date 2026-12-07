@@ -95,7 +95,7 @@ These words stay, because they are exact or belong to the reader:
   `Decided` and `Needs you`
 - names of commands, files and sections, when the reader needs to find them
 
-A rule that asks for specific or technical words, such as `pr-roadmap.md` for roadmap items, still
+A rule that asks for specific or technical words, such as the wording of roadmap items, still
 applies. Say the specific thing, in short sentences.
 
 ## Asking Questions

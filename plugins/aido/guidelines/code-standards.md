@@ -43,7 +43,7 @@ vocabulary" under Code Quality).
 The default applies only when these leave the question open, in this order:
 
 1. **the host repository's instruction files** can choose otherwise, for example ORM models as
-   their own repositories (see `project-conventions.md`)
+   their own repositories
 2. **the code around the change**: see "Existing organization" under Implementation Guidelines
 3. **the framework's conventions**: where the framework has its own way, such as ORM models that
    are their own repositories, follow it and do not bend it to this model

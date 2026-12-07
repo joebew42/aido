@@ -119,5 +119,4 @@ TODO lists a user shares and the collaborators who can edit them.
 - **map the code as it is.** Something that doesn't fit one role cleanly goes under **Doesn't fit**,
   with a few words on why. Never force it into a role. Boundary violations noticed along the way go
   under **Observations**, as facts with a path, not as rules
-- use the project's own words for area names and descriptions, as "don't invent domain vocabulary" in
-  `code-standards.md` asks
+- use the project's own words for area names and descriptions
