@@ -478,6 +478,8 @@ skills/multi-phase-sync/SKILL.md|Every phase is merged. Should I close the main 
 guidelines/code-standards.md|Each automatable acceptance criterion gets its own acceptance test, as "The Modes" in `tdd.md` says
 guidelines/pr-roadmap.md|leave out how it is built, such as refactorings, backfills or specific classes
 skills/multi-phase-plan/SKILL.md|word and format each item as "PR Roadmap Format" in `pr-roadmap.md` describes
+skills/4-open-pr/SKILL.md|**no PR** → `gh pr create --draft --title "<title>" --body-file <file>`
+skills/4-open-pr/SKILL.md|**a PR exists** → `gh pr edit <NUMBER> --title "<title>" --body-file <file>`
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do

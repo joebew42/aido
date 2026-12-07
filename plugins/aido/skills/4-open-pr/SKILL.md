@@ -215,9 +215,19 @@ When the user asks for changes, show what changed, as "Showing What Changed" in
 
 **Wait for the answer before opening the PR.**
 
+### Open or update it
+
+Write the description to a file in the scratchpad. Then look for this branch's PR with
+`gh pr view --json number,url,isDraft`:
+
+- **no PR** → `gh pr create --draft --title "<title>" --body-file <file>`. Leave out `--draft` when
+  the user chose **ready for review**
+- **a PR exists** → `gh pr edit <NUMBER> --title "<title>" --body-file <file>`. When the user chose
+  **ready for review** and it is a draft, also run `gh pr ready <NUMBER>`
+
 ## Step 4: Assign PR
 
-After opening the PR:
+After opening or updating the PR:
 
 - [ ] assign its author: `gh pr edit --add-assignee "@me"`
 - [ ] if the host repository's agent instruction files ask for specific labels or reviewers, apply
