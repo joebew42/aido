@@ -476,6 +476,8 @@ skills/multi-phase-sync/SKILL.md|Should I change the specification?" — options
 skills/multi-phase-sync/SKILL.md|commit it as `docs: update feature specification`, and run `git push origin <main_plan_branch>`
 skills/multi-phase-sync/SKILL.md|Every phase is merged. Should I close the main plan PR?" — options **Close it** / **Leave it open**
 guidelines/code-standards.md|Each automatable acceptance criterion gets its own acceptance test, as "The Modes" in `tdd.md` says
+guidelines/pr-roadmap.md|leave out how it is built, such as refactorings, backfills or specific classes
+skills/multi-phase-plan/SKILL.md|word and format each item as "PR Roadmap Format" in `pr-roadmap.md` describes
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
@@ -550,6 +552,10 @@ done
 
 ! grep -rniF 'rather than adding new' "$plugin/skills" "$plugin/guidelines"
 report $? "no guideline tells agents to avoid new integration tests"
+
+roadmap_wording="$(grep -rlE 'backfills|specific words|vague outcome' "$plugin/skills" "$plugin/guidelines")"
+[ "$roadmap_wording" = "$plugin/guidelines/pr-roadmap.md" ]
+report $? "only pr-roadmap.md says how roadmap items are worded${roadmap_wording:+, not: $(echo $roadmap_wording)}"
 
 search_warnings="$(grep -rlF -- '--search`' "$plugin/skills" "$plugin/guidelines")"
 [ "$search_warnings" = "$plugin/guidelines/git-workflow.md" ]

@@ -194,10 +194,8 @@ project template, apply the rest of the checklist as **Project PR Template** des
 For a PR that is part of a multi-phase feature, follow `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`:
 its rule for the Context section, and the format of the Roadmap section.
 
-**Process:**
-1. take the phase descriptions from the main feature specification or tracking PR
-2. copy or adapt them, so they match the main plan
-3. use technical, specific words that tell reviewers what will actually be built
+Take the phase descriptions from the main feature specification or the main plan PR, and keep them
+matching the main plan.
 
 ## Step 3.5: Review PR Before Opening
 

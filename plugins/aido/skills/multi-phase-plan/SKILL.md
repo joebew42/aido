@@ -126,12 +126,7 @@ Write each section as `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes.
 - **This PR**: what this PR adds, described at a high level, not in technical detail
 - **Roadmap**: every step the following PRs will build
   - every item starts unchecked (`- [ ]`), since no phase is built yet
-  - keep items high-level, about outcomes
-  - leave out implementation details, such as refactorings, backfills or specific classes
-  - say what changes, not how
-  - follow the format rules in `pr-roadmap.md`
-  - Example: ✅ "Let tasks repeat daily, weekly or monthly"
-  - Example: ❌ "Let tasks repeat daily, weekly or monthly, refactor TaskFinder to use a request object, and backfill a recurrence rule on existing tasks"
+  - word and format each item as "PR Roadmap Format" in `pr-roadmap.md` describes
 - **Link to `SPEC.md`**: a link to the feature specification at the top of the description
 
 ### PR Guidelines Checklist
