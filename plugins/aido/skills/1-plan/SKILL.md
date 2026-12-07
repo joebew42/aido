@@ -14,6 +14,12 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`, which holds the q
 each stage and choose how to continue. Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before
 asking how to continue in Step 6. It holds the rules for branch names, the spec commit and hand-offs.
 
+Before loading the context for a draft, load what refining relies on:
+`${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
+`${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`.
+
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
 ## The Specification Files

@@ -16,7 +16,11 @@ Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`,
 `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` and
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`. Before refining a draft, also load what refining
+relies on: `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
+`${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 

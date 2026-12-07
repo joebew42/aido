@@ -26,7 +26,9 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
   `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md` and
   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
 - gather the host repository's conventions as
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes

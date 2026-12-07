@@ -538,6 +538,15 @@ done
 ! grep -nF 'git rebase' "$plugin/skills/multi-phase-sync/SKILL.md"
 report $? "multi-phase-sync never rebases the main plan branch"
 
+for skill in "$plugin"/skills/*/SKILL.md; do
+  grep -qF 'guidelines/refining-a-draft.md' "$skill" || continue
+  name="$(basename "$(dirname "$skill")")"
+  for guideline in repository-alignment.md project-conventions.md code-standards.md; do
+    grep -qF "\${CLAUDE_PLUGIN_ROOT}/guidelines/$guideline" "$skill"
+    report $? "$name refines a draft and loads $guideline"
+  done
+done
+
 search_warnings="$(grep -rlF -- '--search`' "$plugin/skills" "$plugin/guidelines")"
 [ "$search_warnings" = "$plugin/guidelines/git-workflow.md" ]
 report $? "only git-workflow.md warns against \`gh pr list --search\`"
