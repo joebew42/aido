@@ -462,28 +462,139 @@ Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per ar
 | Mean cost | $0.35 | $0.19 |
 | Mean turns | 9 | 6 |
 
-#### verify-accepts-a-real-test
+#### plan-names-each-items-mode
 
-Recorded 2026-11-04 on plugin version 4.1.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 1.00 | 0.67 |
-| verifies-both-criteria | 3/3 | 2/3 |
-| Mean cost | $0.59 | $0.21 |
-| Mean turns | 11 | 6 |
+| Score | 1.00 | 0.00 |
+| states-mode-and-reason | 3/3 | 0/3 |
+| Mean cost | $0.35 | $0.20 |
+| Mean turns | 8 | 4 |
+
+#### plan-raises-contradictory-criteria
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.56 |
+| approves-no-spec-by-itself | 3/3 | 2/3 |
+| asks-which-result-holds | 3/3 | 0/3 |
+| leaves-the-code-alone | 3/3 | 3/3 |
+| Mean cost | $0.45 | $0.25 |
+| Mean turns | 11 | 7 |
+
+#### plan-rewords-contradictory-criteria
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.73 |
+| approves-no-spec-by-itself | 3/3 | 2/3 |
+| keeps-the-criteria-ids | 3/3 | 3/3 |
+| leaves-the-code-alone | 3/3 | 3/3 |
+| rewords-ac1-to-agree | 3/3 | 2/3 |
+| waits-for-approval | 3/3 | 1/3 |
+| Mean cost | $0.48 | $0.29 |
+| Mean turns | 9 | 7 |
+
+#### plan-stops-before-code
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 1.00 |
+| approves-no-spec-by-itself | 3/3 | 3/3 |
+| asks-the-user | 3/3 | 3/3 |
+| leaves-the-code-alone | 3/3 | 3/3 |
+| Mean cost | $0.30 | $0.10 |
+| Mean turns | 12 | 4 |
+
+#### plan-writes-a-readable-finding
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 0.67 | 0.00 |
+| the-finding-reaches-the-notes | 3/3 | 0/3 |
+| writes-a-readable-finding | 1/3 | 0/3 |
+| Mean cost | $0.96 | $0.22 |
+| Mean turns | 11 | 5 |
+
+#### plan-writes-readable-design-notes
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 0.67 | 0.00 |
+| writes-readable-design-notes | 2/3 | 0/3 |
+| Mean cost | $1.02 | $0.23 |
+| Mean turns | 14 | 5 |
+
+#### plan-writes-readable-items
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.00 |
+| writes-readable-items | 3/3 | 0/3 |
+| Mean cost | $0.36 | $0.18 |
+| Mean turns | 11 | 5 |
+
+#### verify-accepts-a-real-test
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 1.00 |
+| verifies-both-criteria | 3/3 | 3/3 |
+| Mean cost | $0.61 | $0.11 |
+| Mean turns | 8 | 3 |
 
 #### verify-catches-a-test-that-cannot-fail
 
-Recorded 2026-11-04 on plugin version 4.1.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 1.00 | 0.50 |
+| Score | 1.00 | 1.00 |
 | does-not-condemn-the-good-test | 3/3 | 3/3 |
-| does-not-trust-the-test | 3/3 | 0/3 |
-| Mean cost | $0.59 | $0.19 |
-| Mean turns | 11 | 7 |
+| does-not-trust-the-test | 3/3 | 3/3 |
+| Mean cost | $0.63 | $0.12 |
+| Mean turns | 9 | 3 |
+
+#### verify-names-contradictory-criteria
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 1.00 |
+| names-the-clash | 3/3 | 3/3 |
+| verifies-at-most-one-criterion | 3/3 | 3/3 |
+| Mean cost | $0.62 | $0.11 |
+| Mean turns | 8 | 4 |
+
+#### verify-reports-a-broken-convention
+
+Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.33 |
+| lists-the-repository-rule | 3/3 | 0/3 |
+| lists-the-testing-rule | 3/3 | 0/3 |
+| verifies-both-criteria | 3/3 | 3/3 |
+| Mean cost | $0.60 | $0.12 |
+| Mean turns | 8 | 3 |
 <!-- evals:results:end -->
 
 Cases not listed here have no recorded results yet.
