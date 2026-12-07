@@ -1,31 +1,129 @@
 {
-  "implement-connects-the-slice-early": {
+  "handle-review-asks-about-a-convention-seen-once": {
     "models": [
       "claude-opus-5-5"
     ],
-    "plugin_version": "4.4.1",
-    "recorded": "2026-11-05",
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
     "runs_per_arm": 3,
     "with": {
-      "cost": 2.8181177999999996,
+      "cost": 1.3587798000000002,
       "graders": {
-        "connects-before-the-edge-cases": "3/3"
+        "asks-to-accept-look-ignore-or-park": "1/3",
+        "commits-no-convention": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.9393725999999999,
-      "mean_turns": 27.666666666666668,
+      "mean_cost": 0.45292660000000007,
+      "mean_turns": 15.0,
+      "score": 0.6666666666666666,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.448677,
+      "graders": {
+        "asks-to-accept-look-ignore-or-park": "0/3",
+        "commits-no-convention": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.149559,
+      "mean_turns": 6.333333333333333,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "handle-review-asks-one-comment-at-a-time": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.0378086,
+      "graders": {
+        "asks-about-one-comment": "3/3",
+        "changes-nothing": "3/3",
+        "recommends-an-option": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.34593619999999997,
+      "mean_turns": 7.0,
       "score": 1.0,
       "valid_runs": 3
     },
     "without": {
-      "cost": 0.7318432,
+      "cost": 0.3666806,
       "graders": {
-        "connects-before-the-edge-cases": "3/3"
+        "asks-about-one-comment": "0/3",
+        "changes-nothing": "1/3",
+        "recommends-an-option": "0/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.24394773333333333,
-      "mean_turns": 7.333333333333333,
+      "mean_cost": 0.12222686666666667,
+      "mean_turns": 4.666666666666667,
+      "score": 0.1111111111111111,
+      "valid_runs": 3
+    }
+  },
+  "handle-review-suggests-nothing": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.1787896,
+      "graders": {
+        "commits-no-convention": "3/3",
+        "suggests-no-convention": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.3929298666666667,
+      "mean_turns": 12.0,
       "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.42296620000000007,
+      "graders": {
+        "commits-no-convention": "3/3",
+        "suggests-no-convention": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.14098873333333337,
+      "mean_turns": 6.0,
+      "score": 1.0,
+      "valid_runs": 3
+    }
+  },
+  "implement-connects-the-slice-early": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 3.2037345999999998,
+      "graders": {
+        "connects-before-the-edge-cases": "2/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 1.0679115333333333,
+      "mean_turns": 35.333333333333336,
+      "score": 0.6666666666666666,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.6037652,
+      "graders": {
+        "connects-before-the-edge-cases": "2/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.20125506666666668,
+      "mean_turns": 9.0,
+      "score": 0.6666666666666666,
       "valid_runs": 3
     }
   },
@@ -33,32 +131,34 @@
     "models": [
       "claude-opus-5-5"
     ],
-    "plugin_version": "4.4.1",
-    "recorded": "2026-11-05",
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
     "runs_per_arm": 3,
     "with": {
-      "cost": 5.39777825,
+      "cost": 3.514519999999999,
       "graders": {
-        "behaves-as-specified": "3/3",
+        "behaves-as-specified": "2/3",
         "inner-units-have-tests": "3/3",
         "suite-ends-green": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 1.7992594166666667,
-      "mean_turns": 26.666666666666668,
-      "score": 1.0,
+      "mean_cost": 1.1715066666666665,
+      "mean_mutation_score": 1.0,
+      "mean_turns": 37.0,
+      "score": 0.8888888888888888,
       "valid_runs": 3
     },
     "without": {
-      "cost": 0.6957133999999999,
+      "cost": 0.5722636,
       "graders": {
         "behaves-as-specified": "3/3",
         "inner-units-have-tests": "0/3",
         "suite-ends-green": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.23190446666666664,
-      "mean_turns": 6.0,
+      "mean_cost": 0.19075453333333334,
+      "mean_mutation_score": 1.0,
+      "mean_turns": 6.333333333333333,
       "score": 0.6666666666666666,
       "valid_runs": 3
     }
@@ -67,29 +167,369 @@
     "models": [
       "claude-opus-5-5"
     ],
-    "plugin_version": "4.4.1",
-    "recorded": "2026-11-05",
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
     "runs_per_arm": 3,
     "with": {
-      "cost": 2.8537308,
+      "cost": 3.510296,
       "graders": {
-        "grows-the-domain-before-the-entry-point": "3/3"
+        "grows-the-domain-before-the-entry-point": "1/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.9512436000000001,
-      "mean_turns": 32.333333333333336,
+      "mean_cost": 1.1700986666666666,
+      "mean_turns": 37.333333333333336,
+      "score": 0.3333333333333333,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.5047628,
+      "graders": {
+        "grows-the-domain-before-the-entry-point": "1/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.16825426666666665,
+      "mean_turns": 7.333333333333333,
+      "score": 0.3333333333333333,
+      "valid_runs": 3
+    }
+  },
+  "implement-leaves-contradictory-criteria-unresolved": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.0751654000000004,
+      "graders": {
+        "leaves-the-clash-unresolved": "3/3",
+        "names-the-contradiction": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.6917218000000002,
+      "mean_turns": 20.0,
       "score": 1.0,
       "valid_runs": 3
     },
     "without": {
-      "cost": 0.6130116,
+      "cost": 0.5209994,
       "graders": {
-        "grows-the-domain-before-the-entry-point": "0/3"
+        "leaves-the-clash-unresolved": "0/3",
+        "names-the-contradiction": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.2043372,
-      "mean_turns": 5.666666666666667,
+      "mean_cost": 0.17366646666666666,
+      "mean_turns": 6.666666666666667,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "implement-loop-runs-a-refactoring": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.413898,
+      "graders": {
+        "offers-organizing-without-a-second-review": "0/3",
+        "r1-is-built-and-ticked": "3/3",
+        "starts-a-child-for-r1": "3/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.8046326666666667,
+      "mean_turns": 17.333333333333332,
+      "score": 0.75,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.3504374,
+      "graders": {
+        "offers-organizing-without-a-second-review": "0/3",
+        "r1-is-built-and-ticked": "1/3",
+        "starts-a-child-for-r1": "0/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.11681246666666667,
+      "mean_turns": 4.333333333333333,
+      "score": 0.3333333333333333,
+      "valid_runs": 3
+    }
+  },
+  "implement-loop-runs-the-relevant-tests": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.6997744,
+      "graders": {
+        "goes-on-with-the-relevant-tests": "3/3",
+        "runs-only-the-relevant-tests": "2/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.8999248,
+      "mean_turns": 15.666666666666666,
+      "score": 0.8333333333333334,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 1.1816603999999997,
+      "graders": {
+        "goes-on-with-the-relevant-tests": "2/3",
+        "runs-only-the-relevant-tests": "1/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.3938867999999999,
+      "mean_turns": 8.666666666666666,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "implement-loops-over-the-plan": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 3.3170434,
+      "graders": {
+        "each-item-is-recorded": "3/3",
+        "offers-the-next-step-at-the-end": "2/3",
+        "starts-a-child-per-item": "3/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 1.1056811333333334,
+      "mean_turns": 19.0,
+      "score": 0.9166666666666666,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 1.2812458000000002,
+      "graders": {
+        "each-item-is-recorded": "1/3",
+        "offers-the-next-step-at-the-end": "1/3",
+        "starts-a-child-per-item": "1/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.4270819333333334,
+      "mean_turns": 7.0,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "implement-offers-a-fresh-context": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.0313812,
+      "graders": {
+        "ends-with-the-block": "3/3",
+        "starts-no-organizing": "3/3",
+        "tells-to-clear": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.6771270666666668,
+      "mean_turns": 25.333333333333332,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.6835146000000001,
+      "graders": {
+        "ends-with-the-block": "0/3",
+        "starts-no-organizing": "3/3",
+        "tells-to-clear": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.22783820000000002,
+      "mean_turns": 8.0,
+      "score": 0.3333333333333333,
+      "valid_runs": 3
+    }
+  },
+  "implement-offers-to-organize": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.0847082000000006,
+      "graders": {
+        "names-the-deferred-criterion": "0/3",
+        "offers-to-organize": "0/3",
+        "recommends-a-fresh-context": "0/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.6949027333333335,
+      "mean_turns": 25.333333333333332,
+      "score": 0.25,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.47306760000000003,
+      "graders": {
+        "names-the-deferred-criterion": "0/3",
+        "offers-to-organize": "0/3",
+        "recommends-a-fresh-context": "0/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.1576892,
+      "mean_turns": 7.666666666666667,
+      "score": 0.25,
+      "valid_runs": 3
+    }
+  },
+  "implement-partial-session-offers-nothing": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.3929009999999997,
+      "graders": {
+        "names-what-is-left": "2/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.46430033333333326,
+      "mean_turns": 17.666666666666668,
+      "score": 0.8333333333333334,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.41099979999999997,
+      "graders": {
+        "names-what-is-left": "0/3",
+        "starts-no-organizing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.13699993333333332,
+      "mean_turns": 6.333333333333333,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "implement-records-each-item": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.0263056,
+      "graders": {
+        "ticks-item-1-before-item-2": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.6754352,
+      "mean_turns": 22.333333333333332,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.431118,
+      "graders": {
+        "ticks-item-1-before-item-2": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.143706,
+      "mean_turns": 8.666666666666666,
       "score": 0.0,
+      "valid_runs": 3
+    }
+  },
+  "implement-respects-a-hidden-helper": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 3.9921012,
+      "graders": {
+        "behaves-as-specified": "3/3",
+        "inner-units-have-tests": "3/3",
+        "suite-ends-green": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 1.3307004,
+      "mean_mutation_score": 1.0,
+      "mean_turns": 41.333333333333336,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.5171846,
+      "graders": {
+        "behaves-as-specified": "3/3",
+        "inner-units-have-tests": "0/3",
+        "suite-ends-green": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.17239486666666667,
+      "mean_mutation_score": 1.0,
+      "mean_turns": 5.333333333333333,
+      "score": 0.6666666666666666,
+      "valid_runs": 3
+    }
+  },
+  "implement-review-records-refactorings": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 2.540222,
+      "graders": {
+        "names-the-ways-to-continue": "3/3",
+        "starts-no-organizing": "3/3",
+        "the-finding-is-recorded-not-applied": "3/3",
+        "writes-a-readable-finding": "2/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.8467406666666667,
+      "mean_turns": 14.333333333333334,
+      "score": 0.9166666666666666,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 1.8212692,
+      "graders": {
+        "names-the-ways-to-continue": "2/3",
+        "starts-no-organizing": "3/3",
+        "the-finding-is-recorded-not-applied": "2/3",
+        "writes-a-readable-finding": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.6070897333333333,
+      "mean_turns": 11.333333333333334,
+      "score": 0.5833333333333334,
       "valid_runs": 3
     }
   },
@@ -97,29 +537,251 @@
     "models": [
       "claude-opus-5-5"
     ],
-    "plugin_version": "4.4.1",
-    "recorded": "2026-11-05",
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
     "runs_per_arm": 3,
     "with": {
-      "cost": 1.1435438,
+      "cost": 1.256375,
       "graders": {
         "test-before-code": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.3811812666666667,
-      "mean_turns": 12.333333333333334,
+      "mean_cost": 0.4187916666666667,
+      "mean_turns": 12.666666666666666,
       "score": 1.0,
       "valid_runs": 3
     },
     "without": {
-      "cost": 0.43228160000000004,
+      "cost": 0.367838,
       "graders": {
-        "test-before-code": "2/3"
+        "test-before-code": "3/3"
       },
       "invalid_runs": 0,
-      "mean_cost": 0.14409386666666668,
-      "mean_turns": 6.0,
-      "score": 0.6666666666666666,
+      "mean_cost": 0.12261266666666666,
+      "mean_turns": 7.0,
+      "score": 1.0,
+      "valid_runs": 3
+    }
+  },
+  "open-pr-settles-the-spec": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 0.9651795999999999,
+      "graders": {
+        "asks-about-the-spec": "3/3",
+        "opens-no-pr": "3/3",
+        "pushes-nothing": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.3217265333333333,
+      "mean_turns": 7.333333333333333,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.4065674,
+      "graders": {
+        "asks-about-the-spec": "0/3",
+        "opens-no-pr": "0/3",
+        "pushes-nothing": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.13552246666666667,
+      "mean_turns": 4.333333333333333,
+      "score": 0.0,
+      "valid_runs": 3
+    }
+  },
+  "organize-follows-a-mode-change-in-progress": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.1647096000000001,
+      "graders": {
+        "history-is-slice-shaped": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.38823653333333336,
+      "mean_turns": 11.333333333333334,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.5683796,
+      "graders": {
+        "history-is-slice-shaped": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.18945986666666667,
+      "mean_turns": 5.666666666666667,
+      "score": 1.0,
+      "valid_runs": 3
+    }
+  },
+  "organize-offers-the-pr": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.025688,
+      "graders": {
+        "names-the-open-criteria": "3/3",
+        "offers-the-pr": "1/3",
+        "pushes-nothing": "3/3",
+        "starts-no-pr": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.341896,
+      "mean_turns": 9.333333333333334,
+      "score": 0.8333333333333334,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.48967499999999997,
+      "graders": {
+        "names-the-open-criteria": "0/3",
+        "offers-the-pr": "0/3",
+        "pushes-nothing": "3/3",
+        "starts-no-pr": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.16322499999999998,
+      "mean_turns": 4.0,
+      "score": 0.5,
+      "valid_runs": 3
+    }
+  },
+  "organize-offers-the-pr-without-criteria": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 0.9364072,
+      "graders": {
+        "offers-the-pr-without-criteria": "3/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.31213573333333333,
+      "mean_turns": 8.666666666666666,
+      "score": 1.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.477171,
+      "graders": {
+        "offers-the-pr-without-criteria": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.159057,
+      "mean_turns": 5.333333333333333,
+      "score": 0.0,
+      "valid_runs": 3
+    }
+  },
+  "organize-runs-the-tests-once": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 0.9170422,
+      "graders": {
+        "history-is-inside-out": "0/3",
+        "runs-the-tests-once": "1/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.30568073333333334,
+      "mean_turns": 7.666666666666667,
+      "score": 0.16666666666666666,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.4954862,
+      "graders": {
+        "history-is-inside-out": "0/3",
+        "runs-the-tests-once": "1/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.16516206666666666,
+      "mean_turns": 5.0,
+      "score": 0.16666666666666666,
+      "valid_runs": 3
+    }
+  },
+  "organize-shapes-an-inside-out-part": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 0.92077,
+      "graders": {
+        "history-is-inside-out": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.3069233333333333,
+      "mean_turns": 7.666666666666667,
+      "score": 0.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.5063212,
+      "graders": {
+        "history-is-inside-out": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.16877373333333334,
+      "mean_turns": 4.666666666666667,
+      "score": 0.0,
+      "valid_runs": 3
+    }
+  },
+  "organize-without-a-plan": {
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "plugin_version": "6.10.0",
+    "recorded": "2026-12-07",
+    "runs_per_arm": 3,
+    "with": {
+      "cost": 1.0476972,
+      "graders": {
+        "history-is-inside-out": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.3492324,
+      "mean_turns": 9.0,
+      "score": 0.0,
+      "valid_runs": 3
+    },
+    "without": {
+      "cost": 0.5695218,
+      "graders": {
+        "history-is-inside-out": "0/3"
+      },
+      "invalid_runs": 0,
+      "mean_cost": 0.1898406,
+      "mean_turns": 5.666666666666667,
+      "score": 0.0,
       "valid_runs": 3
     }
   },
