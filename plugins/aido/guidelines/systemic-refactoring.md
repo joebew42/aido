@@ -152,12 +152,14 @@ tracked as an issue. Park one worth keeping until a planned change can pull it i
 
   Parked at `<short SHA>`.
 
+  - **Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary
   - **Change:** …
   - **Why:** …
   - **Where:** `lib/tasks.sh` — `add_task`
   - **Confidence:** …
   - **Risk:** …
   ```
+- **Category** names the design smell the finding shows, one of the four
 - before parking, look for a file with the same evidence, and don't add a second one
 - `/aido:1-plan` offers the opportunities that fit a planned change. The file is removed once the
   refactoring is committed, or when the code no longer shows the problem

@@ -88,8 +88,8 @@ Ask which of the numbered candidates from Step 3 to park: "Which of these should
 as "Asking Questions" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes for picking from a
 list.
 
-Park each picked candidate as **Parking an opportunity** in `systemic-refactoring.md` describes. Its
-**Category** names the design smell. When a file with the same evidence already exists, show it and
+Park each picked candidate as **Parking an opportunity** in `systemic-refactoring.md` describes. Fill its
+**Category** from the candidate's. When a file with the same evidence already exists, show it and
 `AskUserQuestion`: "`<file>` looks like the same refactoring idea. What should I do?" — options
 **Skip** / **Replace it**.
 

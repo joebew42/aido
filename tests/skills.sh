@@ -492,6 +492,8 @@ skills/map-architecture/SKILL.md|Brief each with "The Shared Brief" in `${CLAUDE
 skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full
 skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" — options **Create it** / **Change it**
 skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
+guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
+skills/assess-architecture/SKILL.md|Fill its **Category** from the candidate's
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do
