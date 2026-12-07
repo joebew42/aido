@@ -466,6 +466,10 @@ guidelines/specification.md|**only the old name exists** → rename it to the ne
 guidelines/specification.md|**both names exist** → keep both, use the one under the new name, and tell the user the old one is still there
 guidelines/specification.md|A skill that changes no files reads the spec file only, and renames nothing
 skills/3-organize-commits/SKILL.md|no draft is left in the working tree, under either name: `SPEC.draft.md` or `SPEC.md.draft`
+skills/resolve-migration-conflict/SKILL.md|commit the rest of the original commit, when `git status --short` still lists files, with the same message
+skills/resolve-migration-conflict/SKILL.md|confirm `git status --short` prints nothing, then continue the rebase
+skills/resolve-migration-conflict/SKILL.md|Then ask the user to run `git rebase -i <commit-before-migration>` themselves
+guidelines/git-workflow.md|`git diff <old-tip> HEAD` prints nothing. When it prints anything, stop, and show the user the difference
 EOF_PHRASES
 
 for skill in "$plugin"/skills/*/SKILL.md; do

@@ -66,10 +66,15 @@ Make sure your migration sits in a commit of its own, with no schema snapshot ch
 - [ ] if the project commits a schema snapshot, restore it to its state before the migration:
       `git checkout HEAD -- <schema-snapshot>`
 - [ ] stage and commit only the migration file(s): `git add <migration-file> && git commit -m "<original message>"`
-- [ ] continue the rebase: `git rebase --continue`
+- [ ] commit the rest of the original commit, when `git status --short` still lists files, with the
+      same message: `git add -A && git commit -m "<original message>"`
+- [ ] confirm `git status --short` prints nothing, then continue the rebase: `git rebase --continue`
 
-Not every environment supports an interactive rebase. If it isn't available, ask the user to run
-this step. Or, while history is unpushed, rebuild the commits with `git reset` and fresh commits.
+An interactive rebase opens an editor, which some environments can't run. Then ask the user to run
+`git rebase -i <commit-before-migration>` themselves, mark the commit as `edit`, and say when the
+rebase has paused there. Carry on from the soft reset. Or, while history is unpushed, rebuild the
+commits with `git reset` and fresh commits, as "Rebuilding Without an Interactive Rebase" in
+`git-workflow.md` describes.
 
 ## Step 3: Rebase Against Latest Main
 

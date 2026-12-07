@@ -221,6 +221,18 @@ Before a destructive history rewrite (`git reset --hard`, rebase, cherry-pick re
 `git reflog` for recovery**. Do NOT create backup branches or tags: the reflog already keeps the old
 tip, and an extra ref clutters the branch list.
 
+### Rebuilding Without an Interactive Rebase
+
+While history is unpushed, rebuild commits with no editor:
+
+1. note the old tip: `git rev-parse HEAD`
+2. undo the commits, keeping their changes in the working tree: `git reset <base>`
+3. make each new commit in order: `git add <files>`, then `git commit -m "<message>"`. To split one
+   file's changes between commits, write this commit's part as a patch and stage it with
+   `git apply --cached <patch>`
+4. check that the code is unchanged: `git diff <old-tip> HEAD` prints nothing. When it prints
+   anything, stop, and show the user the difference
+
 ### Syncing with Main/Master Branch
 
 - **use `git rebase`, not `git merge`**, to bring the default branch into a feature branch, e.g.
