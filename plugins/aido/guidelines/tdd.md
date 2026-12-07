@@ -33,7 +33,7 @@ A unit, such as a class, a service or a module, is built from its tests.
 
 Uncertainty decides how small the steps are and which way the work grows, part by part. Planning
 gives each feature item a mode, where the user can review it (see "Plan Items" in
-`specification.md`). Implementation follows it.
+`specification-structure.md`). Implementation follows it.
 
 | What's unknown | Mode | Approach |
 | --- | --- | --- |

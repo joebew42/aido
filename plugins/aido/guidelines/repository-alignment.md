@@ -49,4 +49,4 @@ choice:
      specification, and check again what changed
    - **Reject it** — stop here, leaving the specification as it is
    - **Proceed anyway** — ask for the reason, then record the decision as "Alignment Decisions" in
-     `specification.md` describes, and continue
+     `specification-structure.md` describes, and continue

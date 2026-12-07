@@ -12,7 +12,7 @@ Take over a change started outside this workflow. Set it up so `/aido:2-implemen
 `/aido:multi-phase-plan` can split it into phases.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 This skill **reads** the original work and **prepares** a new branch and `SPEC.md`, or, in phases,
 only `SPEC.draft.md`. It builds nothing. It never pushes to, rewrites, comments on or closes the original PR or branch.
@@ -28,12 +28,13 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md` and
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 - gather the host repository's conventions as
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes
 - on a leftover spec, stop, as "A Leftover Spec" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 - if `SPEC.md` or `SPEC.draft.md` already exists in the working directory, stop and tell the user:
   this skill creates a new one
 
@@ -144,7 +145,7 @@ with a messy history → carry over.
 ## Step 5: Write and Approve the Specification
 
 Write the first version into `SPEC.draft.md`, which is never committed. It follows "The
-Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, with this skill's
+Specification Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`, with this skill's
 own lines and sections added:
 
 ```markdown
@@ -186,7 +187,7 @@ normally inside-out, citing the original work>
   describes. Leave its question on how to continue to Step 6 below. Update the draft with any changes the
   user asks for
 - once approved, move it with `mv SPEC.draft.md SPEC.md`. Then follow "The Specification File" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` for the draft
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` for the draft
 - commit **only** `SPEC.md`, with the exact message `docs: feature specification`. In carry-over mode
   the original changes stay uncommitted, for `/aido:2-implement` to commit step by step
 

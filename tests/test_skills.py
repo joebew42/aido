@@ -152,13 +152,13 @@ class StaticChecks(unittest.TestCase):
 
     def test_a_finding_with_an_old_field_fails(self):
         copy = self.copy_of_the_repository()
-        guideline = copy / "plugins" / "aido" / "guidelines" / "specification.md"
+        guideline = copy / "plugins" / "aido" / "guidelines" / "specification-structure.md"
         guideline.write_text(guideline.read_text() + "\n- **Competing explanations:** …\n")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - guidelines/specification.md records a finding in the five fields", result.stdout)
+        self.assertIn("FAIL - guidelines/specification-structure.md records a finding in the five fields", result.stdout)
 
 
     def test_another_copy_of_the_design_check_brief_fails(self):
@@ -250,7 +250,7 @@ class StaticChecks(unittest.TestCase):
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - only specification.md names the commits that settle the spec", result.stdout)
+        self.assertIn("FAIL - only closing-the-specification.md, and specification-file.md to read a closed spec, name the commits that settle the spec", result.stdout)
 
     def test_settling_the_spec_after_the_push_fails(self):
         copy = self.copy_of_the_repository()

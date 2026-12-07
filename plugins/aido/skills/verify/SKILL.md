@@ -19,13 +19,14 @@ requirement unmet. It reports where the change breaks a written convention, apar
 requirements, and ignores style and design that no written rule backs.
 
 Resolve `SPEC.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
 ## Step 0: Load Context
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`,
+Load `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`,
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,
 `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md` and
 `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`. Gather the host repository's conventions as
@@ -52,7 +53,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`,
 In this order, the first match wins:
 
 1. **a specification** → read it as "Reading the Approved Specification" in
-   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. The requirements are its numbered
+   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes. The requirements are its numbered
    acceptance criteria. Without numbered criteria, they are its plan items, as "Specifications Without
    Acceptance Criteria" describes
 2. **a PR without a specification** → the requirements are what its description states, and the

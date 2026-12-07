@@ -10,7 +10,7 @@ disable-model-invocation: false
 Turn the branch's commits into a clean, logical history that follows the project's conventions.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -21,17 +21,18 @@ Before you touch any commit, load:
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. Follow **every** commit convention in it
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`. Then gather the host repository's
   conventions as it describes. Step 1 needs them to place `SPEC.md`
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 
 Do NOT skip this step.
 
 ## Step 1: Decide What Happens to `SPEC.md`
 
-Skip this step unless "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+Skip this step unless "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 says to ask.
 
 Before you propose the commit structure, settle the spec as "Closing the Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits close the structure
+`${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits close the structure
 below, the outcome commit last.
 
 ## Commit Organization Rules
@@ -48,10 +49,10 @@ This skill owns **final history shaping**: the order, the splits and the outcome
 
 "Shape by Mode" in `git-workflow.md` shapes each part by its mode. Take the mode from the first of
 these that has one, reading the specification as "Reading the Approved Specification" in
-`specification.md` describes:
+`specification-file.md` describes:
 
 1. `## Progress`: a mode change and the slices built, as "Modes and Slices in Progress" in
-   `specification.md` describes
+   `specification-structure.md` describes
 2. the plan: the mode the item names, and its slices
 3. otherwise inside-out, for a branch with no plan, specification or mode
 
@@ -88,7 +89,7 @@ approved. "Hand Off" acts on it:
 
 Options: **Open the PR in a fresh context** (recommended) / **Open the PR** / **Stop here**.
 
-Read `## Progress` first, as "Acceptance in Progress" in `specification.md` describes. The question
+Read `## Progress` first, as "Acceptance in Progress" in `specification-structure.md` describes. The question
 names each criterion recorded as `unchecked` or `deferred`, so the user notices it before going on.
 Always mark **Open the PR in a fresh context** as recommended, whatever `## Progress` says. This skill
 organizes the commits; whether the plan is finished is not its call.
@@ -135,7 +136,7 @@ Once the commits are organized, check ALL of these:
 
 - [ ] the docs commit message is EXACTLY "docs: feature specification" (if docs present)
 - [ ] the last commit is the outcome commit chosen in Step 1, as "Closing the Specification" in
-      `specification.md` names it (if Step 1 ran)
+      `closing-the-specification.md` names it (if Step 1 ran)
 - [ ] no draft is left in the working tree, under either name: `SPEC.draft.md` or `SPEC.md.draft`
 - [ ] the docs commit is the FIRST commit in history (if docs present)
 - [ ] every commit message follows "Commit Message Format" in `git-workflow.md`

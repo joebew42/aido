@@ -10,7 +10,7 @@ disable-model-invocation: false
 Open or update a draft pull request for the current feature.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -20,7 +20,8 @@ Load these:
 
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`. It owns the **pushing** and **branch** rules
   used below
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+- `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` and
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
 
 Check the host repository's agent instruction files for PR conventions of their own, as
@@ -29,10 +30,10 @@ Check the host repository's agent instruction files for PR conventions of their 
 ### Read the specification
 
 Read it as "Reading the Approved Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Check whether it has numbered acceptance criteria, as "The Specification Structure" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. With none, skip every
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. With none, skip every
 acceptance-criteria step below.
 
 ## Step 0.5: Offer Verification
@@ -57,12 +58,12 @@ After **Verify**, once the report is shown, ask with `AskUserQuestion`:
 ## Step 0.75: Settle the Specification
 
 A spec left on the branch would reach the default branch with the merge. Before anything is pushed,
-settle it if "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` says
+settle it if "When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` says
 to ask. Otherwise continue at Step 1.
 
 To settle it, gather the host repository's conventions as
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes, then act as "Closing the
-Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits go on
+Specification" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits go on
 top of the branch, the outcome commit last. When nobody answers, or the question can't be asked, push
 nothing, and stop.
 

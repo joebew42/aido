@@ -25,7 +25,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 ## The Specification Files
 
 Planning refines `SPEC.draft.md` with the user, then moves it to `SPEC.md`. Step 1 resolves both
-names. "The Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` holds their
+names. "The Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` holds their
 rules: the names, which one is committed, and that they never exist together.
 
 The stages run in order. Each approval also settles the choice after it, as "Asking Questions" in
@@ -58,11 +58,11 @@ Go on only once the sync is done.
 ## Step 1: Check the Specification State
 
 Resolve the spec file as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. After a clash, remember whether the
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes. After a clash, remember whether the
 user wants the choice recorded. Step 7 commits it.
 
 On a leftover spec, stop before anything below, as "A Leftover Spec" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 - **`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, read
   `SPEC.md`, and continue at Step 4
@@ -112,12 +112,12 @@ On a leftover spec, stop before anything below, as "A Leftover Spec" in
    - take only the part of the overall specification that this phase builds
    - carry over only the acceptance criteria this phase delivers, as the overall plan names them.
      Keep their IDs, as "The Specification Structure" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
    - carry over any `## Design decision`, cut to this phase, as "Design Decision" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
    - add the GitHub Issue ID, if there is one
    - keep a single marker line under the title, as "The Specification Structure" in
-     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` shows it, whether or not the overall
+     `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it, whether or not the overall
      specification has one
 
 ### Standalone Project Flow
@@ -139,7 +139,7 @@ For standalone work. Load the context as **Load the context** in
 - it has no open decision. A conflict with the repository, as "What Counts as Significant" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md` defines it, is an open decision, and so
   are contradictory criteria, as **contradictory criteria** in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` defines them
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` defines them
 - it touches one module or area
 - it adds no new domain concept or abstraction
 
@@ -158,7 +158,7 @@ The specification and the plan are written together and approved once. Steps 3 t
 except Step 5.5. Don't ask about the enabling refactoring analysis.
 
 1. Rewrite `SPEC.draft.md` into "The Specification Structure" in
-   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, with every section brief, keeping any
+   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`, with every section brief, keeping any
    `## Design decision` as "Rewrite it into the specification structure" in
    `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md` says. Propose the acceptance criteria
    yourself when the draft has none
@@ -187,7 +187,7 @@ On approval:
 - [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order, then any
       `## Design decision`, then the plan
 - [ ] every acceptance criterion follows "Acceptance Criteria" in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 - [ ] move it: `mv SPEC.draft.md SPEC.md`
 - [ ] confirm `SPEC.draft.md` is gone, and continue at Step 7
 
@@ -221,7 +221,7 @@ On approval:
 - [ ] the alignment check ran, and each conflict with the repository was revised or recorded
 - [ ] the draft has Context, Intent, Out of scope and Acceptance criteria, in that order
 - [ ] every acceptance criterion follows "Acceptance Criteria" in
-      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`. Fix any that don't, and ask again.
+      `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. Fix any that don't, and ask again.
       Contradictory criteria are not yours to fix: settle them with the user first
 - [ ] move it: `mv SPEC.draft.md SPEC.md`
 - [ ] confirm `SPEC.draft.md` is gone
@@ -267,7 +267,7 @@ replace it. Brief it with "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guideline
 - to search the domain's own words for where this behaviour belongs, what already implements related
   rules or abstractions, and which boundaries apply. It widens the search only on evidence
 - to return only the Design notes, written as "Design Notes" in
-  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes, and each finding classified as
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes, and each finding classified as
   **enabling** (makes this feature easier, or keeps it from duplicating existing knowledge), **defer**
   or **no action**, with every field under **What every finding states** in `systemic-refactoring.md`
 
@@ -316,7 +316,7 @@ Before anything else in this step, read `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md
 modes each feature item needs.
 
 - propose a plan of the changes, with items written and ordered as "Plan Items" in "The
-  Specification Structure" (`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`) describes
+  Specification Structure" (`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`) describes
 - choose each feature item's mode as "The Modes" in `tdd.md` describes. Open what an inside-out item
   cites, and confirm it exists and fits.
   Agents tend to call work obvious too often: when you can't cite anything, name the unknown instead
@@ -329,7 +329,7 @@ modes each feature item needs.
 - a `SPEC.md` without numbered acceptance criteria (see "Specifications Without Acceptance
   Criteria" in the same guideline) is planned without this check
 - add a `## Plan` section. When the analysis ran, also add a `## Design notes` section, written as
-  "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Rewrite the
+  "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. Rewrite the
   subagent's notes that way when they don't read so
 - when the user skipped the analysis in Step 4, plan only the enabling refactorings pulled in at
   Step 5.5, and add no `## Design notes`. Add this line after `## Plan` instead:
@@ -369,7 +369,7 @@ Go on only when all of these hold:
 - [ ] commit `SPEC.md` as `docs: feature specification`, as "Special Cases" in `git-workflow.md`
       describes
 - [ ] if the user chose to record the spec file name after a clash, record and commit it as "The
-      Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes
+      Specification File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes
 
 ## Step 8: Hand Off
 

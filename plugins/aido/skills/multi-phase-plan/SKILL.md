@@ -12,11 +12,12 @@ user, then split the work into phases. Then open a draft PR that holds the main 
 tracks its progress.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/pr-roadmap.md`,
-`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md` and
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`. Before refining a draft, also load what refining
+`${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`,
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` and
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`. Before refining a draft, also load what refining
 relies on: `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
 `${CLAUDE_PLUGIN_ROOT}/guidelines/repository-alignment.md`,
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` and
@@ -35,8 +36,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 ### Review and Refine Feature Spec
 
 The specification lives in `SPEC.md`, and its draft in `SPEC.draft.md`, as "The Specification
-File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. On a leftover spec, stop
-before anything below, as "A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`
+File" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes. On a leftover spec, stop
+before anything below, as "A Leftover Spec" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
 describes. Otherwise:
 
 - **`SPEC.md` exists** → the specification is approved. Delete `SPEC.draft.md` if it is there, and go
@@ -101,7 +102,7 @@ When you are not on it yet, create it as **Creating a Branch** in
 ### Add the GitHub Issue to Feature Spec
 
 If there is a GitHub issue, add its `GitHub Issue:` line to `SPEC.md`, where "The Specification
-Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` shows it.
+Structure" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it.
 
 ## Step 1: Commit the Feature Specification
 

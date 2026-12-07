@@ -19,7 +19,7 @@ Go through the draft and fix what you find, in `SPEC.draft.md` itself:
 - **contradictions** — within the draft, or with how the code works today. A conflict with the
   repository, as "What Counts as Significant" in `repository-alignment.md` defines it, goes to
   "Check the alignment with the repository" below. Two acceptance criteria that contradict, as
-  **contradictory criteria** in `specification.md` defines them, are never fixed here: they go to the
+  **contradictory criteria** in `specification-structure.md` defines them, are never fixed here: they go to the
   user, as **Ask, don't guess** says. Show both, with an input where they clash, and ask which result
   holds. Then reword the affected criteria to agree, keeping their IDs. A lesser contradiction is
   fixed here
@@ -33,7 +33,7 @@ contradictory criteria, a scope choice or a conflict between the draft and the c
 
 ## Rewrite it into the specification structure
 
-The refined draft follows "The Specification Structure" in `specification.md`: Context, Intent, Out
+The refined draft follows "The Specification Structure" in `specification-structure.md`: Context, Intent, Out
 of scope and Acceptance criteria, in that order. It says what and why. How belongs in `## Plan`,
 written once the specification is approved.
 

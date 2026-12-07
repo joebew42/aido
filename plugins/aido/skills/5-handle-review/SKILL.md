@@ -11,7 +11,7 @@ Go through a PR's review feedback one comment at a time. Fix it, answer that it 
 park it in a GitHub issue.
 
 Resolve `SPEC.md` and `SPEC.draft.md` first, as "The Specification File" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes.
+`${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` describes.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
@@ -25,7 +25,8 @@ Before any change:
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, if testing patterns matter here
-  - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md`, to settle the spec before the push
+  - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md` and `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md`, to settle
+    the spec before the push
   - `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`, to park comments in issues and write replies
 - load the host repository's conventions as `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
   describes. Its agent instruction files (`CLAUDE.md` and `AGENTS.md`) win on the topics they cover,
@@ -116,10 +117,10 @@ PR's review makes.
 ## Settle the Specification
 
 Once the review commits and any convention are committed, and before the push, settle the spec if
-"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` says to ask.
+"When the Spec Is Settled" in `${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` says to ask.
 
 To settle it, act as "Closing the Specification" in
-`${CLAUDE_PLUGIN_ROOT}/guidelines/specification.md` describes. Its commits go on top of the review
+`${CLAUDE_PLUGIN_ROOT}/guidelines/closing-the-specification.md` describes. Its commits go on top of the review
 commits, the outcome commit last. When nobody answers, or the question can't be asked, push nothing,
 and end as below, listing the unpushed commits.
 
