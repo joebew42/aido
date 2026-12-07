@@ -276,7 +276,7 @@ If `fable` is unavailable, act as "When the Model Is Unavailable" in `${CLAUDE_P
 Confirm each finding classed enabling or defer, as **Evidence before action** in
 `systemic-refactoring.md` describes, since either can become a plan item. Then ask about each one,
 one at a time, as **Asking about a
-finding** in `systemic-refactoring.md` describes — options **Plan it first** / **Defer** /
+finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes — options **Plan it first** / **Defer** /
 **No action**. **Plan it first** matches a finding classed enabling, and **Defer** one classed
 defer:
 
@@ -304,7 +304,7 @@ the current code:
 - **the code no longer shows the problem** → remove the file and tell the user
 - **none fits** → say so in one line and continue
 - **some still hold** → ask about each one on its own, as **Asking about a finding** in
-  `systemic-refactoring.md` describes, from its file's **Change** and **Why** (`## Refactoring` and
+  `asking-one-at-a-time.md` describes, from its file's **Change** and **Why** (`## Refactoring` and
   `## Why it matters` in an older file) — options **Include it** / **Leave it saved**. Recommend
   **Include it**, unless the idea is broader or riskier than this change justifies
 

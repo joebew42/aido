@@ -112,7 +112,7 @@ skills/1-plan/SKILL.md|Do NOT move to Step 7 without approval
 skills/1-plan/SKILL.md|Do NOT implement anything in this skill
 skills/1-plan/SKILL.md|options **Plan it first** / **Defer** / **No action**
 skills/1-plan/SKILL.md|options **Include it** / **Leave it saved**
-skills/1-plan/SKILL.md|**Asking about a finding** in `systemic-refactoring.md`
+skills/1-plan/SKILL.md|**Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md`
 skills/1-plan/SKILL.md|Confirm each finding classed enabling or defer, as **Evidence before action** in `systemic-refactoring.md` describes
 skills/1-plan/SKILL.md|**Plan it first** matches a finding classed enabling, and **Defer** one classed defer
 skills/1-plan/SKILL.md|Recommend **Include it**, unless the idea is broader or riskier than this change justifies
@@ -186,10 +186,10 @@ skills/2-implement/SKILL.md|"the final design review ran and recorded r1, r2"
 skills/2-implement/SKILL.md|it is not offered again
 skills/2-implement/SKILL.md|**plan items or refactorings remain**
 skills/2-implement/SKILL.md|options **Plan it for later** / **Defer** / **No action**
-skills/2-implement/SKILL.md|Recommend one, as **Asking about a finding** in `systemic-refactoring.md` describes
+skills/2-implement/SKILL.md|Recommend one, as **Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes
 skills/2-implement/SKILL.md|**Refactor now** matches a finding classed fix now or refactor now, and **Defer** one classed defer
 skills/2-implement/SKILL.md|**Plan it for later** matches a finding classed planned, and **Defer** one classed defer
-skills/2-implement/SKILL.md|ask about each finding on its own, as **Asking about a finding** in `systemic-refactoring.md` describes
+skills/2-implement/SKILL.md|ask about each finding on its own, as **Asking about a finding** in `asking-one-at-a-time.md` describes
 skills/2-implement/SKILL.md|each option with what it does, and which one is recommended
 skills/2-implement/SKILL.md|keeping the option it recommends
 guidelines/systemic-refactoring.md|fix now and refactor now also collapse into one outcome: **planned**
@@ -227,11 +227,11 @@ skills/verify/SKILL.md|Every finding names its evidence
 skills/verify/SKILL.md|a change that a refactoring in `## Refactorings` explains is planned, and is not a deviation. It is never evidence that something is met
 skills/verify/SKILL.md|are not evidence
 guidelines/systemic-refactoring.md|Evidence before action
-guidelines/systemic-refactoring.md|**Asking about a finding:**
-guidelines/systemic-refactoring.md|**Asking about a finding:** when a skill says to ask about findings one at a time
-guidelines/systemic-refactoring.md|the skill names which of its options matches each class, and that option is recommended
-guidelines/systemic-refactoring.md|A low-confidence finding never recommends building or planning it
-guidelines/systemic-refactoring.md|a finding classed no action is listed in one line, with no question
+guidelines/asking-one-at-a-time.md|**Asking about a finding:**
+guidelines/asking-one-at-a-time.md|**Asking about a finding:** when a skill says to ask about findings one at a time
+guidelines/asking-one-at-a-time.md|the skill names which of its options matches each class, and that option is recommended
+guidelines/asking-one-at-a-time.md|A low-confidence finding never recommends building or planning it
+guidelines/asking-one-at-a-time.md|a finding classed no action is listed in one line, with no question
 guidelines/git-workflow.md|every push needs the user's approval
 guidelines/git-workflow.md|### Replying to Review Feedback
 guidelines/git-workflow.md|resolveReviewThread(input: {threadId: $threadId})
@@ -266,13 +266,11 @@ guidelines/specification-structure.md|`- [x] r1. <title>`
 guidelines/specification-structure.md|opens with one plain sentence saying what changes, before its mode
 guidelines/specification-structure.md|names a file or symbol only when the item depends on it
 guidelines/specification-structure.md|lists no tests to update, helper names or line numbers
-guidelines/language.md|### In a Plan
 guidelines/specification-structure.md|### Design Notes
 guidelines/specification-structure.md|each answer opens with one plain sentence saying what it means for the change
 guidelines/specification-structure.md|names a file or symbol only when the build depends on it
 guidelines/specification-structure.md|lists no tests to update, test helpers, method signatures or line numbers
 guidelines/specification-structure.md|A deferred finding listed in the notes still states every field
-guidelines/language.md|### In Design Notes
 skills/1-plan/SKILL.md|as "Design Notes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
 guidelines/specification-structure.md|A refactoring's code is never renumbered or reused
 guidelines/specification-structure.md|<added by implementation, when the user accepts a refactoring>
@@ -334,7 +332,7 @@ guidelines/planning-approvals.md|show only `## Plan` and `## Design notes`, not 
 guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
 guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
-guidelines/systemic-refactoring.md|the question shows the finding in two lines, as **Showing a finding** describes
+guidelines/asking-one-at-a-time.md|the question shows the finding in two lines, as **Showing a finding** in `systemic-refactoring.md` describes
 guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
 guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
 guidelines/systemic-refactoring.md|each sentence holds one idea
@@ -344,7 +342,6 @@ guidelines/systemic-refactoring.md|Every check that writes or saves a finding fo
 guidelines/systemic-refactoring.md|A finding already saved is left as it is
 guidelines/systemic-refactoring.md|a session that receives a finding from a subagent rewords it when it breaks these rules, keeping its meaning
 guidelines/systemic-refactoring.md|**An example finding:**
-guidelines/language.md|### In a Finding
 guidelines/systemic-refactoring.md|**Where** — `path` — `Symbol`, one line each - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high - **Risk** —
 guidelines/systemic-refactoring.md|These shape the finding and its confidence. They are not written down
 guidelines/systemic-refactoring.md|When the user asks for a finding in full, show every field
@@ -359,9 +356,9 @@ guidelines/language.md|### In Chat
 guidelines/language.md|### In a Specification
 guidelines/language.md|### In a PR
 guidelines/language.md|### In an Issue
-guidelines/language.md|### One Item at a Time
-guidelines/language.md|the exception to being interrupted once per stage
-guidelines/language.md|ask about the first undecided item only, as text, and stop
+guidelines/asking-one-at-a-time.md|## One Item at a Time
+guidelines/asking-one-at-a-time.md|the exception to being interrupted once per stage
+guidelines/asking-one-at-a-time.md|ask about the first undecided item only, as text, and stop
 guidelines/subagents.md|it returns a report and adds no ending block
 guidelines/subagents.md|never to edit files, unless the skill's own brief names an exception
 skills/verify/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
@@ -400,7 +397,7 @@ skills/2-implement/SKILL.md|Ask even when the remaining items look obvious
 skills/2-implement/SKILL.md|Files with different jobs are different areas, even within one feature
 skills/5-handle-review/SKILL.md|and before the push, follow the process
 skills/5-handle-review/SKILL.md|triage every comment before asking about any
-skills/5-handle-review/SKILL.md|"One Item at a Time" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md`
+skills/5-handle-review/SKILL.md|"One Item at a Time" in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md`
 skills/5-handle-review/SKILL.md|options **Should fix** / **Out of scope** / **Park**, with the triage's choice recommended
 skills/5-handle-review/SKILL.md|Nothing is changed, opened or posted until every comment is decided
 skills/5-handle-review/SKILL.md|"Check for Duplicates" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`
@@ -716,6 +713,19 @@ phases_line="$(grep -n -m1 -F '## The Phases Route' "$stabilize" | cut -d: -f1)"
 stop_line="$(grep -n -m1 -F '## STOP — Skill Complete' "$stabilize" | cut -d: -f1)"
 [ -n "$phases_line" ] && [ -n "$stop_line" ] && [ "$phases_line" -lt "$stop_line" ]
 report $? "stabilize describes the phases route before it ends"
+
+! grep -nE '^### In (a Plan|Design Notes|a Finding)$' "$plugin/guidelines/language.md"
+report $? "language.md leaves plan, design-notes and finding examples to the guidelines that define them"
+
+one_at_a_time="$(grep -rlF -- 'ask about the first undecided item only' "$plugin/skills" "$plugin/guidelines")"
+[ "$one_at_a_time" = "$plugin/guidelines/asking-one-at-a-time.md" ]
+report $? "only asking-one-at-a-time.md says how to ask one item at a time${one_at_a_time:+, not: $(echo $one_at_a_time)}"
+
+one_at_a_time_loaders="$(grep -lF -- '${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md' "$plugin"/skills/*/SKILL.md | sort)"
+[ "$one_at_a_time_loaders" = "$plugin/skills/1-plan/SKILL.md
+$plugin/skills/2-implement/SKILL.md
+$plugin/skills/5-handle-review/SKILL.md" ]
+report $? "only the skills that ask one item at a time load asking-one-at-a-time.md${one_at_a_time_loaders:+, not: $(echo $one_at_a_time_loaders)}"
 
 skill_names="$(
   for skill in "$plugin"/skills/*/SKILL.md; do

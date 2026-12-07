@@ -50,7 +50,7 @@ Before any change:
    Replies follow "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md`.
 3. say in one line each which comments ask for nothing. They get no question
 4. **ask about one comment at a time**, as "One Item at a Time" in
-   `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes. The question names the comment's author
+   `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes. The question names the comment's author
    and where it is, such as the file and line or the review's summary, and sums it up in a sentence.
    Ask with options **Should fix** / **Out of scope** / **Park**, with the triage's choice
    recommended:

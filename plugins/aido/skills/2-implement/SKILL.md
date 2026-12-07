@@ -275,7 +275,7 @@ Run it inline, on green, limited to what the cycle showed:
 4. before a refactoring that touches another module, ask with `AskUserQuestion`, showing the
    finding as **Showing a finding** in `systemic-refactoring.md` describes —
    options **Refactor now** / **Plan it for later** / **Defer** / **No action**. Recommend one, as
-   **Asking about a finding** in `systemic-refactoring.md` describes. **Refactor now** matches a
+   **Asking about a finding** in `${CLAUDE_PLUGIN_ROOT}/guidelines/asking-one-at-a-time.md` describes. **Refactor now** matches a
    finding classed fix now or refactor now, and **Defer** one classed defer. On
    **Plan it for later**, add it to `## Refactorings` with the next free code, as "Refactorings" in
    `specification-structure.md` describes. Commit it by the `SPEC.md` rule in "Special Cases" in
@@ -326,7 +326,7 @@ Then, in this session:
 
 1. confirm each finding before acting on it, as **Evidence before action** in
    `systemic-refactoring.md` describes
-2. ask about each finding on its own, as **Asking about a finding** in `systemic-refactoring.md`
+2. ask about each finding on its own, as **Asking about a finding** in `asking-one-at-a-time.md`
    describes — options **Plan it for later** / **Defer** / **No action**. **Plan it for later**
    matches a finding classed planned, and **Defer** one classed defer
 3. add each one planned for later to `## Refactorings` with the next free code, as "Refactorings" in

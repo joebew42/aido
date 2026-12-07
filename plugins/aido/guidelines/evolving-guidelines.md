@@ -58,7 +58,7 @@ strong ones around it. Treat "nothing to add" as success, and say so in one line
    PR's review shows it, and ask what to do with it — options **Accept it** / **Look in earlier PRs**
    / **Ignore it** / **Park it**, with none recommended. When `AskUserQuestion` isn't available, ask it
    as text, with the exact text to add and the four options, and stop there: push nothing until the
-   user answers, as "One Item at a Time" in `language.md` describes. Each answer:
+   user answers, as "One Item at a Time" in `asking-one-at-a-time.md` describes. Each answer:
    - **Accept it** → add it and commit it as step 7 describes, with no further question
    - **Ignore it** → add nothing, and ask nothing more about it
    - **Park it** → open an issue for it at once, and add nothing. To open it, get the PR's URL with

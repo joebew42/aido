@@ -35,37 +35,6 @@ by refusing to persist it."
 
 After: "AC3: When a task's title is blank, saving it is refused."
 
-### In a Plan
-
-Before: "2. **complete a task** (AC1) — inside-out, since completing writes to the same store as
-adding and nothing about it is unknown: follows `add_task` in `lib/tasks.sh` (line 12). Add
-`complete_task`, reusing `_task_line` and `_write_store`, and update `test_add_task`,
-`test_list_tasks` and the `seed_tasks` helper so they expect the new `status` field."
-
-After: "2. **complete a task** (AC1) — a user can mark an open task done. inside-out: follows
-`add_task` in `lib/tasks.sh`. Touches domain, application"
-
-### In Design Notes
-
-Before: "- **Existing behaviour and abstractions to reuse:** `lib/tasks.sh` — `add_task`,
-`list_tasks`, `find_task`, `write_tasks(lines)`, `task_line(id, title)`; `bin/todo` — the `case` on
-`$1` (line 5); `test_todo.sh` — `seed_tasks`, `assert_line`"
-
-After: "- **Existing behaviour and abstractions to reuse:** tasks are written in one place, and
-completing writes through it too. `lib/tasks.sh` — `write_tasks`"
-
-### In a Finding
-
-Before: "- **Change:** extract the `[ -n "$2" ]` guard from `add_task(id, title)` in `lib/add.sh`
-(line 14) and its variant in `rename_task` into a shared `title_allowed`, updating
-`test_add_task` and the `seed_tasks` helper.
-- **Why:** duplicated knowledge with divergent enforcement of the title invariant."
-
-After: "- **Change:** Only the task decides whether its title is allowed. Adding and renaming a task
-both ask it.
-- **Why:** Two places now check the title, and they disagree. Adding a task refuses a blank title.
-Renaming a task accepts one."
-
 ### In a PR
 
 Before: "This PR introduces a number of changes aimed at improving the overall experience around
@@ -115,22 +84,6 @@ so the user is interrupted once per stage. The second answer counts only on appr
 
 - **4 items or fewer** → multi-select, one option per title
 - **more than 4** → options **All** / **None** / **By number** (the user types the numbers)
-
-### One Item at a Time
-
-When a skill says to ask about items one at a time, such as review comments or design findings, the
-user reasons about each one instead of picking from a list:
-
-- ask one `AskUserQuestion` per item, in order, and wait for its answer before the next
-- the question names the item and shows it in a line or two, so it makes sense alone
-- the options are the ones the skill names. Mark one of them recommended, and say why in a few
-  words in its description
-- the skill decides what each answer does, and when it acts on it
-- when `AskUserQuestion` isn't available, ask about the first undecided item only, as text, and stop.
-  Don't list the other items or their recommendations: they wait for the answer
-
-This is the exception to being interrupted once per stage. Questions joined as "An approval also
-settles the choice that follows it" describes stay joined, in one call.
 
 ## Showing What Changed
 
