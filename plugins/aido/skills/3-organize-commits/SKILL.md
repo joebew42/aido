@@ -98,6 +98,16 @@ and return to its "Wrap Up" once the commits are organized.
 
 **Wait for approval before the rebase.** A rebase is destructive and hard to undo.
 
+## Step 3: Rebuild the History
+
+Rebuild the unpushed commits as "Rebuilding Without an Interactive Rebase" in `git-workflow.md`
+describes, with `git merge-base HEAD origin/<default-branch>` as the base. Never run `git rebase -i`:
+it opens an editor. When the commits can't be rebuilt that way, ask the user to run the interactive
+rebase themselves, and wait for them to say it is done.
+
+When `git diff <old-tip> HEAD` prints anything, the code changed while the commits moved. Stop, show
+the user the difference, and run no tests until they decide.
+
 ## Run the Tests Once
 
 Once the new history is settled, run the relevant tests on the final commit, as the exception in
