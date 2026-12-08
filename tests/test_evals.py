@@ -897,6 +897,64 @@ class JudgeVerdict(unittest.TestCase):
         self.assertFalse(passed)
 
 
+def judge_replies(test, *verdicts, cost=0.01):
+    """Stands in for the judge's sessions, which answer with the verdicts in turn, and returns their prompts."""
+    asked = []
+    replies = iter(verdicts)
+
+    def judge(prompt, cwd, *extra):
+        asked.append(prompt)
+        reply = json.dumps({"type": "result", "result": f"Reasoning.\n\n{next(replies)}", "total_cost_usd": cost})
+        return subprocess.CompletedProcess([], 0, stdout=reply, stderr="")
+
+    patch = mock.patch.object(evals, "isolated_claude", judge)
+    patch.start()
+    test.addCleanup(patch.stop)
+    return asked
+
+
+class JudgeVotes(unittest.TestCase):
+    def run_to_judge(self):
+        return evals.Run(trace="", last_message="the report", workspace=None)
+
+    def test_two_agreeing_votes_decide_without_a_third(self):
+        asked = judge_replies(self, "FAIL", "FAIL", "PASS")
+
+        passed = evals.grade_llm({}, "The rubric", self.run_to_judge())
+
+        self.assertFalse(passed)
+        self.assertEqual(len(asked), 2)
+
+    def test_a_split_asks_a_third_vote_that_decides(self):
+        asked = judge_replies(self, "FAIL", "PASS", "PASS")
+
+        passed = evals.grade_llm({}, "The rubric", self.run_to_judge())
+
+        self.assertTrue(passed)
+        self.assertEqual(len(asked), 3)
+
+    def test_each_vote_adds_its_cost_to_the_run(self):
+        judge_replies(self, "FAIL", "PASS", "PASS", cost=0.25)
+        run = self.run_to_judge()
+
+        evals.grade_llm({}, "The rubric", run)
+
+        self.assertEqual(run.judge_cost, 0.75)
+
+
+class JudgeCost(unittest.TestCase):
+    def test_a_runs_cost_includes_the_judge_sessions_that_graded_it(self):
+        grader = "---\ntype: llm\n---\n\nThe rubric\n"
+        no_bash = "---\nallowed_tools: [Read]\n---\n\nDo it.\n"
+        root = stand_in_project(self, extra_files={"graders/judged.md": grader, "prompt.md": no_bash})
+        (root / "out" / "traces").mkdir(parents=True)
+        judge_replies(self, "PASS", "PASS", "PASS", cost=0.5)
+
+        run = evals.run_case(root / "plugin" / "evals" / "a-case", plugin_arm(root), 0, "m", root / "out")
+
+        self.assertEqual(run["cost"], 10)
+
+
 class Regrade(unittest.TestCase):
     def test_judges_saved_reports_again_and_keeps_the_other_checks(self):
         with tempfile.TemporaryDirectory() as directory:
