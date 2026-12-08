@@ -312,8 +312,8 @@ def signal_group(agent, signum):
         pass
 
 
-def run_agent(command, workspace, timeout, watch=None, stop_when_settled=False):
-    """Returns the trace, and whether the run was stopped because its order check was settled.
+def run_agent(command, workspace, timeout, watch=None, settled=None):
+    """Returns the trace, and whether the run was stopped because `settled` said its case was settled.
 
     SIGINT, not SIGTERM: only then does `claude -p` still write the final result, which holds the cost.
     """
@@ -324,7 +324,7 @@ def run_agent(command, workspace, timeout, watch=None, stop_when_settled=False):
         while agent.poll() is None:
             if watch:
                 watch.tick()
-            if stop_when_settled and not stopped and watch and watch.settled():
+            if settled and not stopped and settled():
                 stopped = True
                 signal_group(agent, signal.SIGINT)
                 deadline = time.monotonic() + STOP_GRACE_SECONDS
@@ -437,6 +437,16 @@ def baseline_copy(ref, directory):
     return directory / inside
 
 
+def settled_by(case, grader_paths, watch):
+    """What says a run of `case` has shown all it can, or nothing when its checks need the finished run.
+
+    A case with only an order check is settled once that order is.
+    """
+    if grader_paths or shell_checks(case) or not watch:
+        return None
+    return watch.settled
+
+
 def run_case(case, arm, index, model, output_dir):
     meta, prompt = parse_frontmatter((case / "prompt.md").read_text())
     config = parse_mapping((case / "case.yaml").read_text())
@@ -454,9 +464,8 @@ def run_case(case, arm, index, model, output_dir):
         order_file = case / "order.json"
         watch = OrderWatch(workspace, json.loads(order_file.read_text())) if order_file.is_file() else None
         grader_paths = sorted((case / "graders").glob("*.md"))
-        needs_the_end = bool(grader_paths or shell_checks(case))
         trace, stopped = run_agent(
-            isolated_command(prompt, *arguments), workspace, meta.get("timeout_seconds", 600), watch, stop_when_settled=not needs_the_end,
+            isolated_command(prompt, *arguments), workspace, meta.get("timeout_seconds", 600), watch, settled_by(case, grader_paths, watch),
         )
 
         trace_path = output_dir / "traces" / f"{case.name}-{arm.name}-{index}.jsonl"
