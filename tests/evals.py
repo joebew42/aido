@@ -581,6 +581,13 @@ def reusable_cases(cases, previous):
     return {case.name for case in cases if previous.get(case.name, {}).get("fingerprint") == fingerprint(case)}
 
 
+def outdated_reuse(reused, previous, runs, measured):
+    """The reused cases whose runs of the measured arm report a model other than the one recorded."""
+    return {name for name in reused
+            if (models := {run["model"] for run in runs if run["case"] == name and run["arm"] == measured and run["model"]})
+            and models != set(previous[name]["models"])}
+
+
 def planned_jobs(cases, arms, plans):
     """Each case's runs, taking turns between its arms."""
     return [(case, arm, index) for case in cases for index in range(max(plans[case.name].values()))
@@ -817,12 +824,21 @@ def run_round(args, arms, results, details=None, reuse=False):
         print(f"{case.name} [{arm.name} {index}] {describe_run(run)}", flush=True)
         return run
 
-    reused = reusable_cases(cases, json.loads(results.path.read_text())) if reuse and results.path.is_file() else set()
+    def run_jobs(jobs):
+        with concurrent.futures.ThreadPoolExecutor(args.concurrency) as pool:
+            return [run for run in pool.map(attempt, jobs) if run]
+
+    previous = json.loads(results.path.read_text()) if results.path.is_file() else {}
+    reused = reusable_cases(cases, previous) if reuse else set()
     plans = planned_runs(cases, arms, args.runs, reused)
     jobs = planned_jobs(cases, arms, plans)
-    with concurrent.futures.ThreadPoolExecutor(args.concurrency) as pool:
-        finished = list(pool.map(attempt, jobs))
-    runs = [run for run in finished if run]
+    runs = run_jobs(jobs)
+    outdated = outdated_reuse(reused, previous, runs, arms[0].name)
+    if outdated:
+        plans = planned_runs(cases, arms, args.runs, reused - outdated)
+        later = [job for job in planned_jobs(cases, arms, plans) if job not in jobs]
+        runs += run_jobs(later)
+        jobs += later
 
     report = {
         "started": args.output_dir.name,

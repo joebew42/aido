@@ -1281,6 +1281,14 @@ class ReusableCases(unittest.TestCase):
 
         self.assertEqual(reusable, {"a"})
 
+    def test_a_reused_case_whose_runs_with_aido_report_another_model_is_outdated(self):
+        previous = {name: {"models": ["m"]} for name in ("same", "other", "unrun")}
+        runs = [{"case": "same", "arm": "with", "model": "m"}, {"case": "other", "arm": "with", "model": "n"}]
+
+        outdated = evals.outdated_reuse({"same", "other", "unrun"}, previous, runs, "with")
+
+        self.assertEqual(outdated, {"other"})
+
 
 def recorded_without_aido(root, model="m"):
     """Records a run of the stand-in case whose figures without aido a round can reuse."""
@@ -1304,6 +1312,16 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
         self.assertEqual(recorded["without"]["score"], before["without"]["score"])
         self.assertEqual(recorded["with"]["score"], 1.0)
         self.assertIn(f"Without aido recorded {before['recorded']}", (root / "docs" / "evals.md").read_text())
+
+    def test_a_case_recorded_with_another_model_runs_without_aido_after_all(self):
+        root = stand_in_project(self)
+        recorded_without_aido(root, model="an-older-model")
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 3 + ["without"] * 3)
+        self.assertEqual(recorded["without"]["score"], 1.0)
 
 
 class StoppingAtTheFirstFailure(unittest.TestCase):
