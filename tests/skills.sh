@@ -403,6 +403,10 @@ skills/2-implement/SKILL.md|**Organize in a fresh context**
 skills/3-organize-commits/SKILL.md|**Open the PR in a fresh context**
 guidelines/tdd.md|In every mode, write the real implementation straight away: no hardcoded value to pass a test, and no test whose only job is to force generalizing one
 guidelines/tdd.md|set aside the unit's production changes
+guidelines/tdd.md|A slice is **finished** only when its acceptance test is green against real code, and every unit it added has its own tests
+guidelines/tdd.md|Grow the units layer by layer: domain → application → infrastructure
+guidelines/tdd.md|Connecting comes first: the first slice is the thinnest path that works
+skills/2-implement/SKILL.md|In an `outside-in` item, the first slice runs through the real entry point before any edge case
 guidelines/tdd.md|run the relevant existing tests to confirm they start green
 guidelines/tdd.md|give every unit tests of its own, inner units included
 guidelines/tdd.md|Build no behaviour that no test demands
