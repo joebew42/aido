@@ -512,6 +512,18 @@ class ImplementCases(unittest.TestCase):
 
         self.assertEqual(checks, {"suite-ends-green", "behaves-as-specified", "inner-units-have-tests"})
 
+    def test_the_cases_that_built_a_whole_feature_get_more_than_30_turns(self):
+        for name in (
+            "implement-connects-the-slice-early",
+            "implement-finishes-the-feature",
+            "implement-grows-an-inside-out-item-by-layer",
+            "implement-respects-a-hidden-helper",
+        ):
+            with self.subTest(name):
+                meta, _ = evals.parse_frontmatter((EVALS / name / "prompt.md").read_text())
+
+                self.assertGreater(meta["max_turns"], 30)
+
     def test_the_trap_case_checks_the_finished_feature_too(self):
         checks = self.checks_of("implement-respects-a-hidden-helper")
 
