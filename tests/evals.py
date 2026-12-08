@@ -647,6 +647,13 @@ def update_report(results, cases, runs, plans, plugin_version, details=None):
     print(f"\nUpdated the results in {document}. Commit them with the change they measure.")
 
 
+def summarised_plans(report, cases):
+    """The runs per arm a round's summary states. An older summary states only its total, shared evenly."""
+    if "planned_runs" in report:
+        return report["planned_runs"]
+    return planned_runs(cases, PLUGIN_ARMS, report["runs_requested"] // (len(PLUGIN_ARMS) * len(cases)))
+
+
 def regrade(output_dir, report_dir):
     summary = output_dir / "summary.json"
     report = json.loads(summary.read_text())
@@ -659,8 +666,7 @@ def regrade(output_dir, report_dir):
     }
     summary.write_text(json.dumps(report, indent=2))
     cases = [PLUGIN / "evals" / name for name in names]
-    per_arm = report["runs_requested"] // (len(PLUGIN_ARMS) * len(cases))
-    update_report(plugin_results(report_dir), cases, report["runs"], planned_runs(cases, PLUGIN_ARMS, per_arm), report["plugin_version"])
+    update_report(plugin_results(report_dir), cases, report["runs"], summarised_plans(report, cases), report["plugin_version"])
     for name, summaries in report["cases"].items():
         print(f"\n{name}")
         for arm, arm_summary in summaries.items():
@@ -732,6 +738,7 @@ def run_round(args, arms, results, details=None):
         "plugin_version": plugin_version(PLUGIN),
         **(details or {}),
         "runs_requested": len(jobs),
+        "planned_runs": plans,
         "runs_skipped": len(jobs) - len(runs),
         "cost": spent[0],
         "models": sorted({run["model"] for run in runs if run["model"]}),

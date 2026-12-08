@@ -871,6 +871,30 @@ class Regrade(unittest.TestCase):
             self.assertEqual(run["graders"], {"judged": True, "matched": True, "file": True, "order": False})
             self.assertEqual(run["score"], 0.75)
 
+    def regrade_summary(self, summary):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        output = Path(directory.name)
+        (output / "summary.json").write_text(json.dumps(summary))
+        with mock.patch.object(evals, "regrade_run"), mock.patch.object(evals, "update_report") as update, mock.patch("builtins.print"):
+            evals.regrade(output, output / "report")
+        return update.call_args.args[3]
+
+    def test_uses_the_runs_per_arm_its_summary_states(self):
+        runs = [{"case": "a", "arm": "with", "valid": True, "graders": {}, "score": 1.0, "cost": 0, "turns": 1}]
+        planned = {"a": {"with": 1, "without": 0}}
+
+        plans = self.regrade_summary({"plugin_version": "1", "runs_requested": 1, "planned_runs": planned, "runs": runs})
+
+        self.assertEqual(plans, planned)
+
+    def test_an_older_summary_divides_its_runs_between_arms_and_cases(self):
+        runs = [{"case": "a", "arm": arm, "valid": True, "graders": {}, "score": 1.0, "cost": 0, "turns": 1} for arm in ("with", "without")]
+
+        plans = self.regrade_summary({"plugin_version": "1", "runs_requested": 6, "runs": runs * 3})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 3}})
+
     def test_an_invalid_run_stays_unscored(self):
         run = {"case": "a", "valid": False, "graders": {}, "score": None, "trace": "missing"}
 
@@ -1002,6 +1026,13 @@ class PlannedRuns(unittest.TestCase):
 
         arms = sorted(run["arm"] for run in summary["runs"])
         self.assertEqual(arms, ["with", "without", "without"])
+
+    def test_the_summary_states_each_cases_planned_runs(self):
+        root = stand_in_project(self)
+
+        _, summary, _ = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(summary["planned_runs"], {"a-case": {"with": 3, "without": 3}})
 
     def test_recording_needs_every_arm_to_have_made_its_planned_runs(self):
         runs = [{"case": "a", "arm": "with", "valid": True}] + [{"case": "a", "arm": "without", "valid": True}] * 3
