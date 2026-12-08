@@ -306,6 +306,10 @@ implementation is complete, should I organize the commits?" — options **Organi
 (recommended) / **Organize the commits** / **Stop here**. The question names each criterion recorded
 as `deferred`, so the user notices it before going on.
 
+When the question can't be asked, such as with no `AskUserQuestion` tool, don't skip it. Run no
+review. Show the question in your last message, before the ending block, with every option and the
+recommended ones. Start nothing: "STOP — Skill Complete" treats it as no answer.
+
 On **Run the review**, launch one `Agent` with `model: "fable"`. Brief it with
 "The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`, and:
 

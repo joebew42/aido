@@ -184,6 +184,7 @@ skills/1-plan/SKILL.md|the plan follows its chosen approach
 skills/2-implement/SKILL.md|Never record a criterion as met without its evidence
 skills/2-implement/SKILL.md|Should I run a final design review over the whole feature?
 skills/2-implement/SKILL.md|Once implementation is complete, should I organize the commits?
+skills/2-implement/SKILL.md|When the question can't be asked, such as with no `AskUserQuestion` tool, don't skip it
 skills/2-implement/SKILL.md|Only the orchestrator writes `SPEC.md`
 skills/2-implement/SKILL.md|An orchestrator skips `code-standards.md`, `tdd.md` and `testing-principles.md`
 skills/2-implement/SKILL.md|Each child loads them in its own Step 0, before building its item
