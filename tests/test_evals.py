@@ -1323,6 +1323,24 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
         self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 3 + ["without"] * 3)
         self.assertEqual(recorded["without"]["score"], 1.0)
 
+    def test_asked_to_the_round_runs_without_aido_even_when_it_could_reuse(self):
+        root = stand_in_project(self)
+        recorded_without_aido(root)
+
+        _, summary, latest = run_main(root, "--rerun-without-aido", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 3 + ["without"] * 3)
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["without"]["score"], 1.0)
+
+    def test_a_comparison_with_a_baseline_runs_both_arms(self):
+        root = stand_in_project(self)
+        commit_the_plugin(root)
+        recorded_without_aido(root)
+
+        _, summary, _ = run_main(root, "--baseline", "HEAD", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["baseline"] * 3 + ["current"] * 3)
+
 
 class StoppingAtTheFirstFailure(unittest.TestCase):
     def test_a_failed_check_starts_no_new_runs_and_records_nothing(self):

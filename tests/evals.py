@@ -780,6 +780,7 @@ def main():
     parser.add_argument("--stop-at-first-failure", action="store_true", help="start no new run once a check fails with aido, and record no case that failed")
     parser.add_argument("--output-dir", type=Path, default=PLUGIN / "evals" / "results" / datetime.now().strftime("%Y%m%dT%H%M%S"))
     parser.add_argument("--report-dir", type=Path, default=ROOT / "docs" / "evals", help="where latest.json lives; evals.md sits next to this directory")
+    parser.add_argument("--rerun-without-aido", action="store_true", help="run the arm without aido even for a case whose recorded results without aido could be reused")
     parser.add_argument("--regrade", type=Path, help="judge the saved reports of an earlier run's output directory again, running no agents")
     args = parser.parse_args()
 
@@ -788,7 +789,7 @@ def main():
 
     current = args.plugin_dir or PLUGIN
     if not args.baseline:
-        return run_round(args, plugin_arms(current), plugin_results(args.report_dir), reuse=True)
+        return run_round(args, plugin_arms(current), plugin_results(args.report_dir), reuse=not args.rerun_without_aido)
     with tempfile.TemporaryDirectory(prefix="aido-baseline-") as directory:
         try:
             baseline = baseline_copy(args.baseline, Path(directory))
