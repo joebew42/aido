@@ -1256,6 +1256,18 @@ class PlannedRuns(unittest.TestCase):
 
         self.assertEqual(plans, {"a": {"with": 3, "without": 2}})
 
+    def test_a_tied_case_plans_one_run_with_aido_only(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 2, tied={"a"})
+
+        self.assertEqual(plans, {"a": {"with": 1, "without": 0}, "b": {"with": 2, "without": 2}})
+
+    def test_a_case_is_tied_when_its_case_yaml_says_so(self):
+        root = evals_tree(self, {"a/case.yaml": TIED_CASE, "b/case.yaml": "name: b\ncontext:\n  scaffold_script: fixture.sh\n"})
+
+        tied = evals.tied_cases([root / "a", root / "b"])
+
+        self.assertEqual(tied, {"a"})
+
     def test_the_round_runs_each_arm_as_often_as_its_plan_says(self):
         root = stand_in_project(self)
         plans = {"a-case": {"with": 1, "without": 2}}
@@ -1423,6 +1435,30 @@ class AThirdRunOnASplit(unittest.TestCase):
             _, summary, _ = run_main(root, "--concurrency", "6")
 
         self.assertEqual(self.arms_run(summary), ["with", "with", "with", "without", "without"])
+
+
+TIED_CASE = "name: a-case\ncontext:\n  scaffold_script: fixture.sh\n  tied_between_arms: true\n"
+
+
+class CasesTiedBetweenTheArms(unittest.TestCase):
+    def test_a_tied_case_runs_once_with_aido_and_keeps_its_record(self):
+        root = stand_in_project(self, extra_files={"case.yaml": TIED_CASE})
+        report = root / "docs" / "evals"
+        report.mkdir(parents=True)
+        (report / "latest.json").write_text(json.dumps({"a-case": case_entry()}))
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"])
+        self.assertEqual(json.loads(latest.read_text()), {"a-case": case_entry()})
+
+    def test_a_full_round_runs_a_tied_case_in_full_and_records_it(self):
+        root = stand_in_project(self, extra_files={"case.yaml": TIED_CASE})
+
+        _, summary, latest = run_main(root, "--full-round", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["valid_runs"], 2)
 
 
 class StoppingAtTheFirstFailure(unittest.TestCase):

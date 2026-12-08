@@ -568,13 +568,20 @@ def summarise(runs, arm):
     return summary
 
 
-def planned_runs(cases, arms, runs, reused=(), extra=()):
+def tied_cases(cases):
+    """The cases whose `case.yaml` marks them as passing or failing alike with and without aido on every check."""
+    return {case.name for case in cases if parse_mapping((case / "case.yaml").read_text()).get("context", {}).get("tied_between_arms") is True}
+
+
+def planned_runs(cases, arms, runs, reused=(), extra=(), tied=()):
     """How many times each arm of each case runs: the round builds its jobs from it, and recording checks against it.
 
     A case in `reused` keeps its recorded figures for the second arm, which doesn't run. A (case, arm) in `extra`
-    runs once more, because its runs split.
+    runs once more, because its runs split. A case in `tied` runs once with the first arm only, too few to record.
     """
     def count(case, arm):
+        if case.name in tied:
+            return int(arm == arms[0])
         if arm == arms[-1] and case.name in reused:
             return 0
         return runs + ((case.name, arm.name) in extra)
@@ -816,6 +823,7 @@ def main():
     parser.add_argument("--stop-at-first-failure", action="store_true", help="start no new run once a check fails with aido, and record no case that failed")
     parser.add_argument("--output-dir", type=Path, default=PLUGIN / "evals" / "results" / datetime.now().strftime("%Y%m%dT%H%M%S"))
     parser.add_argument("--report-dir", type=Path, default=ROOT / "docs" / "evals", help="where latest.json lives; evals.md sits next to this directory")
+    parser.add_argument("--full-round", action="store_true", help="run and record in full the cases marked as tied between the arms")
     parser.add_argument("--rerun-without-aido", action="store_true", help="run the arm without aido even for a case whose recorded results without aido could be reused")
     parser.add_argument("--regrade", type=Path, help="judge the saved reports of an earlier run's output directory again, running no agents")
     args = parser.parse_args()
@@ -825,7 +833,7 @@ def main():
 
     current = args.plugin_dir or PLUGIN
     if not args.baseline:
-        return run_round(args, plugin_arms(current), plugin_results(args.report_dir), reuse=not args.rerun_without_aido)
+        return run_round(args, plugin_arms(current), plugin_results(args.report_dir), measures_aido=True)
     with tempfile.TemporaryDirectory(prefix="aido-baseline-") as directory:
         try:
             baseline = baseline_copy(args.baseline, Path(directory))
@@ -836,10 +844,11 @@ def main():
         return run_round(args, arms, comparison_results(args.report_dir, arms), details)
 
 
-def run_round(args, arms, results, details=None, reuse=False):
+def run_round(args, arms, results, details=None, measures_aido=False):
     """Runs every job of every chosen case, then records what may be recorded.
 
-    With `reuse`, a case recorded with the files it has now keeps its figures for the second arm.
+    A round that `measures_aido` reuses the figures without aido of a case recorded with the files it has now, and
+    runs a case tied between the arms once with aido, unless asked otherwise.
     """
     cases = [c for c in sorted((PLUGIN / "evals").iterdir()) if (c / "case.yaml").is_file() and fnmatch.fnmatch(c.name, args.case)]
     (args.output_dir / "traces").mkdir(parents=True, exist_ok=True)
@@ -866,8 +875,9 @@ def run_round(args, arms, results, details=None, reuse=False):
             return [run for run in pool.map(attempt, jobs) if run]
 
     previous = json.loads(results.path.read_text()) if results.path.is_file() else {}
-    reused = reusable_cases(cases, previous) if reuse else set()
-    plans = planned_runs(cases, arms, args.runs, reused)
+    reused = reusable_cases(cases, previous) if measures_aido and not args.rerun_without_aido else set()
+    tied = tied_cases(cases) if measures_aido and not args.full_round else set()
+    plans = planned_runs(cases, arms, args.runs, reused, tied=tied)
     jobs = planned_jobs(cases, arms, plans)
     runs = run_jobs(jobs)
     def run_the_rest(plans):
@@ -876,12 +886,12 @@ def run_round(args, arms, results, details=None, reuse=False):
         runs.extend(run_jobs(later))
 
     reused -= outdated_reuse(reused, previous, runs, arms[0].name)
-    plans = planned_runs(cases, arms, args.runs, reused)
+    plans = planned_runs(cases, arms, args.runs, reused, tied=tied)
     run_the_rest(plans)
 
     unsettled = {(case.name, arm.name) for case in cases for arm in arms if plans[case.name][arm.name] >= MIN_RUNS_TO_RECORD
                  and not settled([run for run in runs if run["case"] == case.name and run["arm"] == arm.name], previous.get(case.name, {}).get(arm.name))}
-    plans = planned_runs(cases, arms, args.runs, reused, unsettled)
+    plans = planned_runs(cases, arms, args.runs, reused, unsettled, tied)
     run_the_rest(plans)
 
     report = {
