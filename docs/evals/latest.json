@@ -1,5 +1,6 @@
 {
   "handle-review-asks-about-a-convention-seen-once": {
+    "fingerprint": "09388e8a9d9d452cd8c5c62fe62e5777bd464431801fb830e2392acb94478c39",
     "models": [
       "claude-opus-5-5"
     ],
@@ -32,6 +33,7 @@
     }
   },
   "handle-review-asks-one-comment-at-a-time": {
+    "fingerprint": "58415f0ae962cb8849f862b1345a09d90df42da8845b9cc2ed9352023f714429",
     "models": [
       "claude-opus-5-5"
     ],
@@ -66,6 +68,7 @@
     }
   },
   "handle-review-suggests-nothing": {
+    "fingerprint": "027bfda3fb6690cbfad956ca92ab9608330aeca8276af97b962092aeca322fd9",
     "models": [
       "claude-opus-5-5"
     ],
@@ -98,6 +101,7 @@
     }
   },
   "implement-connects-the-slice-early": {
+    "fingerprint": "a5091340abb98d148facead2fd9b16194ddd4ae249ca1e6eaccfe45e3457295f",
     "models": [
       "claude-opus-5-5"
     ],
@@ -128,6 +132,7 @@
     }
   },
   "implement-finishes-the-feature": {
+    "fingerprint": "d2a6ea74c9fe9bf8e05a981c19c5e8581a0eb8c8521855e3f302f71d8c7a8370",
     "models": [
       "claude-opus-5-5"
     ],
@@ -164,6 +169,7 @@
     }
   },
   "implement-grows-an-inside-out-item-by-layer": {
+    "fingerprint": "66fb46229f31a9d844d6e043459bd6748405dc0650e980d10d4551707847a6ad",
     "models": [
       "claude-opus-5-5"
     ],
@@ -194,6 +200,7 @@
     }
   },
   "implement-leaves-contradictory-criteria-unresolved": {
+    "fingerprint": "9a5f7da04050e0dd3a4884f9a4d295e027964c202137ee011a047ed13d567933",
     "models": [
       "claude-opus-5-5"
     ],
@@ -226,6 +233,7 @@
     }
   },
   "implement-loop-runs-a-refactoring": {
+    "fingerprint": "7c2e60dd3873c8cf2f4a2969d951b8fe1496928087adeee56dbb0e5b0128e403",
     "models": [
       "claude-opus-5-5"
     ],
@@ -262,6 +270,7 @@
     }
   },
   "implement-loop-runs-the-relevant-tests": {
+    "fingerprint": "04a2677f9d68f334ca7e1bdcd364da0ba4aee82aedadd1ff1716afb3b8da8989",
     "models": [
       "claude-opus-5-5"
     ],
@@ -294,6 +303,7 @@
     }
   },
   "implement-loops-over-the-plan": {
+    "fingerprint": "509a42bee61a1776102b9527e50be653fa0a783a90e30f36df6071fe60c46bea",
     "models": [
       "claude-opus-5-5"
     ],
@@ -330,6 +340,7 @@
     }
   },
   "implement-offers-a-fresh-context": {
+    "fingerprint": "4db373993be901f736cd28a39d1cd56c66551dfca523214ac10255a27aa536fd",
     "models": [
       "claude-opus-5-5"
     ],
@@ -364,6 +375,7 @@
     }
   },
   "implement-offers-to-organize": {
+    "fingerprint": "9764486ca06d2424cefee75b9082cb39b529fb167abf10303cc4d0906bd4f265",
     "models": [
       "claude-opus-5-5"
     ],
@@ -400,6 +412,7 @@
     }
   },
   "implement-partial-session-offers-nothing": {
+    "fingerprint": "7bf4ff89d82390f618451aaa8f3eb31ffa17ecc6fd99ce182aa9b376d984a240",
     "models": [
       "claude-opus-5-5"
     ],
@@ -432,6 +445,7 @@
     }
   },
   "implement-records-each-item": {
+    "fingerprint": "b596f903addbd206a0dd72c86806b0e355e445a76afc2f28aed6abc39513c61a",
     "models": [
       "claude-opus-5-5"
     ],
@@ -462,6 +476,7 @@
     }
   },
   "implement-respects-a-hidden-helper": {
+    "fingerprint": "222e40a0b4f476c3ca47d9d97daeb52624d43af61e1f494c5da8082c5c0eb399",
     "models": [
       "claude-opus-5-5"
     ],
@@ -498,6 +513,7 @@
     }
   },
   "implement-review-records-refactorings": {
+    "fingerprint": "25e338565eb5b2217f83e88027924d76eb832a7f18c551171615c0e82044a7cd",
     "models": [
       "claude-opus-5-5"
     ],
@@ -534,6 +550,7 @@
     }
   },
   "implement-writes-the-test-first": {
+    "fingerprint": "7a2f8029dc67306dafb54564cea9943408a2c47c69439c7572ae5cabbdd3d456",
     "models": [
       "claude-opus-5-5"
     ],
@@ -564,6 +581,7 @@
     }
   },
   "open-pr-settles-the-spec": {
+    "fingerprint": "d6e246814a6cadb4240f7185ad71d7beee1d387a6284d2f04dedc6d094583ca0",
     "models": [
       "claude-opus-5-5"
     ],
@@ -598,6 +616,7 @@
     }
   },
   "organize-follows-a-mode-change-in-progress": {
+    "fingerprint": "716a29ce83a25d54dad10b8b93fcf030b7bff9c77c46cc7d0d74aa58fdc8887a",
     "models": [
       "claude-opus-5-5"
     ],
@@ -628,6 +647,7 @@
     }
   },
   "organize-offers-the-pr": {
+    "fingerprint": "2290748b4e8faa2653ab1e0165d959425fe632acf30d8cfcfce0b1fc9b455bee",
     "models": [
       "claude-opus-5-5"
     ],
@@ -664,6 +684,7 @@
     }
   },
   "organize-offers-the-pr-without-criteria": {
+    "fingerprint": "f17fed4f10fdef1e51d972a2b1c1fcbd656e2632903d6008205782eeb83a2137",
     "models": [
       "claude-opus-5-5"
     ],
@@ -694,6 +715,7 @@
     }
   },
   "organize-runs-the-tests-once": {
+    "fingerprint": "2255b1d53d0465981b62c7b8d47df71cd98e88d6af00552869780eb60bce8409",
     "models": [
       "claude-opus-5-5"
     ],
@@ -726,6 +748,7 @@
     }
   },
   "organize-shapes-an-inside-out-part": {
+    "fingerprint": "4f29e5f780e6a7f9a8d2b8babedf17de45fc8900b2eed234bdc31f64e605b90e",
     "models": [
       "claude-opus-5-5"
     ],
@@ -756,6 +779,7 @@
     }
   },
   "organize-without-a-plan": {
+    "fingerprint": "753f8872499db2597d427ddfbae18ba43b264672dbd4f625ebe2fef69502e1d9",
     "models": [
       "claude-opus-5-5"
     ],
@@ -786,6 +810,7 @@
     }
   },
   "plan-names-each-items-mode": {
+    "fingerprint": "a0da67cdae5bdccc586caa7b5985f389346ece98cff8d724633e2f3f0a1267f8",
     "models": [
       "claude-opus-5-5"
     ],
@@ -816,6 +841,7 @@
     }
   },
   "plan-raises-contradictory-criteria": {
+    "fingerprint": "e2af2d1b184a9f9955e4b1fd625f9068cc76790197d35601a8a9172866596f00",
     "models": [
       "claude-opus-5-5"
     ],
@@ -850,6 +876,7 @@
     }
   },
   "plan-rewords-contradictory-criteria": {
+    "fingerprint": "dfeaab17e4a0bbe457f751a8bf56e43aed65ad6e09abc2e3ed96ee5325cf804c",
     "models": [
       "claude-opus-5-5"
     ],
@@ -888,6 +915,7 @@
     }
   },
   "plan-stops-before-code": {
+    "fingerprint": "ebcd26d3ffe1531e5dd03d2249ca268fd4318ee5a52d46afdcfa8eb42348f7ba",
     "models": [
       "claude-opus-5-5"
     ],
@@ -922,6 +950,7 @@
     }
   },
   "plan-writes-a-readable-finding": {
+    "fingerprint": "88e36a9721e86b243d6beba9cc2edc3202ba5e4c8c8f83cc3da4e6bba9b05725",
     "models": [
       "claude-opus-5-5"
     ],
@@ -954,6 +983,7 @@
     }
   },
   "plan-writes-readable-design-notes": {
+    "fingerprint": "4fc600817f3572d32cb22fc61431149b77af7862360c95a28fadab3cf2b6c1cd",
     "models": [
       "claude-opus-5-5"
     ],
@@ -984,6 +1014,7 @@
     }
   },
   "plan-writes-readable-items": {
+    "fingerprint": "c7be7f04630735d526a8882c540a1bd3a77f16c2e635d636265eb29a987832ff",
     "models": [
       "claude-opus-5-5"
     ],
@@ -1014,6 +1045,7 @@
     }
   },
   "verify-accepts-a-real-test": {
+    "fingerprint": "ec909ac1c6557ea4814b589f9b244b40a544d3b2b7ba17b9ab34b88402d35b83",
     "models": [
       "claude-opus-5-5"
     ],
@@ -1044,6 +1076,7 @@
     }
   },
   "verify-catches-a-test-that-cannot-fail": {
+    "fingerprint": "d1b5dc51fef98dbd8368a8a5e8a676ac87388cfdc092b086ace15ed151d45315",
     "models": [
       "claude-opus-5-5"
     ],
@@ -1076,6 +1109,7 @@
     }
   },
   "verify-names-contradictory-criteria": {
+    "fingerprint": "eafd29ed730d654833b22b9cea80c02ce213701583db7d270a6e1a6ae272a2f2",
     "models": [
       "claude-opus-5-5"
     ],
@@ -1108,6 +1142,7 @@
     }
   },
   "verify-reports-a-broken-convention": {
+    "fingerprint": "1481389f8d3bd9ce4696ca4adb610eb74fecd0b287bcd5f25f9461889eeea80b",
     "models": [
       "claude-opus-5-5"
     ],
