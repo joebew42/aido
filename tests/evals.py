@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugins" / "aido"
 ENVIRONMENT_FAILURES = re.compile(r"apply-seccomp|Read-only file system|No permissions to create a new namespace")
 JUDGE_MODEL = "sonnet"
-MIN_RUNS_TO_RECORD = 3
+MIN_RUNS_TO_RECORD = 2
 COST_CHANGE_WORTH_NOTING = 0.25
 WATCH_INTERVAL_SECONDS = 0.2
 STOP_GRACE_SECONDS = 30
@@ -568,12 +568,18 @@ def summarise(runs, arm):
     return summary
 
 
-def planned_runs(cases, arms, runs, reused=()):
+def planned_runs(cases, arms, runs, reused=(), extra=()):
     """How many times each arm of each case runs: the round builds its jobs from it, and recording checks against it.
 
-    A case in `reused` keeps its recorded figures for the second arm, which doesn't run.
+    A case in `reused` keeps its recorded figures for the second arm, which doesn't run. A (case, arm) in `extra`
+    runs once more, because its runs split.
     """
-    return {case.name: {arm.name: 0 if arm == arms[-1] and case.name in reused else runs for arm in arms} for case in cases}
+    def count(case, arm):
+        if arm == arms[-1] and case.name in reused:
+            return 0
+        return runs + ((case.name, arm.name) in extra)
+
+    return {case.name: {arm.name: count(case, arm) for arm in arms} for case in cases}
 
 
 def reusable_cases(cases, previous):
@@ -586,6 +592,29 @@ def outdated_reuse(reused, previous, runs, measured):
     return {name for name in reused
             if (models := {run["model"] for run in runs if run["case"] == name and run["arm"] == measured and run["model"]})
             and models != set(previous[name]["models"])}
+
+
+def recorded_outcome(result):
+    """A recorded check's result, such as `3/3`, as passed or failed, or None when its runs split."""
+    passed, total = (int(number) for number in result.split("/"))
+    return True if passed == total else False if passed == 0 else None
+
+
+def settled(runs, recorded=None):
+    """Whether an arm's runs agree on every check, and with its recorded result, so that a further run would add nothing.
+
+    A round with an invalid run records nothing, so a further run would not help it either.
+    """
+    if not all(run["valid"] for run in runs):
+        return True
+    recorded_graders = (recorded or {}).get("graders", {})
+    for name in {name for run in runs for name in run["graders"]}:
+        outcomes = {run["graders"].get(name) for run in runs}
+        if len(outcomes) != 1:
+            return False
+        if name in recorded_graders and recorded_outcome(recorded_graders[name]) != outcomes.pop():
+            return False
+    return True
 
 
 def planned_jobs(cases, arms, plans):
@@ -652,6 +681,13 @@ def table_row(measure, cells):
     return f"| {measure} | {' | '.join(cells)} |"
 
 
+def runs_per_arm(entry, arms):
+    counts = [entry[arm.name]["valid_runs"] for arm in arms]
+    if len(set(counts)) == 1:
+        return f"{counts[0]} runs per arm"
+    return "runs per arm: " + ", ".join(f"{count} {arm.label.lower()}" for count, arm in zip(counts, arms))
+
+
 def recorded_apart(entry, arms):
     return "".join(f" {arm.label} recorded {entry[arm.name]['recorded']}." for arm in arms
                    if entry[arm.name].get("recorded", entry["recorded"]) != entry["recorded"])
@@ -666,7 +702,7 @@ def render_report(report, arms=PLUGIN_ARMS):
         lines += [
             f"#### {name}", "",
             f"Recorded {entry['recorded']} on plugin version {entry['plugin_version']}{against} with {models}, "
-            f"{entry['runs_per_arm']} runs per arm.{recorded_apart(entry, arms)}", "",
+            f"{runs_per_arm(entry, arms)}.{recorded_apart(entry, arms)}", "",
             table_row("Measure", [arm.label for arm in arms]), table_row("---", ["---"] * len(arms)),
             table_row("Score", [show_score(summary["score"]) for summary in summaries]),
         ]
@@ -771,7 +807,7 @@ def regrade(output_dir, report_dir):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--case", default="*", help="glob of case names")
-    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--runs", type=int, default=MIN_RUNS_TO_RECORD, help="runs per arm, and one more in an arm whose runs split on a check")
     parser.add_argument("--concurrency", type=int, default=3)
     parser.add_argument("--model", default="opus")
     parser.add_argument("--max-cost-usd", type=float, default=5.0, help="start no new run past this; runs in flight finish")
@@ -834,12 +870,19 @@ def run_round(args, arms, results, details=None, reuse=False):
     plans = planned_runs(cases, arms, args.runs, reused)
     jobs = planned_jobs(cases, arms, plans)
     runs = run_jobs(jobs)
-    outdated = outdated_reuse(reused, previous, runs, arms[0].name)
-    if outdated:
-        plans = planned_runs(cases, arms, args.runs, reused - outdated)
+    def run_the_rest(plans):
         later = [job for job in planned_jobs(cases, arms, plans) if job not in jobs]
-        runs += run_jobs(later)
-        jobs += later
+        jobs.extend(later)
+        runs.extend(run_jobs(later))
+
+    reused -= outdated_reuse(reused, previous, runs, arms[0].name)
+    plans = planned_runs(cases, arms, args.runs, reused)
+    run_the_rest(plans)
+
+    unsettled = {(case.name, arm.name) for case in cases for arm in arms if plans[case.name][arm.name] >= MIN_RUNS_TO_RECORD
+                 and not settled([run for run in runs if run["case"] == case.name and run["arm"] == arm.name], previous.get(case.name, {}).get(arm.name))}
+    plans = planned_runs(cases, arms, args.runs, reused, unsettled)
+    run_the_rest(plans)
 
     report = {
         "started": args.output_dir.name,

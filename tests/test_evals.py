@@ -409,6 +409,15 @@ class Report(unittest.TestCase):
 
         self.assertIn("3 runs per arm. Without aido recorded 2026-10-01.", text)
 
+    def test_markdown_names_each_arms_runs_when_they_differ(self):
+        entry = case_entry()
+        entry["with"]["valid_runs"] = 3
+        entry["without"]["valid_runs"] = 2
+
+        text = evals.render_report({"a": entry})
+
+        self.assertIn("with m, runs per arm: 3 with aido, 2 without aido.", text)
+
     def test_markdown_shows_each_case(self):
         text = evals.render_report({"a": case_entry(0.75)})
 
@@ -1242,6 +1251,11 @@ class PlannedRuns(unittest.TestCase):
 
         self.assertEqual(plans, {"a": {"with": 3, "without": 0}, "b": {"with": 3, "without": 3}})
 
+    def test_an_arm_whose_runs_split_plans_one_more_run(self):
+        plans = evals.planned_runs([Path("a")], evals.PLUGIN_ARMS, 2, extra={("a", "with")})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 2}})
+
     def test_the_round_runs_each_arm_as_often_as_its_plan_says(self):
         root = stand_in_project(self)
         plans = {"a-case": {"with": 1, "without": 2}}
@@ -1257,7 +1271,7 @@ class PlannedRuns(unittest.TestCase):
 
         _, summary, _ = run_main(root, "--concurrency", "6")
 
-        self.assertEqual(summary["planned_runs"], {"a-case": {"with": 3, "without": 3}})
+        self.assertEqual(summary["planned_runs"], {"a-case": {"with": 2, "without": 2}})
 
     def test_an_arm_planned_to_reuse_its_figures_needs_no_runs_to_record(self):
         runs = [{"case": "a", "arm": "with", "valid": True}] * 3
@@ -1308,7 +1322,7 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
         _, summary, latest = run_main(root, "--concurrency", "6")
 
         recorded = json.loads(latest.read_text())["a-case"]
-        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"] * 3)
+        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"] * 2)
         self.assertEqual(recorded["without"]["score"], before["without"]["score"])
         self.assertEqual(recorded["with"]["score"], 1.0)
         self.assertIn(f"Without aido recorded {before['recorded']}", (root / "docs" / "evals.md").read_text())
@@ -1320,7 +1334,7 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
         _, summary, latest = run_main(root, "--concurrency", "6")
 
         recorded = json.loads(latest.read_text())["a-case"]
-        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 3 + ["without"] * 3)
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
         self.assertEqual(recorded["without"]["score"], 1.0)
 
     def test_asked_to_the_round_runs_without_aido_even_when_it_could_reuse(self):
@@ -1329,7 +1343,7 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
 
         _, summary, latest = run_main(root, "--rerun-without-aido", "--concurrency", "6")
 
-        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 3 + ["without"] * 3)
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
         self.assertEqual(json.loads(latest.read_text())["a-case"]["without"]["score"], 1.0)
 
     def test_a_comparison_with_a_baseline_runs_both_arms(self):
@@ -1339,7 +1353,76 @@ class ReusingTheArmWithoutAido(unittest.TestCase):
 
         _, summary, _ = run_main(root, "--baseline", "HEAD", "--concurrency", "6")
 
-        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["baseline"] * 3 + ["current"] * 3)
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["baseline"] * 2 + ["current"] * 2)
+
+
+def scripted_runs(passes):
+    """Stands in for `run_case`: a run passes its one check when `passes(arm name, index)` says so."""
+    def run_case(case, arm, index, model, output_dir):
+        passed = passes(arm.name, index)
+        return {"case": case.name, "arm": arm.name, "valid": True, "stopped": False, "cut_off": False, "problems": [],
+                "graders": {"check": passed}, "score": float(passed), "cost": 0.1, "turns": 1, "model": "m", "trace": "", "mutation_score": None}
+    return mock.patch.object(evals, "run_case", run_case)
+
+
+def graded(*outcomes, valid=True):
+    return [{"valid": valid, "graders": {"check": outcome}} for outcome in outcomes]
+
+
+class SettledRuns(unittest.TestCase):
+    def test_runs_that_agree_on_every_check_are_settled(self):
+        self.assertTrue(evals.settled(graded(True, True)))
+        self.assertTrue(evals.settled(graded(False, False)))
+
+    def test_runs_that_split_on_a_check_are_not_settled(self):
+        self.assertFalse(evals.settled(graded(True, False)))
+
+    def test_runs_must_agree_with_a_unanimous_recorded_result(self):
+        self.assertTrue(evals.settled(graded(True, True), {"graders": {"check": "3/3"}}))
+        self.assertFalse(evals.settled(graded(True, True), {"graders": {"check": "0/3"}}))
+
+    def test_a_recorded_split_is_not_agreed_with(self):
+        self.assertFalse(evals.settled(graded(True, True), {"graders": {"check": "2/3"}}))
+
+    def test_a_check_with_no_recorded_result_needs_only_the_runs_to_agree(self):
+        self.assertTrue(evals.settled(graded(True, True), {"graders": {"other": "0/3"}}))
+
+    def test_an_invalid_run_settles_nothing_a_further_run_could_change(self):
+        self.assertTrue(evals.settled(graded(True, False, valid=False)))
+
+
+class AThirdRunOnASplit(unittest.TestCase):
+    def arms_run(self, summary):
+        return sorted(run["arm"] for run in summary["runs"])
+
+    def test_two_runs_that_agree_are_recorded_without_a_third(self):
+        root = stand_in_project(self)
+
+        with scripted_runs(lambda arm, index: True):
+            _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "without", "without"])
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["graders"], {"check": "2/2"})
+
+    def test_a_check_that_splits_gets_a_third_run_in_that_arm(self):
+        root = stand_in_project(self)
+
+        with scripted_runs(lambda arm, index: arm == "without" or index != 1):
+            _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "with", "without", "without"])
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["graders"], {"check": "2/3"})
+
+    def test_two_runs_that_differ_from_the_recorded_result_get_a_third(self):
+        root = stand_in_project(self)
+        report = root / "docs" / "evals"
+        report.mkdir(parents=True)
+        (report / "latest.json").write_text(json.dumps({"a-case": case_entry(graders="0/3")}))
+
+        with scripted_runs(lambda arm, index: arm == "with"):
+            _, summary, _ = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "with", "without", "without"])
 
 
 class StoppingAtTheFirstFailure(unittest.TestCase):
@@ -1357,7 +1440,7 @@ class StoppingAtTheFirstFailure(unittest.TestCase):
 
         _, summary, _ = run_main(root, "--concurrency", "6")
 
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
 
     def test_passing_runs_are_all_made_and_recorded(self):
         root = stand_in_project(self)
@@ -1365,7 +1448,7 @@ class StoppingAtTheFirstFailure(unittest.TestCase):
         status, summary, latest = run_main(root, "--stop-at-first-failure", "--concurrency", "6")
 
         self.assertEqual(status, 0)
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
         self.assertTrue(latest.exists())
 
 
@@ -1384,7 +1467,7 @@ class ChoosingThePlugin(unittest.TestCase):
         status, summary, latest = run_main(root, "--plugin-dir", str(root / "a-broken-copy"), "--concurrency", "6")
 
         self.assertEqual(status, 0)
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
         self.assertFalse(latest.exists())
 
 
@@ -1419,7 +1502,7 @@ class ComparingWithABaseline(unittest.TestCase):
         status, summary, _ = run_main(root, "--baseline", "HEAD", "--concurrency", "6")
 
         self.assertEqual(status, 0, [run["problems"] for run in summary["runs"]])
-        self.assertEqual(plugin_versions_seen(root), ["1.0.0"] * 3 + ["2.0.0"] * 3)
+        self.assertEqual(plugin_versions_seen(root), ["1.0.0"] * 2 + ["2.0.0"] * 2)
 
     def test_a_full_comparison_is_recorded_in_its_own_section_naming_the_baseline_ref(self):
         root = stand_in_project(self)
@@ -1437,7 +1520,7 @@ class ComparingWithABaseline(unittest.TestCase):
         root = stand_in_project(self)
         commit_the_plugin(root)
 
-        run_main(root, "--baseline", "HEAD", "--runs", "2", "--concurrency", "6")
+        run_main(root, "--baseline", "HEAD", "--runs", "1", "--concurrency", "6")
 
         document = (root / "docs" / "evals.md").read_text()
         self.assertEqual(generated_section(document, evals.COMPARISON_START, evals.COMPARISON_END), "")
