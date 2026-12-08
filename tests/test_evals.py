@@ -226,7 +226,7 @@ class Acceptance(unittest.TestCase):
 
 def case_entry(with_score=0.5, without_score=0.5, graders="1/2", runs=3):
     arm = lambda score: {"valid_runs": runs, "invalid_runs": 0, "score": score, "graders": {"check": graders}, "mean_cost": 1.0, "mean_turns": 10}
-    return {"recorded": "2026-11-04", "plugin_version": "4.1.0", "models": ["m"], "runs_per_arm": runs,
+    return {"recorded": "2026-11-04", "plugin_version": "4.1.0", "models": ["m"],
             "with": arm(with_score), "without": arm(without_score)}
 
 
@@ -465,7 +465,7 @@ class Report(unittest.TestCase):
 
             entry = json.loads(results.path.read_text())["a"]
             self.assertEqual((entry["baseline_ref"], entry["baseline_version"]), ("main", "4.6.0"))
-            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "fingerprint", "models", "plugin_version", "recorded", "runs_per_arm"])
+            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "fingerprint", "models", "plugin_version", "recorded"])
             self.assertIn("against `main` at plugin version 4.6.0", document.read_text().split("<!-- b:start -->")[1])
 
     def test_results_replace_only_the_generated_section(self):

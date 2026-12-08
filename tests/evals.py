@@ -689,7 +689,7 @@ def table_row(measure, cells):
     return f"| {measure} | {' | '.join(cells)} |"
 
 
-def runs_per_arm(entry, arms):
+def describe_runs(entry, arms):
     counts = [entry[arm.name]["valid_runs"] for arm in arms]
     if len(set(counts)) == 1:
         return f"{counts[0]} runs per arm"
@@ -710,7 +710,7 @@ def render_report(report, arms=PLUGIN_ARMS):
         lines += [
             f"#### {name}", "",
             f"Recorded {entry['recorded']} on plugin version {entry['plugin_version']}{against} with {models}, "
-            f"{runs_per_arm(entry, arms)}.{recorded_apart(entry, arms)}", "",
+            f"{describe_runs(entry, arms)}.{recorded_apart(entry, arms)}", "",
             table_row("Measure", [arm.label for arm in arms]), table_row("---", ["---"] * len(arms)),
             table_row("Score", [show_score(summary["score"]) for summary in summaries]),
         ]
@@ -769,7 +769,7 @@ def update_report(results, cases, runs, plans, plugin_version, details=None):
             continue
         recorded[case.name] = {
             "recorded": date.today().isoformat(), "plugin_version": plugin_version,
-            "models": sorted({run["model"] for run in selected if run["model"]}), "runs_per_arm": plan[arms[0].name],
+            "models": sorted({run["model"] for run in selected if run["model"]}),
             "fingerprint": fingerprint(case),
             **{arm.name: arm_figures(selected, arm.name, plan[arm.name], previous.get(case.name)) for arm in arms}, **(details or {}),
         }
