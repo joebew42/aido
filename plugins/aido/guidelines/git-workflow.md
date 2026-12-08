@@ -6,6 +6,7 @@
 - The Default Branch
 - Pushing Changes
 - Using GitHub CLI
+- Reviewing a PR
 - Commit Organization Strategy
 - Hand-off Outcomes
 - Branch Management
@@ -61,6 +62,15 @@ test: add coverage for edge cases in task model
 chore: update dependencies
 ```
 
+### Refactoring Commits
+
+- **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
+  existed before the feature, even when the feature motivated it: an enabling refactoring planned up
+  front, or one found while implementing. It lands before the feature commits that depend on it.
+  Refactoring the feature's own new code stays in that feature's commit
+- A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
+  commits, even when it only reshapes the feature's new code
+
 ### Special Cases
 
 - the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
@@ -90,6 +100,8 @@ Resolve it once per skill run with `git symbolic-ref --short refs/remotes/origin
 - use `gh` for everything on GitHub, such as reading or creating PRs
 - never use `gh pr list --search`: it can return PRs from other repositories. Read a PR you know
   with `gh pr view <NUMBER>`, and list recent ones with `gh pr list --state <state> --limit <n>`
+
+## Reviewing a PR
 
 ### Reading a PR's Review Comments
 
@@ -158,12 +170,6 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
   application code and before API-layer commits
 - database migrations and any generated schema snapshot get their own commit, apart from model and
   application code, even when a migration and its model were created together
-- **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
-  existed before the feature, even when the feature motivated it: an enabling refactoring planned up
-  front, or one found while implementing. It lands before the feature commits that depend on it.
-  Refactoring the feature's own new code stays in that feature's commit
-- A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
-  commits, even when it only reshapes the feature's new code
 
 ### Shape by Mode
 
