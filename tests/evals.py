@@ -8,6 +8,7 @@ than a low score: invalid runs are left out of the scores, and the command exits
 import argparse
 import concurrent.futures
 import fnmatch
+import hashlib
 import io
 import json
 import os
@@ -36,6 +37,9 @@ RESULTS_END = "<!-- evals:results:end -->"
 COMPARISON_START = "<!-- evals:comparison:start -->"
 COMPARISON_END = "<!-- evals:comparison:end -->"
 AGENT_CODE = ("bin", "lib")
+HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?")
+SOURCING = re.compile(r'^\s*(\.|source)\s|BASH_SOURCE|dirname "\$0"')
+SOURCED = re.compile(r'^\s*\.\s+"\$\(dirname "(?:\$\{BASH_SOURCE\[0\]\}|\$0)"\)/([^"]+)"\s*$')
 
 
 @dataclass(frozen=True)
@@ -502,6 +506,49 @@ def run_case(case, arm, index, model, output_dir):
         shutil.rmtree(workspace, ignore_errors=True)
 
 
+def script_lines(script):
+    """The lines of a shell script that run as its own commands, leaving out the bodies of heredocs."""
+    ending = None
+    for line in script.read_text().splitlines():
+        if ending is not None:
+            ending = None if line.strip() == ending else ending
+            continue
+        heredoc = HEREDOC.search(line)
+        ending = heredoc.group(1) if heredoc else None
+        yield line
+
+
+def sourced_scripts(script):
+    """The scripts `script` sources relative to itself."""
+    return [(script.parent / match.group(1)).resolve() for line in script_lines(script) for match in [SOURCED.match(line)] if match]
+
+
+def unfollowed_sources(script):
+    """Lines that reach for another script in a form `sourced_scripts` can't follow, so a fingerprint would miss it."""
+    return [line.strip() for line in script_lines(script) if SOURCING.search(line) and not SOURCED.match(line)]
+
+
+def case_files(case):
+    """Every file in the case's folder, and every script its scripts source, followed through borrowed fixtures."""
+    found = {path.resolve() for path in case.rglob("*") if path.is_file()}
+    waiting = [path for path in found if path.suffix == ".sh"]
+    while waiting:
+        for sourced in sourced_scripts(waiting.pop()):
+            if sourced not in found:
+                found.add(sourced)
+                waiting.append(sourced)
+    return found
+
+
+def fingerprint(case):
+    """Names the exact files a case runs with, wherever the evals folder lives."""
+    evals_dir = case.resolve().parent
+    digest = hashlib.sha256()
+    for path in sorted(case_files(case), key=lambda path: path.relative_to(evals_dir).as_posix()):
+        digest.update(path.relative_to(evals_dir).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
 def summarise(runs, arm):
     selected = [run for run in runs if run["arm"] == arm]
     valid = [run for run in selected if run["valid"]]
@@ -652,6 +699,7 @@ def update_report(results, cases, runs, plans, plugin_version, details=None):
         recorded[case.name] = {
             "recorded": date.today().isoformat(), "plugin_version": plugin_version,
             "models": sorted({run["model"] for run in selected if run["model"]}), "runs_per_arm": plan[arms[0].name],
+            "fingerprint": fingerprint(case),
             **{arm.name: summarise(selected, arm.name) for arm in arms}, **(details or {}),
         }
     if not recorded:

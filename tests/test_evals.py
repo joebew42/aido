@@ -281,6 +281,82 @@ class InsideOutHistory(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
 
 
+def evals_tree(test, files):
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    root = Path(directory.name).resolve()
+    for name, content in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(content)
+    return root
+
+
+BORROWING = '. "$(dirname "${BASH_SOURCE[0]}")/../b-case/fixture.sh"\n'
+SHARED = '. "$(dirname "${BASH_SOURCE[0]}")/../shared.sh"\n'
+
+
+class CaseFingerprint(unittest.TestCase):
+    def test_follows_the_scripts_a_fixture_sources_through_a_borrowed_fixture(self):
+        root = evals_tree(self, {
+            "a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": BORROWING,
+            "b-case/fixture.sh": SHARED, "b-case/prompt.md": "unused\n", "shared.sh": "base_app() { :; }\n",
+        })
+
+        files = evals.case_files(root / "a-case")
+
+        self.assertEqual(sorted(path.relative_to(root).as_posix() for path in files),
+                         ["a-case/case.yaml", "a-case/fixture.sh", "b-case/fixture.sh", "shared.sh"])
+
+
+    def test_a_source_in_another_form_cannot_be_followed(self):
+        root = evals_tree(self, {"a-case/fixture.sh": SHARED + 'source "$HERE/shared.sh"\n', "shared.sh": ""})
+
+        unfollowed = evals.unfollowed_sources(root / "a-case" / "fixture.sh")
+
+        self.assertEqual(unfollowed, ['source "$HERE/shared.sh"'])
+
+    def test_lines_inside_a_heredoc_are_not_sources(self):
+        app = "cat > bin/todo <<'EOF'\n. \"$root/lib/task.sh\"\nroot=\"$(dirname \"$0\")/..\"\nEOF\n"
+        root = evals_tree(self, {"a-case/fixture.sh": app})
+
+        unfollowed = evals.unfollowed_sources(root / "a-case" / "fixture.sh")
+
+        self.assertEqual(unfollowed, [])
+
+
+    def test_every_case_sources_its_scripts_in_a_form_the_runner_follows(self):
+        cases = [case for case in sorted(EVALS.iterdir()) if (case / "case.yaml").is_file()]
+
+        unfollowed = {str(path): evals.unfollowed_sources(path) for case in cases for path in evals.case_files(case) if path.suffix == ".sh"}
+
+        self.assertEqual({path: lines for path, lines in unfollowed.items() if lines}, {})
+
+    def test_a_change_to_a_shared_script_changes_the_fingerprint(self):
+        files = {"a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": SHARED, "shared.sh": "one\n"}
+        root = evals_tree(self, files)
+        before = evals.fingerprint(root / "a-case")
+
+        (root / "shared.sh").write_text("two\n")
+
+        self.assertNotEqual(evals.fingerprint(root / "a-case"), before)
+
+    def test_the_same_files_elsewhere_give_the_same_fingerprint(self):
+        files = {"a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": SHARED, "shared.sh": "one\n"}
+
+        fingerprints = {evals.fingerprint(evals_tree(self, files) / "a-case") for _ in range(2)}
+
+        self.assertEqual(len(fingerprints), 1)
+
+
+    def test_a_recorded_case_keeps_the_fingerprint_it_ran_with(self):
+        root = stand_in_project(self)
+
+        _, _, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual(recorded["fingerprint"], evals.fingerprint(root / "plugin" / "evals" / "a-case"))
+
+
 class Report(unittest.TestCase):
     def test_a_recorded_case_replaces_its_entry_and_keeps_the_others(self):
         previous = {"a": case_entry(0.1), "b": case_entry(0.2)}
@@ -359,7 +435,7 @@ class Report(unittest.TestCase):
 
             entry = json.loads(results.path.read_text())["a"]
             self.assertEqual((entry["baseline_ref"], entry["baseline_version"]), ("main", "4.6.0"))
-            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "models", "plugin_version", "recorded", "runs_per_arm"])
+            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "fingerprint", "models", "plugin_version", "recorded", "runs_per_arm"])
             self.assertIn("against `main` at plugin version 4.6.0", document.read_text().split("<!-- b:start -->")[1])
 
     def test_results_replace_only_the_generated_section(self):
