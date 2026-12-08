@@ -307,7 +307,6 @@ class CaseFingerprint(unittest.TestCase):
         self.assertEqual(sorted(path.relative_to(root).as_posix() for path in files),
                          ["a-case/case.yaml", "a-case/fixture.sh", "b-case/fixture.sh", "shared.sh"])
 
-
     def test_a_source_in_another_form_cannot_be_followed(self):
         root = evals_tree(self, {"a-case/fixture.sh": SHARED + 'source "$HERE/shared.sh"\n', "shared.sh": ""})
 
@@ -322,7 +321,6 @@ class CaseFingerprint(unittest.TestCase):
         unfollowed = evals.unfollowed_sources(root / "a-case" / "fixture.sh")
 
         self.assertEqual(unfollowed, [])
-
 
     def test_every_case_sources_its_scripts_in_a_form_the_runner_follows(self):
         cases = [case for case in sorted(EVALS.iterdir()) if (case / "case.yaml").is_file()]
@@ -346,7 +344,6 @@ class CaseFingerprint(unittest.TestCase):
         fingerprints = {evals.fingerprint(evals_tree(self, files) / "a-case") for _ in range(2)}
 
         self.assertEqual(len(fingerprints), 1)
-
 
     def test_a_recorded_case_keeps_the_fingerprint_it_ran_with(self):
         root = stand_in_project(self)
@@ -387,6 +384,30 @@ class Report(unittest.TestCase):
         self.assertFalse(evals.recordable(runs[:1], {"with": 1, "without": 1}))
         self.assertFalse(evals.recordable([*runs[:-1], {"case": "a", "arm": "without", "valid": False}], {"with": 3, "without": 3}))
         self.assertFalse(evals.recordable(runs[:-1], {"with": 3, "without": 3}))
+
+    def test_a_reused_arm_keeps_its_figures_and_the_day_they_were_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "evals.md").write_text(f"{evals.RESULTS_START}\n{evals.RESULTS_END}\n")
+            previous = case_entry(without_score=0.25)
+            (root / "latest.json").write_text(json.dumps({"a": previous}))
+            runs = [{"case": "a", "arm": "with", "valid": True, "score": 1.0, "graders": {}, "cost": 1.0, "turns": 5, "model": "m"}] * 3
+            results = evals.Results(root / "latest.json", root / "evals.md", (evals.RESULTS_START, evals.RESULTS_END), evals.PLUGIN_ARMS)
+
+            with mock.patch("builtins.print"):
+                evals.update_report(results, [Path("a")], runs, {"a": {"with": 3, "without": 0}}, "5.0.0")
+
+            entry = json.loads(results.path.read_text())["a"]
+            self.assertEqual(entry["without"], {**previous["without"], "recorded": previous["recorded"]})
+            self.assertEqual(entry["with"]["score"], 1.0)
+
+    def test_markdown_names_the_day_an_arm_was_recorded_when_it_differs(self):
+        entry = case_entry()
+        entry["without"]["recorded"] = "2026-10-01"
+
+        text = evals.render_report({"a": entry})
+
+        self.assertIn("3 runs per arm. Without aido recorded 2026-10-01.", text)
 
     def test_markdown_shows_each_case(self):
         text = evals.render_report({"a": case_entry(0.75)})
@@ -1216,6 +1237,11 @@ class PlannedRuns(unittest.TestCase):
 
         self.assertEqual(plans, {"a": {"with": 3, "without": 3}, "b": {"with": 3, "without": 3}})
 
+    def test_a_case_whose_second_arm_is_reused_plans_no_runs_for_it(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 3, reused={"a"})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 0}, "b": {"with": 3, "without": 3}})
+
     def test_the_round_runs_each_arm_as_often_as_its_plan_says(self):
         root = stand_in_project(self)
         plans = {"a-case": {"with": 1, "without": 2}}
@@ -1233,11 +1259,51 @@ class PlannedRuns(unittest.TestCase):
 
         self.assertEqual(summary["planned_runs"], {"a-case": {"with": 3, "without": 3}})
 
+    def test_an_arm_planned_to_reuse_its_figures_needs_no_runs_to_record(self):
+        runs = [{"case": "a", "arm": "with", "valid": True}] * 3
+
+        self.assertTrue(evals.recordable(runs, {"with": 3, "without": 0}))
+
     def test_recording_needs_every_arm_to_have_made_its_planned_runs(self):
         runs = [{"case": "a", "arm": "with", "valid": True}] + [{"case": "a", "arm": "without", "valid": True}] * 3
 
         self.assertFalse(evals.recordable(runs, {"with": 3, "without": 3}))
         self.assertTrue(evals.recordable(runs * 3, {"with": 3, "without": 9}))
+
+
+class ReusableCases(unittest.TestCase):
+    def test_a_case_recorded_with_the_same_files_is_reusable(self):
+        root = evals_tree(self, {"a/case.yaml": "name: a\n", "b/case.yaml": "name: b\n", "c/case.yaml": "name: c\n"})
+        cases = [root / "a", root / "b", root / "c"]
+        previous = {"a": {"fingerprint": evals.fingerprint(root / "a")}, "b": {"fingerprint": "older files"}}
+
+        reusable = evals.reusable_cases(cases, previous)
+
+        self.assertEqual(reusable, {"a"})
+
+
+def recorded_without_aido(root, model="m"):
+    """Records a run of the stand-in case whose figures without aido a round can reuse."""
+    report = root / "docs" / "evals"
+    report.mkdir(parents=True, exist_ok=True)
+    entry = case_entry(with_score=0.0, without_score=0.25)
+    entry.update(models=[model], fingerprint=evals.fingerprint(root / "plugin" / "evals" / "a-case"))
+    (report / "latest.json").write_text(json.dumps({"a-case": entry}))
+    return entry
+
+
+class ReusingTheArmWithoutAido(unittest.TestCase):
+    def test_a_case_with_unchanged_files_runs_only_with_aido_and_keeps_the_figures_without_it(self):
+        root = stand_in_project(self)
+        before = recorded_without_aido(root)
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"] * 3)
+        self.assertEqual(recorded["without"]["score"], before["without"]["score"])
+        self.assertEqual(recorded["with"]["score"], 1.0)
+        self.assertIn(f"Without aido recorded {before['recorded']}", (root / "docs" / "evals.md").read_text())
 
 
 class StoppingAtTheFirstFailure(unittest.TestCase):

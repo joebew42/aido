@@ -568,9 +568,17 @@ def summarise(runs, arm):
     return summary
 
 
-def planned_runs(cases, arms, runs):
-    """How many times each arm of each case runs: the round builds its jobs from it, and recording checks against it."""
-    return {case.name: {arm.name: runs for arm in arms} for case in cases}
+def planned_runs(cases, arms, runs, reused=()):
+    """How many times each arm of each case runs: the round builds its jobs from it, and recording checks against it.
+
+    A case in `reused` keeps its recorded figures for the second arm, which doesn't run.
+    """
+    return {case.name: {arm.name: 0 if arm == arms[-1] and case.name in reused else runs for arm in arms} for case in cases}
+
+
+def reusable_cases(cases, previous):
+    """The cases recorded with the files they have now, whose figures without aido still hold."""
+    return {case.name for case in cases if previous.get(case.name, {}).get("fingerprint") == fingerprint(case)}
 
 
 def planned_jobs(cases, arms, plans):
@@ -583,7 +591,7 @@ def recordable(runs, plan):
     """A quick or broken run must not replace the figures the next change gets compared with."""
     if not all(run["valid"] for run in runs):
         return False
-    return all(count >= MIN_RUNS_TO_RECORD and sum(run["arm"] == arm for run in runs) == count for arm, count in plan.items())
+    return all(count >= MIN_RUNS_TO_RECORD and sum(run["arm"] == arm for run in runs) == count for arm, count in plan.items() if count)
 
 
 def merge_report(previous, recorded):
@@ -637,6 +645,11 @@ def table_row(measure, cells):
     return f"| {measure} | {' | '.join(cells)} |"
 
 
+def recorded_apart(entry, arms):
+    return "".join(f" {arm.label} recorded {entry[arm.name]['recorded']}." for arm in arms
+                   if entry[arm.name].get("recorded", entry["recorded"]) != entry["recorded"])
+
+
 def render_report(report, arms=PLUGIN_ARMS):
     lines = []
     for name, entry in sorted(report.items()):
@@ -646,7 +659,7 @@ def render_report(report, arms=PLUGIN_ARMS):
         lines += [
             f"#### {name}", "",
             f"Recorded {entry['recorded']} on plugin version {entry['plugin_version']}{against} with {models}, "
-            f"{entry['runs_per_arm']} runs per arm.", "",
+            f"{entry['runs_per_arm']} runs per arm.{recorded_apart(entry, arms)}", "",
             table_row("Measure", [arm.label for arm in arms]), table_row("---", ["---"] * len(arms)),
             table_row("Score", [show_score(summary["score"]) for summary in summaries]),
         ]
@@ -685,6 +698,13 @@ def plugin_version(plugin):
     return json.loads((plugin / ".claude-plugin" / "plugin.json").read_text())["version"]
 
 
+def arm_figures(runs, arm, planned, previous):
+    """An arm's figures from its runs, or, when it was planned no runs, as recorded before, with the day they were."""
+    if planned:
+        return summarise(runs, arm)
+    return {**previous[arm], "recorded": previous[arm].get("recorded", previous["recorded"])}
+
+
 def update_report(results, cases, runs, plans, plugin_version, details=None):
     """Compares the finished runs with the last report, then records each case that may be."""
     path, document, arms = results.path, results.document, results.arms
@@ -700,7 +720,7 @@ def update_report(results, cases, runs, plans, plugin_version, details=None):
             "recorded": date.today().isoformat(), "plugin_version": plugin_version,
             "models": sorted({run["model"] for run in selected if run["model"]}), "runs_per_arm": plan[arms[0].name],
             "fingerprint": fingerprint(case),
-            **{arm.name: summarise(selected, arm.name) for arm in arms}, **(details or {}),
+            **{arm.name: arm_figures(selected, arm.name, plan[arm.name], previous.get(case.name)) for arm in arms}, **(details or {}),
         }
     if not recorded:
         return
@@ -761,7 +781,7 @@ def main():
 
     current = args.plugin_dir or PLUGIN
     if not args.baseline:
-        return run_round(args, plugin_arms(current), plugin_results(args.report_dir))
+        return run_round(args, plugin_arms(current), plugin_results(args.report_dir), reuse=True)
     with tempfile.TemporaryDirectory(prefix="aido-baseline-") as directory:
         try:
             baseline = baseline_copy(args.baseline, Path(directory))
@@ -772,8 +792,11 @@ def main():
         return run_round(args, arms, comparison_results(args.report_dir, arms), details)
 
 
-def run_round(args, arms, results, details=None):
-    """Runs every job of every chosen case, then records what may be recorded."""
+def run_round(args, arms, results, details=None, reuse=False):
+    """Runs every job of every chosen case, then records what may be recorded.
+
+    With `reuse`, a case recorded with the files it has now keeps its figures for the second arm.
+    """
     cases = [c for c in sorted((PLUGIN / "evals").iterdir()) if (c / "case.yaml").is_file() and fnmatch.fnmatch(c.name, args.case)]
     (args.output_dir / "traces").mkdir(parents=True, exist_ok=True)
 
@@ -794,7 +817,8 @@ def run_round(args, arms, results, details=None):
         print(f"{case.name} [{arm.name} {index}] {describe_run(run)}", flush=True)
         return run
 
-    plans = planned_runs(cases, arms, args.runs)
+    reused = reusable_cases(cases, json.loads(results.path.read_text())) if reuse and results.path.is_file() else set()
+    plans = planned_runs(cases, arms, args.runs, reused)
     jobs = planned_jobs(cases, arms, plans)
     with concurrent.futures.ThreadPoolExecutor(args.concurrency) as pool:
         finished = list(pool.map(attempt, jobs))
