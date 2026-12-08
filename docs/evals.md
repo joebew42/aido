@@ -27,7 +27,8 @@ Paid evals cost time and money, so most changes don't need them.
 | --- | --- | --- |
 | Every change | The free checks, below | Free, seconds |
 | A risky change to a skill, when you ask for it | One run of the matching case | About $0.50 to $2, a few minutes |
-| From time to time, such as before a release | The full round, recorded and committed | About $15 and 15 minutes for the four main `implement-*` cases, and about $40 for every case |
+| A change to one skill, when you ask for it | That skill's cases, recorded and committed | About $2 to $15, depending on the skill |
+| A new model, or a big release | The full round, recorded and committed | About $45 to $55, judge included |
 | A risky change to how agents implement, when you ask for it | A comparison with `--baseline main`, recorded and committed | About $22 for the four main `implement-*` cases and $8 for `implement-respects-a-hidden-helper`, because both arms load aido |
 
 The one-run check stops as soon as a check fails with aido:
@@ -36,29 +37,64 @@ The one-run check stops as soon as a check fails with aido:
 python3 tests/evals.py --case implement-connects-the-slice-early --runs 1 --stop-at-first-failure
 ```
 
-It records nothing. Three runs catch more than one. If a change makes a check pass only half the time,
-one run catches it 50% of the time, and three runs 87.5%. So a passing one-run check doesn't clear a
-change. The full round is still what you compare against.
+It records nothing. Two runs catch more than one. If a change makes a check pass only half the time,
+one run catches it 50% of the time, and two runs 75%. So a passing one-run check doesn't clear a
+change. A recorded round is still what you compare against.
+
+A change to one skill runs only that skill's cases, picked by name:
+
+```bash
+python3 tests/evals.py --case 'implement-*' --max-cost-usd 30
+```
 
 The full round needs a higher cost limit:
 
 ```bash
-python3 tests/evals.py --max-cost-usd 50
+python3 tests/evals.py --max-cost-usd 60
 ```
 
 Run this inside a sandbox or on a disposable machine, because the agents get unrestricted Bash. One way
 is to ask Claude Code to run it with its sandbox on. You don't need to change any AppArmor settings.
 
+### What a round costs
+
+The full round on plugin version 6.10.0 cost about $86 for the agents, at 3 runs per arm: $66 with
+aido and $20 without. The judge added about $5 to $9 more. Each run's cost now includes the judge
+sessions that graded it, and so does the round's total.
+
+A round now runs less:
+
+- **Results without aido are reused.** A case whose files are unchanged, and whose runs with aido
+  report the model recorded, keeps its recorded results without aido. The case's files are its
+  folder and every script its fixture sources. Changing any of them, or the model, runs that arm
+  again. A `--baseline` round always runs both arms
+- **Cases tied between the arms run once, with aido only.** A case marked `tied_between_arms: true`
+  under `context:` in its `case.yaml` passes and fails alike in both arms. A round runs it once with
+  aido, as a guard against a regression, and keeps its recorded results. `--full-round` runs it in
+  full and records it
+- **Each arm runs twice.** A third run follows only when a check splits between the two, or when they
+  differ from the recorded result. Two runs that agree are enough to record
+- **The judge votes twice.** A third vote is asked only when the first two disagree
+
+With the arm without aido reused, a full round runs about $40 of agents with aido, up to about $10 of
+third runs where checks split, and the judge.
+
+**After changing the runner or the judge**, the fingerprints don't notice: they cover the case
+files only. Pass `--rerun-without-aido` to run the arm without aido again, and `--full-round` to run
+the tied cases in full.
+
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--case` | every case | Which cases to run, as a pattern |
-| `--runs` | 3 | Runs per arm. Fewer than 3 is a quick check, and isn't recorded |
+| `--runs` | 2 | Runs per arm, and one more in an arm whose runs split on a check. Fewer than 2 is a quick check, and isn't recorded |
 | `--max-cost-usd` | 5 | Starts no new run past this amount |
 | `--concurrency` | 3 | Runs at the same time |
 | `--model` | `opus` | The model the agents use |
+| `--full-round` | off | Runs and records in full the cases marked as tied between the arms |
+| `--rerun-without-aido` | off | Runs the arm without aido even when its recorded results could be reused |
 | `--stop-at-first-failure` | off | Starts no new run once a check fails with aido, exits with status 2, and records no case that failed |
 | `--plugin-dir <path>` | off | Runs the "with aido" arm on this copy of the plugin, and records nothing. Use it to check that a case fails when a rule is broken |
-| `--baseline <ref>` | off | Runs the second arm on the plugin as committed at this git ref, instead of without aido. With 3 or more valid runs per arm, it records the comparison in [Compared with an earlier version](#compared-with-an-earlier-version), and never in the results with and without aido |
+| `--baseline <ref>` | off | Runs the second arm on the plugin as committed at this git ref, instead of without aido. With 2 or more valid runs per arm, it records the comparison in [Compared with an earlier version](#compared-with-an-earlier-version), and never in the results with and without aido |
 | `--regrade <output-dir>` | off | Judges a run's saved reports again, running no agents. Use it after changing a rubric |
 
 A case with only an order check stops as soon as that check is settled. Any other check needs a
@@ -145,16 +181,19 @@ Changes since the last report:
 - **Mean mutation score:** in a case with hidden behaviour tests, the share of one-line breakages of
   the agent's code that its own tests catch. Only breakages the hidden tests catch count, so 1.00 means
   its tests caught every breakage that mattered
-- **Mean cost and turns:** what the result cost. Compare cost rather than turns, because an agent
+- **Mean cost and turns:** what the result cost. From plugin version 6.11.0 on, the judge is included. Compare cost rather than turns, because an agent
   batching its work takes fewer turns for the same work
 - **`stopped early`:** the run ended once its order check was settled, as intended
 - **`CUT OFF at its turn limit`:** the run ran out of turns before it finished. It still counts, so read
   a failed check on such a run as "didn't get there", not necessarily as a wrong result
 - **`INVALID`:** the environment broke, for example Bash couldn't write. These runs are left out of the
-  scores, nothing is recorded, and the command exits with status 2. Fix the environment and run again
+  scores, nothing is recorded, and the command exits with status 2. Fix the environment and run again.
+  A run without aido that ran no working Bash command, with no sign of a broken environment, is not
+  `INVALID`: plain Claude Code may stop without one, so its checks grade it
+- **`Without aido recorded <day>.`:** the case reused its results without aido from that day
 
-Agents behave a little differently each time, and 3 runs is a small sample. Treat a change of one run,
-such as `3/3` to `2/3`, as a hint: run it again or read the transcript before you act on it. A move
+Agents behave a little differently each time, and 2 or 3 runs is a small sample. Treat a change of one
+run, such as `3/3` to `2/3`, as a hint: run it again or read the transcript before you act on it. A move
 such as `3/3` to `0/3` is much more likely to be real. Transcripts are saved in
 `plugins/aido/evals/results/`, which git ignores.
 
