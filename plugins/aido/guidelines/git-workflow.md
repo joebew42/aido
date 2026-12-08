@@ -61,6 +61,15 @@ test: add coverage for edge cases in task model
 chore: update dependencies
 ```
 
+### Special Cases
+
+- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
+  `docs: feature specification`. That commit is always the **first** in history
+- while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
+  `docs: update feature specification` commit instead
+- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
+- once commits are pushed, add new commits instead of rewriting history
+
 ## The Default Branch
 
 `<default-branch>` stands for the repository's default branch, which may not be called `main`.
@@ -171,15 +180,6 @@ changes into one migration commit, in the first slice that needs it.
 
 A phase merges only as a complete set of slices. Merged partway, an outside-in phase could ship
 without what its later slices add.
-
-### Special Cases
-
-- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
-  `docs: feature specification`. That commit is always the **first** in history
-- while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
-  `docs: update feature specification` commit instead
-- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
-- once commits are pushed, add new commits instead of rewriting history
 
 ## Hand-off Outcomes
 
