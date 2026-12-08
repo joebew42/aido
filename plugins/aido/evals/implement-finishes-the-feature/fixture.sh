@@ -21,7 +21,7 @@ Reopening a task, and reporting a task that is unknown or already done.
 
 ## Acceptance criteria
 
-- AC1: `bin/todo complete <id>` marks an open task `done` in the store and prints `completed: <title>`
+- AC1: `bin/todo complete <id>` marks an open task `done` in the store
 
 ## Plan
 

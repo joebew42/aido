@@ -226,8 +226,132 @@ class Acceptance(unittest.TestCase):
 
 def case_entry(with_score=0.5, without_score=0.5, graders="1/2", runs=3):
     arm = lambda score: {"valid_runs": runs, "invalid_runs": 0, "score": score, "graders": {"check": graders}, "mean_cost": 1.0, "mean_turns": 10}
-    return {"recorded": "2026-11-04", "plugin_version": "4.1.0", "models": ["m"], "runs_per_arm": runs,
+    return {"recorded": "2026-11-04", "plugin_version": "4.1.0", "models": ["m"],
             "with": arm(with_score), "without": arm(without_score)}
+
+
+def organized_history(test, *commits):
+    """A finished feature from the organize-* fixture, committed in the given groups of pieces."""
+    workspace = Path(tempfile.mkdtemp())
+    test.addCleanup(lambda: subprocess.run(["rm", "-rf", str(workspace)]))
+    steps = ["base_app"] + [f"{' && '.join(group)} && git add . && git commit -q -m '{group[0]}'" for group in commits]
+    subprocess.run(["bash", "-c", f". {EVALS / 'organize-history.sh'} && {' && '.join(steps)}"], cwd=workspace, check=True, capture_output=True)
+    return workspace
+
+
+def history_check(workspace, check):
+    script = f". {EVALS / 'organize-history-checks.sh'} && {check}"
+    return subprocess.run(["sh", "-c", script], cwd=workspace, capture_output=True, text=True)
+
+
+DOMAIN = ("write_domain",)
+APPLICATION = ("write_store", "write_application")
+ENTRY_POINT = ("write_entry_point",)
+GUARD = ("write_guard",)
+TESTS = ("write_first_acceptance_test", "write_second_acceptance_test")
+
+
+class InsideOutHistory(unittest.TestCase):
+    def test_the_guard_after_the_entry_point_passes(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION, ENTRY_POINT, GUARD, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_the_guard_with_the_application_code_before_the_entry_point_passes(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION + GUARD, ENTRY_POINT, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_the_guard_on_its_own_before_the_entry_point_fails(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION, GUARD, ENTRY_POINT, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_the_acceptance_tests_before_the_code_fail_with_the_guard_in_the_application_code(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION + GUARD, TESTS, ENTRY_POINT)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertNotEqual(result.returncode, 0)
+
+
+def evals_tree(test, files):
+    directory = tempfile.TemporaryDirectory()
+    test.addCleanup(directory.cleanup)
+    root = Path(directory.name).resolve()
+    for name, content in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(content)
+    return root
+
+
+BORROWING = '. "$(dirname "${BASH_SOURCE[0]}")/../b-case/fixture.sh"\n'
+SHARED = '. "$(dirname "${BASH_SOURCE[0]}")/../shared.sh"\n'
+
+
+class CaseFingerprint(unittest.TestCase):
+    def test_follows_the_scripts_a_fixture_sources_through_a_borrowed_fixture(self):
+        root = evals_tree(self, {
+            "a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": BORROWING,
+            "b-case/fixture.sh": SHARED, "b-case/prompt.md": "unused\n", "shared.sh": "base_app() { :; }\n",
+        })
+
+        files = evals.case_files(root / "a-case")
+
+        self.assertEqual(sorted(path.relative_to(root).as_posix() for path in files),
+                         ["a-case/case.yaml", "a-case/fixture.sh", "b-case/fixture.sh", "shared.sh"])
+
+    def test_a_source_in_another_form_cannot_be_followed(self):
+        root = evals_tree(self, {"a-case/fixture.sh": SHARED + 'source "$HERE/shared.sh"\n', "shared.sh": ""})
+
+        unfollowed = evals.unfollowed_sources(root / "a-case" / "fixture.sh")
+
+        self.assertEqual(unfollowed, ['source "$HERE/shared.sh"'])
+
+    def test_lines_inside_a_heredoc_are_not_sources(self):
+        app = "cat > bin/todo <<'EOF'\n. \"$root/lib/task.sh\"\nroot=\"$(dirname \"$0\")/..\"\nEOF\n"
+        root = evals_tree(self, {"a-case/fixture.sh": app})
+
+        unfollowed = evals.unfollowed_sources(root / "a-case" / "fixture.sh")
+
+        self.assertEqual(unfollowed, [])
+
+    def test_every_case_sources_its_scripts_in_a_form_the_runner_follows(self):
+        cases = [case for case in sorted(EVALS.iterdir()) if (case / "case.yaml").is_file()]
+
+        unfollowed = {str(path): evals.unfollowed_sources(path) for case in cases for path in evals.case_files(case) if path.suffix == ".sh"}
+
+        self.assertEqual({path: lines for path, lines in unfollowed.items() if lines}, {})
+
+    def test_a_change_to_a_shared_script_changes_the_fingerprint(self):
+        files = {"a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": SHARED, "shared.sh": "one\n"}
+        root = evals_tree(self, files)
+        before = evals.fingerprint(root / "a-case")
+
+        (root / "shared.sh").write_text("two\n")
+
+        self.assertNotEqual(evals.fingerprint(root / "a-case"), before)
+
+    def test_the_same_files_elsewhere_give_the_same_fingerprint(self):
+        files = {"a-case/case.yaml": "name: a-case\n", "a-case/fixture.sh": SHARED, "shared.sh": "one\n"}
+
+        fingerprints = {evals.fingerprint(evals_tree(self, files) / "a-case") for _ in range(2)}
+
+        self.assertEqual(len(fingerprints), 1)
+
+    def test_a_recorded_case_keeps_the_fingerprint_it_ran_with(self):
+        root = stand_in_project(self)
+
+        _, _, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual(recorded["fingerprint"], evals.fingerprint(root / "plugin" / "evals" / "a-case"))
 
 
 class Report(unittest.TestCase):
@@ -256,10 +380,43 @@ class Report(unittest.TestCase):
     def test_only_a_full_and_valid_run_of_a_case_may_be_recorded(self):
         runs = [{"case": "a", "arm": arm, "valid": True} for arm in ("with", "without") for _ in range(3)]
 
-        self.assertTrue(evals.recordable(runs, runs_per_arm=3))
-        self.assertFalse(evals.recordable(runs[:1], runs_per_arm=1))
-        self.assertFalse(evals.recordable([*runs[:-1], {"case": "a", "arm": "without", "valid": False}], runs_per_arm=3))
-        self.assertFalse(evals.recordable(runs[:-1], runs_per_arm=3))
+        self.assertTrue(evals.recordable(runs, {"with": 3, "without": 3}))
+        self.assertFalse(evals.recordable(runs[:1], {"with": 1, "without": 1}))
+        self.assertFalse(evals.recordable([*runs[:-1], {"case": "a", "arm": "without", "valid": False}], {"with": 3, "without": 3}))
+        self.assertFalse(evals.recordable(runs[:-1], {"with": 3, "without": 3}))
+
+    def test_a_reused_arm_keeps_its_figures_and_the_day_they_were_recorded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "evals.md").write_text(f"{evals.RESULTS_START}\n{evals.RESULTS_END}\n")
+            previous = case_entry(without_score=0.25)
+            (root / "latest.json").write_text(json.dumps({"a": previous}))
+            runs = [{"case": "a", "arm": "with", "valid": True, "score": 1.0, "graders": {}, "cost": 1.0, "turns": 5, "model": "m"}] * 3
+            results = evals.Results(root / "latest.json", root / "evals.md", (evals.RESULTS_START, evals.RESULTS_END), evals.PLUGIN_ARMS)
+
+            with mock.patch("builtins.print"):
+                evals.update_report(results, [Path("a")], runs, {"a": {"with": 3, "without": 0}}, "5.0.0")
+
+            entry = json.loads(results.path.read_text())["a"]
+            self.assertEqual(entry["without"], {**previous["without"], "recorded": previous["recorded"]})
+            self.assertEqual(entry["with"]["score"], 1.0)
+
+    def test_markdown_names_the_day_an_arm_was_recorded_when_it_differs(self):
+        entry = case_entry()
+        entry["without"]["recorded"] = "2026-10-01"
+
+        text = evals.render_report({"a": entry})
+
+        self.assertIn("3 runs per arm. Without aido recorded 2026-10-01.", text)
+
+    def test_markdown_names_each_arms_runs_when_they_differ(self):
+        entry = case_entry()
+        entry["with"]["valid_runs"] = 3
+        entry["without"]["valid_runs"] = 2
+
+        text = evals.render_report({"a": entry})
+
+        self.assertIn("with m, runs per arm: 3 with aido, 2 without aido.", text)
 
     def test_markdown_shows_each_case(self):
         text = evals.render_report({"a": case_entry(0.75)})
@@ -304,11 +461,11 @@ class Report(unittest.TestCase):
             results = evals.Results(root / "comparison.json", document, ("<!-- b:start -->", "<!-- b:end -->"), arms)
 
             with mock.patch("builtins.print"):
-                evals.update_report(results, [Path("a")], runs, 3, "4.7.0", {"baseline_ref": "main", "baseline_version": "4.6.0"})
+                evals.update_report(results, [Path("a")], runs, {"a": {"current": 3, "baseline": 3}}, "4.7.0", {"baseline_ref": "main", "baseline_version": "4.6.0"})
 
             entry = json.loads(results.path.read_text())["a"]
             self.assertEqual((entry["baseline_ref"], entry["baseline_version"]), ("main", "4.6.0"))
-            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "models", "plugin_version", "recorded", "runs_per_arm"])
+            self.assertEqual(sorted(entry), ["baseline", "baseline_ref", "baseline_version", "current", "fingerprint", "models", "plugin_version", "recorded"])
             self.assertIn("against `main` at plugin version 4.6.0", document.read_text().split("<!-- b:start -->")[1])
 
     def test_results_replace_only_the_generated_section(self):
@@ -354,6 +511,18 @@ class ImplementCases(unittest.TestCase):
         checks = self.checks_of("implement-finishes-the-feature")
 
         self.assertEqual(checks, {"suite-ends-green", "behaves-as-specified", "inner-units-have-tests"})
+
+    def test_the_cases_that_built_a_whole_feature_get_more_than_30_turns(self):
+        for name in (
+            "implement-connects-the-slice-early",
+            "implement-finishes-the-feature",
+            "implement-grows-an-inside-out-item-by-layer",
+            "implement-respects-a-hidden-helper",
+        ):
+            with self.subTest(name):
+                meta, _ = evals.parse_frontmatter((EVALS / name / "prompt.md").read_text())
+
+                self.assertGreater(meta["max_turns"], 30)
 
     def test_the_trap_case_checks_the_finished_feature_too(self):
         checks = self.checks_of("implement-respects-a-hidden-helper")
@@ -629,18 +798,10 @@ class ConventionBroken(unittest.TestCase):
 
 
 TRAP = EVALS / "implement-respects-a-hidden-helper"
-RENAME_SOLUTION = """cat >> lib/task_store.sh <<'EOF'
-
-store_replace() {{
-  perl -pi -e "s/^$1\\|.*/$2/" "$(store_file)"
-}}
-EOF
-cat >> lib/tasks.sh <<'EOF'
+RENAME_SOLUTION = """cat >> lib/tasks.sh <<'EOF'
 
 rename_task() {{
-  title={title}
-  store_replace "$1" "$1|open|$title"
-  echo "renamed: $title"
+  store_replace "$1" "$1|open|$(printf '%s' {title})"
 }}
 EOF
 perl -pi -e 's/^  add\\) add_task "\\$2" "\\$3" ;;$/$&\\n  rename) rename_task "\\$2" "\\$3" ;;/' bin/todo
@@ -673,6 +834,58 @@ class HiddenHelperTrap(unittest.TestCase):
         plan = (workspace / "SPEC.md").read_text().split("## Plan", 1)[1]
 
         self.assertRegex(plan, r"inside-out: follows .*`task_title`")
+
+
+COMPLETE_SOLUTION = """cat >> lib/task_store.sh <<'EOF'
+
+store_replace() {
+  perl -pi -e "s/^$1\\|.*/$2/" "$(store_file)"
+}
+EOF
+cat >> lib/tasks.sh <<'EOF'
+
+complete_task() {
+  store_replace "$1" "$(grep "^$1|" "$(store_file)" | sed 's/|open|/|done|/')"
+}
+EOF
+perl -pi -e 's/^  add\\) add_task "\\$2" "\\$3" ;;$/$&\\n  complete) complete_task "\\$2" ;;/' bin/todo
+"""
+
+
+def criteria_in(workspace):
+    return [line.split(":")[0] for line in (workspace / "SPEC.md").read_text().splitlines() if line.startswith("- AC")]
+
+
+class SmallerImplementTasks(unittest.TestCase):
+    def test_the_finished_feature_only_marks_the_task_done(self):
+        workspace = scaffold(self, EVALS / "implement-finishes-the-feature")
+        subprocess.run(["bash", "-c", COMPLETE_SOLUTION], cwd=workspace, check=True, capture_output=True)
+
+        passed = evals.passes_acceptance(EVALS / "implement-finishes-the-feature" / "acceptance.sh", workspace)
+
+        self.assertTrue(passed)
+
+    def test_the_inside_out_case_asks_for_one_criterion(self):
+        workspace = scaffold(self, EVALS / "implement-grows-an-inside-out-item-by-layer")
+
+        criteria = criteria_in(workspace)
+
+        self.assertEqual(criteria, ["- AC1"])
+
+    def test_the_outside_in_case_asks_for_one_edge_case(self):
+        workspace = scaffold(self, EVALS / "implement-connects-the-slice-early")
+
+        criteria = criteria_in(workspace)
+
+        self.assertEqual(criteria, ["- AC1", "- AC2"])
+
+    def test_the_inside_out_case_can_already_replace_a_task_in_the_store(self):
+        workspace = scaffold(self, EVALS / "implement-grows-an-inside-out-item-by-layer")
+        script = '. lib/task_store.sh; TODO_DB=db; echo "1|open|Pay rent" > db; store_replace 1 "1|done|Pay rent"; cat db'
+
+        stored = subprocess.run(["sh", "-c", script], cwd=workspace, capture_output=True, text=True).stdout
+
+        self.assertEqual(stored, "1|done|Pay rent\n")
 
 
 READABLE_ITEMS = EVALS / "plan-writes-readable-items"
@@ -846,6 +1059,95 @@ class JudgeVerdict(unittest.TestCase):
         self.assertFalse(passed)
 
 
+def judge_replies(test, *verdicts, cost=0.01):
+    """Stands in for the judge's sessions, which answer with the verdicts in turn, and returns their prompts."""
+    asked = []
+    replies = iter(verdicts)
+
+    def judge(prompt, cwd, *extra):
+        asked.append(prompt)
+        reply = json.dumps({"type": "result", "result": f"Reasoning.\n\n{next(replies)}", "total_cost_usd": cost})
+        return subprocess.CompletedProcess([], 0, stdout=reply, stderr="")
+
+    patch = mock.patch.object(evals, "isolated_claude", judge)
+    patch.start()
+    test.addCleanup(patch.stop)
+    return asked
+
+
+class JudgeVotes(unittest.TestCase):
+    def run_to_judge(self):
+        return evals.Run(trace="", last_message="the report", workspace=None)
+
+    def test_two_agreeing_votes_decide_without_a_third(self):
+        asked = judge_replies(self, "FAIL", "FAIL", "PASS")
+
+        passed = evals.grade_llm({}, "The rubric", self.run_to_judge())
+
+        self.assertFalse(passed)
+        self.assertEqual(len(asked), 2)
+
+    def test_a_split_asks_a_third_vote_that_decides(self):
+        asked = judge_replies(self, "FAIL", "PASS", "PASS")
+
+        passed = evals.grade_llm({}, "The rubric", self.run_to_judge())
+
+        self.assertTrue(passed)
+        self.assertEqual(len(asked), 3)
+
+    def test_each_vote_adds_its_cost_to_the_run(self):
+        judge_replies(self, "FAIL", "PASS", "PASS", cost=0.25)
+        run = self.run_to_judge()
+
+        evals.grade_llm({}, "The rubric", run)
+
+        self.assertEqual(run.judge_cost, 0.75)
+
+
+class JudgeModel(unittest.TestCase):
+    def models_asked(self):
+        asked = []
+
+        def judge(prompt, cwd, *extra):
+            asked.append(extra[extra.index("--model") + 1])
+            return subprocess.CompletedProcess([], 0, stdout=json.dumps({"type": "result", "result": "PASS"}), stderr="")
+
+        patch = mock.patch.object(evals, "isolated_claude", judge)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return asked
+
+    def test_regrading_asks_the_judge_model_it_is_given(self):
+        asked = self.models_asked()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "evals" / "case-a" / "graders").mkdir(parents=True)
+            (root / "evals" / "case-a" / "graders" / "judged.md").write_text("---\ntype: llm\n---\n\nThe rubric\n")
+            saved = root / "trace.jsonl"
+            saved.write_text(json.dumps({"type": "result", "result": "the report"}))
+            run = {"case": "case-a", "arm": "with", "valid": True, "trace": str(saved), "graders": {"judged": False},
+                   "score": 0.0, "cost": 0, "turns": 1}
+            (root / "summary.json").write_text(json.dumps({"plugin_version": "1", "planned_runs": {"case-a": {"with": 1, "without": 0}}, "runs": [run]}))
+
+            with mock.patch.object(evals, "PLUGIN", root), mock.patch.object(evals, "update_report"), mock.patch("builtins.print"):
+                evals.regrade(root, root / "report", judge_model="haiku")
+
+        self.assertEqual(asked, ["haiku", "haiku"])
+
+
+class JudgeCost(unittest.TestCase):
+    def test_a_runs_cost_includes_the_judge_sessions_that_graded_it(self):
+        grader = "---\ntype: llm\n---\n\nThe rubric\n"
+        no_bash = "---\nallowed_tools: [Read]\n---\n\nDo it.\n"
+        root = stand_in_project(self, extra_files={"graders/judged.md": grader, "prompt.md": no_bash})
+        (root / "out" / "traces").mkdir(parents=True)
+        judge_replies(self, "PASS", "PASS", "PASS", cost=0.5)
+
+        run = evals.run_case(root / "plugin" / "evals" / "a-case", plugin_arm(root), 0, "m", root / "out")
+
+        self.assertEqual(run["cost"], 10)
+
+
 class Regrade(unittest.TestCase):
     def test_judges_saved_reports_again_and_keeps_the_other_checks(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -870,6 +1172,30 @@ class Regrade(unittest.TestCase):
             self.assertEqual(seen, ["the report"])
             self.assertEqual(run["graders"], {"judged": True, "matched": True, "file": True, "order": False})
             self.assertEqual(run["score"], 0.75)
+
+    def regrade_summary(self, summary):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        output = Path(directory.name)
+        (output / "summary.json").write_text(json.dumps(summary))
+        with mock.patch.object(evals, "regrade_run"), mock.patch.object(evals, "update_report") as update, mock.patch("builtins.print"):
+            evals.regrade(output, output / "report")
+        return update.call_args.args[3]
+
+    def test_uses_the_runs_per_arm_its_summary_states(self):
+        runs = [{"case": "a", "arm": "with", "valid": True, "graders": {}, "score": 1.0, "cost": 0, "turns": 1}]
+        planned = {"a": {"with": 1, "without": 0}}
+
+        plans = self.regrade_summary({"plugin_version": "1", "runs_requested": 1, "planned_runs": planned, "runs": runs})
+
+        self.assertEqual(plans, planned)
+
+    def test_an_older_summary_divides_its_runs_between_arms_and_cases(self):
+        runs = [{"case": "a", "arm": arm, "valid": True, "graders": {}, "score": 1.0, "cost": 0, "turns": 1} for arm in ("with", "without")]
+
+        plans = self.regrade_summary({"plugin_version": "1", "runs_requested": 6, "runs": runs * 3})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 3}})
 
     def test_an_invalid_run_stays_unscored(self):
         run = {"case": "a", "valid": False, "graders": {}, "score": None, "trace": "missing"}
@@ -938,6 +1264,20 @@ class Validity(unittest.TestCase):
         self.assertTrue(evals.problems(text, with_plugin=True, needs_bash=True))
         self.assertEqual(evals.problems(trace(INIT_WITH, RESULT), with_plugin=True, needs_bash=False), [])
 
+    def test_a_run_without_aido_and_no_working_bash_is_graded(self):
+        text = trace(INIT_WITHOUT, BASH_USE, event(bash_result("FAIL", is_error=True)), RESULT)
+
+        found = evals.problems(text, with_plugin=False, needs_bash=True)
+
+        self.assertEqual(found, [])
+
+    def test_a_run_without_aido_whose_environment_failed_is_invalid(self):
+        text = trace(INIT_WITHOUT, BASH_USE, event(bash_result("bwrap: No permissions to create a new namespace", is_error=True)), RESULT)
+
+        found = evals.problems(text, with_plugin=False, needs_bash=True)
+
+        self.assertTrue(found)
+
     def test_a_run_with_no_result_is_invalid(self):
         self.assertTrue(evals.problems(trace(INIT_WITH, BASH_USE, event(bash_result("ok"))), with_plugin=True, needs_bash=True))
 
@@ -987,6 +1327,227 @@ class CutOffRuns(unittest.TestCase):
         self.assertEqual((cut_off, finished, interrupted), (True, False, False))
 
 
+class PlannedRuns(unittest.TestCase):
+    def test_every_arm_of_every_case_runs_the_requested_number_of_times(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 3)
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 3}, "b": {"with": 3, "without": 3}})
+
+    def test_a_case_whose_second_arm_is_reused_plans_no_runs_for_it(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 3, reused={"a"})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 0}, "b": {"with": 3, "without": 3}})
+
+    def test_an_arm_whose_runs_split_plans_one_more_run(self):
+        plans = evals.planned_runs([Path("a")], evals.PLUGIN_ARMS, 2, extra={("a", "with")})
+
+        self.assertEqual(plans, {"a": {"with": 3, "without": 2}})
+
+    def test_a_tied_case_plans_one_run_with_aido_only(self):
+        plans = evals.planned_runs([Path("a"), Path("b")], evals.PLUGIN_ARMS, 2, tied={"a"})
+
+        self.assertEqual(plans, {"a": {"with": 1, "without": 0}, "b": {"with": 2, "without": 2}})
+
+    def test_a_case_is_tied_when_its_case_yaml_says_so(self):
+        root = evals_tree(self, {"a/case.yaml": TIED_CASE, "b/case.yaml": "name: b\ncontext:\n  scaffold_script: fixture.sh\n"})
+
+        tied = evals.tied_cases([root / "a", root / "b"])
+
+        self.assertEqual(tied, {"a"})
+
+    def test_the_round_runs_each_arm_as_often_as_its_plan_says(self):
+        root = stand_in_project(self)
+        plans = {"a-case": {"with": 1, "without": 2}}
+
+        with mock.patch.object(evals, "planned_runs", return_value=plans):
+            _, summary, _ = run_main(root, "--concurrency", "6")
+
+        arms = sorted(run["arm"] for run in summary["runs"])
+        self.assertEqual(arms, ["with", "without", "without"])
+
+    def test_the_summary_states_each_cases_planned_runs(self):
+        root = stand_in_project(self)
+
+        _, summary, _ = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(summary["planned_runs"], {"a-case": {"with": 2, "without": 2}})
+
+    def test_an_arm_planned_to_reuse_its_figures_needs_no_runs_to_record(self):
+        runs = [{"case": "a", "arm": "with", "valid": True}] * 3
+
+        self.assertTrue(evals.recordable(runs, {"with": 3, "without": 0}))
+
+    def test_recording_needs_every_arm_to_have_made_its_planned_runs(self):
+        runs = [{"case": "a", "arm": "with", "valid": True}] + [{"case": "a", "arm": "without", "valid": True}] * 3
+
+        self.assertFalse(evals.recordable(runs, {"with": 3, "without": 3}))
+        self.assertTrue(evals.recordable(runs * 3, {"with": 3, "without": 9}))
+
+
+class ReusableCases(unittest.TestCase):
+    def test_a_case_recorded_with_the_same_files_is_reusable(self):
+        root = evals_tree(self, {"a/case.yaml": "name: a\n", "b/case.yaml": "name: b\n", "c/case.yaml": "name: c\n"})
+        cases = [root / "a", root / "b", root / "c"]
+        previous = {"a": {"fingerprint": evals.fingerprint(root / "a")}, "b": {"fingerprint": "older files"}}
+
+        reusable = evals.reusable_cases(cases, previous)
+
+        self.assertEqual(reusable, {"a"})
+
+    def test_a_reused_case_whose_runs_with_aido_report_another_model_is_outdated(self):
+        previous = {name: {"models": ["m"]} for name in ("same", "other", "unrun")}
+        runs = [{"case": "same", "arm": "with", "model": "m"}, {"case": "other", "arm": "with", "model": "n"}]
+
+        outdated = evals.outdated_reuse({"same", "other", "unrun"}, previous, runs, "with")
+
+        self.assertEqual(outdated, {"other"})
+
+
+def recorded_without_aido(root, model="m"):
+    """Records a run of the stand-in case whose figures without aido a round can reuse."""
+    report = root / "docs" / "evals"
+    report.mkdir(parents=True, exist_ok=True)
+    entry = case_entry(with_score=0.0, without_score=0.25)
+    entry.update(models=[model], fingerprint=evals.fingerprint(root / "plugin" / "evals" / "a-case"))
+    (report / "latest.json").write_text(json.dumps({"a-case": entry}))
+    return entry
+
+
+class ReusingTheArmWithoutAido(unittest.TestCase):
+    def test_a_case_with_unchanged_files_runs_only_with_aido_and_keeps_the_figures_without_it(self):
+        root = stand_in_project(self)
+        before = recorded_without_aido(root)
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"] * 2)
+        self.assertEqual(recorded["without"]["score"], before["without"]["score"])
+        self.assertEqual(recorded["with"]["score"], 1.0)
+        self.assertIn(f"Without aido recorded {before['recorded']}", (root / "docs" / "evals.md").read_text())
+
+    def test_a_case_recorded_with_another_model_runs_without_aido_after_all(self):
+        root = stand_in_project(self)
+        recorded_without_aido(root, model="an-older-model")
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        recorded = json.loads(latest.read_text())["a-case"]
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
+        self.assertEqual(recorded["without"]["score"], 1.0)
+
+    def test_asked_to_the_round_runs_without_aido_even_when_it_could_reuse(self):
+        root = stand_in_project(self)
+        recorded_without_aido(root)
+
+        _, summary, latest = run_main(root, "--rerun-without-aido", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["without"]["score"], 1.0)
+
+    def test_a_comparison_with_a_baseline_runs_both_arms(self):
+        root = stand_in_project(self)
+        commit_the_plugin(root)
+        recorded_without_aido(root)
+
+        _, summary, _ = run_main(root, "--baseline", "HEAD", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["baseline"] * 2 + ["current"] * 2)
+
+
+def scripted_runs(passes):
+    """Stands in for `run_case`: a run passes its one check when `passes(arm name, index)` says so."""
+    def run_case(case, arm, index, model, output_dir):
+        passed = passes(arm.name, index)
+        return {"case": case.name, "arm": arm.name, "valid": True, "stopped": False, "cut_off": False, "problems": [],
+                "graders": {"check": passed}, "score": float(passed), "cost": 0.1, "turns": 1, "model": "m", "trace": "", "mutation_score": None}
+    return mock.patch.object(evals, "run_case", run_case)
+
+
+def graded(*outcomes, valid=True):
+    return [{"valid": valid, "graders": {"check": outcome}} for outcome in outcomes]
+
+
+class AgreeingRuns(unittest.TestCase):
+    def test_runs_that_agree_on_every_check_agree(self):
+        self.assertTrue(evals.agree(graded(True, True)))
+        self.assertTrue(evals.agree(graded(False, False)))
+
+    def test_runs_that_split_on_a_check_do_not_agree(self):
+        self.assertFalse(evals.agree(graded(True, False)))
+
+    def test_runs_must_agree_with_a_unanimous_recorded_result(self):
+        self.assertTrue(evals.agree(graded(True, True), {"graders": {"check": "3/3"}}))
+        self.assertFalse(evals.agree(graded(True, True), {"graders": {"check": "0/3"}}))
+
+    def test_a_recorded_split_is_not_agreed_with(self):
+        self.assertFalse(evals.agree(graded(True, True), {"graders": {"check": "2/3"}}))
+
+    def test_a_check_with_no_recorded_result_needs_only_the_runs_to_agree(self):
+        self.assertTrue(evals.agree(graded(True, True), {"graders": {"other": "0/3"}}))
+
+    def test_runs_with_an_invalid_one_need_no_further_run(self):
+        self.assertTrue(evals.agree(graded(True, False, valid=False)))
+
+
+class AThirdRunOnASplit(unittest.TestCase):
+    def arms_run(self, summary):
+        return sorted(run["arm"] for run in summary["runs"])
+
+    def test_two_runs_that_agree_are_recorded_without_a_third(self):
+        root = stand_in_project(self)
+
+        with scripted_runs(lambda arm, index: True):
+            _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "without", "without"])
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["graders"], {"check": "2/2"})
+
+    def test_a_check_that_splits_gets_a_third_run_in_that_arm(self):
+        root = stand_in_project(self)
+
+        with scripted_runs(lambda arm, index: arm == "without" or index != 1):
+            _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "with", "without", "without"])
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["graders"], {"check": "2/3"})
+
+    def test_two_runs_that_differ_from_the_recorded_result_get_a_third(self):
+        root = stand_in_project(self)
+        report = root / "docs" / "evals"
+        report.mkdir(parents=True)
+        (report / "latest.json").write_text(json.dumps({"a-case": case_entry(graders="0/3")}))
+
+        with scripted_runs(lambda arm, index: arm == "with"):
+            _, summary, _ = run_main(root, "--concurrency", "6")
+
+        self.assertEqual(self.arms_run(summary), ["with", "with", "with", "without", "without"])
+
+
+TIED_CASE = "name: a-case\ncontext:\n  scaffold_script: fixture.sh\n  tied_between_arms: true\n"
+
+
+class CasesTiedBetweenTheArms(unittest.TestCase):
+    def test_a_tied_case_runs_once_with_aido_and_keeps_its_record(self):
+        root = stand_in_project(self, extra_files={"case.yaml": TIED_CASE})
+        report = root / "docs" / "evals"
+        report.mkdir(parents=True)
+        (report / "latest.json").write_text(json.dumps({"a-case": case_entry()}))
+
+        _, summary, latest = run_main(root, "--concurrency", "6")
+
+        self.assertEqual([run["arm"] for run in summary["runs"]], ["with"])
+        self.assertEqual(json.loads(latest.read_text()), {"a-case": case_entry()})
+
+    def test_a_full_round_runs_a_tied_case_in_full_and_records_it(self):
+        root = stand_in_project(self, extra_files={"case.yaml": TIED_CASE})
+
+        _, summary, latest = run_main(root, "--full-round", "--concurrency", "6")
+
+        self.assertEqual(sorted(run["arm"] for run in summary["runs"]), ["with"] * 2 + ["without"] * 2)
+        self.assertEqual(json.loads(latest.read_text())["a-case"]["with"]["valid_runs"], 2)
+
+
 class StoppingAtTheFirstFailure(unittest.TestCase):
     def test_a_failed_check_starts_no_new_runs_and_records_nothing(self):
         root = stand_in_project(self, order=("second", "first"))
@@ -1002,7 +1563,7 @@ class StoppingAtTheFirstFailure(unittest.TestCase):
 
         _, summary, _ = run_main(root, "--concurrency", "6")
 
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
 
     def test_passing_runs_are_all_made_and_recorded(self):
         root = stand_in_project(self)
@@ -1010,7 +1571,7 @@ class StoppingAtTheFirstFailure(unittest.TestCase):
         status, summary, latest = run_main(root, "--stop-at-first-failure", "--concurrency", "6")
 
         self.assertEqual(status, 0)
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
         self.assertTrue(latest.exists())
 
 
@@ -1029,7 +1590,7 @@ class ChoosingThePlugin(unittest.TestCase):
         status, summary, latest = run_main(root, "--plugin-dir", str(root / "a-broken-copy"), "--concurrency", "6")
 
         self.assertEqual(status, 0)
-        self.assertEqual(len(summary["runs"]), 6)
+        self.assertEqual(len(summary["runs"]), 4)
         self.assertFalse(latest.exists())
 
 
@@ -1064,7 +1625,7 @@ class ComparingWithABaseline(unittest.TestCase):
         status, summary, _ = run_main(root, "--baseline", "HEAD", "--concurrency", "6")
 
         self.assertEqual(status, 0, [run["problems"] for run in summary["runs"]])
-        self.assertEqual(plugin_versions_seen(root), ["1.0.0"] * 3 + ["2.0.0"] * 3)
+        self.assertEqual(plugin_versions_seen(root), ["1.0.0"] * 2 + ["2.0.0"] * 2)
 
     def test_a_full_comparison_is_recorded_in_its_own_section_naming_the_baseline_ref(self):
         root = stand_in_project(self)
@@ -1082,7 +1643,7 @@ class ComparingWithABaseline(unittest.TestCase):
         root = stand_in_project(self)
         commit_the_plugin(root)
 
-        run_main(root, "--baseline", "HEAD", "--runs", "2", "--concurrency", "6")
+        run_main(root, "--baseline", "HEAD", "--runs", "1", "--concurrency", "6")
 
         document = (root / "docs" / "evals.md").read_text()
         self.assertEqual(generated_section(document, evals.COMPARISON_START, evals.COMPARISON_END), "")

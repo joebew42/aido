@@ -184,7 +184,10 @@ skills/1-plan/SKILL.md|the plan follows its chosen approach
 skills/2-implement/SKILL.md|Never record a criterion as met without its evidence
 skills/2-implement/SKILL.md|Should I run a final design review over the whole feature?
 skills/2-implement/SKILL.md|Once implementation is complete, should I organize the commits?
+skills/2-implement/SKILL.md|When the question can't be asked, such as with no `AskUserQuestion` tool, don't skip it
 skills/2-implement/SKILL.md|Only the orchestrator writes `SPEC.md`
+skills/2-implement/SKILL.md|An orchestrator skips `code-standards.md`, `tdd.md` and `testing-principles.md`
+skills/2-implement/SKILL.md|Each child loads them in its own Step 0, before building its item
 skills/2-implement/SKILL.md|stop the loop. Report what failed, and the items not yet run
 skills/2-implement/SKILL.md|`loop <first>-<last>`, such as `loop 7-9`
 skills/2-implement/SKILL.md|Skip those already ticked in `## Progress`, and name them
@@ -270,7 +273,7 @@ skills/1-plan/SKILL.md|Before anything else in this step, read `${CLAUDE_PLUGIN_
 skills/1-plan/SKILL.md|has no route to choose. Approve it as "Approve the Draft"
 guidelines/planning-approvals.md|Show the draft, whole the first time, as "Showing What Changed"
 skills/1-plan/SKILL.md|Show the draft, whole the first time, as "Showing What Changed" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, and say whether
-skills/1-plan/SKILL.md|Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded
+skills/1-plan/SKILL.md|`${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if they aren't loaded
 guidelines/specification-structure.md|An item is done only when its line is ticked
 guidelines/specification-structure.md|under a `### Acceptance` heading, the last heading in `## Progress`
 guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
@@ -371,6 +374,13 @@ guidelines/language.md|### In an Issue
 guidelines/asking-one-at-a-time.md|## One Item at a Time
 guidelines/asking-one-at-a-time.md|the exception to being interrupted once per stage
 guidelines/asking-one-at-a-time.md|ask about the first undecided item only, as text, and stop
+guidelines/language.md|## A Question That Can't Be Asked
+guidelines/language.md|don't skip it, and don't choose an option for the user, not even the recommended one
+guidelines/language.md|show the question in your last message, before the ending block, with every option and which one is recommended
+skills/2-implement/SKILL.md|act as "A Question That Can't Be Asked" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes
+guidelines/git-workflow.md|"A Question That Can't Be Asked" in `language.md`
+guidelines/copilot-cli.md|"A Question That Can't Be Asked" in `language.md`
+guidelines/asking-one-at-a-time.md|"A Question That Can't Be Asked" in `language.md`
 guidelines/subagents.md|it returns a report and adds no ending block
 guidelines/subagents.md|never to edit files, unless the skill's own brief names an exception
 skills/verify/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
@@ -400,6 +410,14 @@ skills/2-implement/SKILL.md|**Organize in a fresh context**
 skills/3-organize-commits/SKILL.md|**Open the PR in a fresh context**
 guidelines/tdd.md|In every mode, write the real implementation straight away: no hardcoded value to pass a test, and no test whose only job is to force generalizing one
 guidelines/tdd.md|set aside the unit's production changes
+guidelines/tdd.md|A slice is **finished** only when its acceptance test is green against real code, and every unit it added has its own tests
+guidelines/tdd.md|Grow the units layer by layer: domain → application → infrastructure
+guidelines/tdd.md|Connecting comes first: the first slice is the thinnest path that works
+skills/2-implement/SKILL.md|In an `outside-in` item, the first slice runs through the real entry point before any edge case
+guidelines/tdd.md|run the relevant existing tests to confirm they start green
+guidelines/tdd.md|give every unit tests of its own, inner units included
+guidelines/tdd.md|Build no behaviour that no test demands
+guidelines/tdd.md|run the relevant tests after every change
 guidelines/tdd.md|run its new tests, and confirm each one fails for the right reason. Then restore the changes
 guidelines/tdd.md|**REFACTOR**, once per unit, with all tests green
 skills/2-implement/SKILL.md|Work through each unit without stopping to present each test cycle, in every mode
@@ -614,6 +632,14 @@ contradiction_rules="$(
 [ "$contradiction_rules" = "$plugin/skills/verify/SKILL.md
 $plugin/guidelines/specification-structure.md" ]
 report $? "only specification-structure.md, and the verification brief that copies it, say what makes criteria contradict"
+
+unaskable_rules="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    on_one_line "$file" | grep -qiF 'show the question in your last message' && echo "$file"
+  done
+)"
+[ "$unaskable_rules" = "$plugin/guidelines/language.md" ]
+report $? "only language.md says what to do with a question that can't be asked${unaskable_rules:+, not: $(echo $unaskable_rules)}"
 
 test_run_reasons="$(grep -rlF -- 'tested while they were built' "$plugin/skills" "$plugin/guidelines")"
 [ "$test_run_reasons" = "$plugin/guidelines/git-workflow.md" ]

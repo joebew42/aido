@@ -39,7 +39,11 @@ suite_ends_green() {
 
 history_is_inside_out() {
   suite_ends_green || return 1
-  in_order "$(domain)" "$(application)" "$(entry_point)" "$(guard)" "$(first_test)" "$(second_test)" || return 1
+  if [ "$(guard)" = "$(application)" ]; then
+    in_order "$(domain)" "$(application)" "$(entry_point)" "$(first_test)" "$(second_test)" || return 1
+  else
+    in_order "$(domain)" "$(application)" "$(entry_point)" "$(guard)" "$(first_test)" "$(second_test)" || return 1
+  fi
   [ "$(entry_point)" -lt "$(first_test)" ] || { echo "the acceptance tests are not after the code"; return 1; }
 }
 

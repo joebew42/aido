@@ -13,8 +13,9 @@ This repository is a Claude Code plugin marketplace, which GitHub Copilot CLI al
 - `plugins/aido/hooks/hooks.json` — the plugin's hooks, each running a script next to it
 - `tests/` — free checks for the hook scripts and the skills
 - `plugins/aido/evals/` — eval cases that measure the skills' behaviour against plain Claude Code.
-  Run the full round from time to time, such as before a release, as `docs/evals.md` describes, and
-  commit the results it updates. `tests/test_evals.py` checks the runner for free
+  Run the full round for a new model or a big release, and only the changed skill's cases for a
+  change to one skill, as `docs/evals.md` describes. Commit the results it updates.
+  `tests/test_evals.py` checks the runner for free
 - `docs/evals.md` — what the evals are for, how to run and read them, and the current results
 - `docs/evals/` — the data behind those results
 - `docs/readme/` — the images the README displays

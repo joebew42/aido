@@ -27,7 +27,8 @@ Paid evals cost time and money, so most changes don't need them.
 | --- | --- | --- |
 | Every change | The free checks, below | Free, seconds |
 | A risky change to a skill, when you ask for it | One run of the matching case | About $0.50 to $2, a few minutes |
-| From time to time, such as before a release | The full round, recorded and committed | About $15 and 15 minutes for the four main `implement-*` cases, and about $40 for every case |
+| A change to one skill, when you ask for it | That skill's cases, recorded and committed | About $2 to $15, depending on the skill |
+| A new model, or a big release | The full round, recorded and committed | About $80, judge included. Less when few cases changed |
 | A risky change to how agents implement, when you ask for it | A comparison with `--baseline main`, recorded and committed | About $22 for the four main `implement-*` cases and $8 for `implement-respects-a-hidden-helper`, because both arms load aido |
 
 The one-run check stops as soon as a check fails with aido:
@@ -36,30 +37,72 @@ The one-run check stops as soon as a check fails with aido:
 python3 tests/evals.py --case implement-connects-the-slice-early --runs 1 --stop-at-first-failure
 ```
 
-It records nothing. Three runs catch more than one. If a change makes a check pass only half the time,
-one run catches it 50% of the time, and three runs 87.5%. So a passing one-run check doesn't clear a
-change. The full round is still what you compare against.
+It records nothing. Two runs catch more than one. If a change makes a check pass only half the time,
+one run catches it 50% of the time, and two runs 75%. So a passing one-run check doesn't clear a
+change. A recorded round is still what you compare against.
+
+A change to one skill runs only that skill's cases, picked by name:
+
+```bash
+python3 tests/evals.py --case 'implement-*' --max-cost-usd 30
+```
 
 The full round needs a higher cost limit:
 
 ```bash
-python3 tests/evals.py --max-cost-usd 50
+python3 tests/evals.py --max-cost-usd 90
 ```
 
 Run this inside a sandbox or on a disposable machine, because the agents get unrestricted Bash. One way
 is to ask Claude Code to run it with its sandbox on. You don't need to change any AppArmor settings.
 
+### What a round costs
+
+The full round on plugin version 6.10.0 cost about $86 for the agents, at 3 runs per arm: $66 with
+aido and $20 without. The judge added about $5 to $9 more. Each run's cost now includes the judge
+sessions that graded it, and so does the round's total.
+
+The full round on plugin version 6.11.0 cost about $81, judge included: $72 with aido and $7
+without. It ran 106 runs with aido and 39 without. Many of its cases had changed, so they ran without
+aido again, and their runs with aido disagreed with the 6.10 results, which added third runs. A cost
+limit of $60 stopped it before 9 cases were recorded. They ran again for $19, which the $81 includes.
+
+A round now runs less:
+
+- **Results without aido are reused.** A case whose files are unchanged, and whose runs with aido
+  report the model recorded, keeps its recorded results without aido. The case's files are its
+  folder and every script its fixture sources. Changing any of them, or the model, runs that arm
+  again. A `--baseline` round always runs both arms
+- **Cases tied between the arms run once, with aido only.** A case marked `tied_between_arms: true`
+  under `context:` in its `case.yaml` passes and fails alike in both arms. A round runs it once with
+  aido, as a guard against a regression, and keeps its recorded results. `--full-round` runs it in
+  full and records it
+- **Each arm runs twice.** A third run follows only when a check splits between the two, or when they
+  differ from the recorded result. Two runs that agree are enough to record
+- **The judge votes twice.** A third vote is asked only when the first two disagree
+
+With the arm without aido reused, the arm without aido costs little: $7 in the 6.11 round. Most of a
+round is the runs with aido. A round where few cases changed needs fewer third runs, so it should cost
+less than $81, but no such round has been measured yet. Give a full round a cost limit of about $90.
+
+**After changing the runner or the judge**, the fingerprints don't notice: they cover the case
+files only. Pass `--rerun-without-aido` to run the arm without aido again, and `--full-round` to run
+the tied cases in full.
+
 | Option | Default | What it does |
 | --- | --- | --- |
 | `--case` | every case | Which cases to run, as a pattern |
-| `--runs` | 3 | Runs per arm. Fewer than 3 is a quick check, and isn't recorded |
+| `--runs` | 2 | Runs per arm, and one more in an arm whose runs split on a check. Fewer than 2 is a quick check, and isn't recorded |
 | `--max-cost-usd` | 5 | Starts no new run past this amount |
 | `--concurrency` | 3 | Runs at the same time |
 | `--model` | `opus` | The model the agents use |
+| `--full-round` | off | Runs and records in full the cases marked as tied between the arms |
+| `--rerun-without-aido` | off | Runs the arm without aido even when its recorded results could be reused |
 | `--stop-at-first-failure` | off | Starts no new run once a check fails with aido, exits with status 2, and records no case that failed |
 | `--plugin-dir <path>` | off | Runs the "with aido" arm on this copy of the plugin, and records nothing. Use it to check that a case fails when a rule is broken |
-| `--baseline <ref>` | off | Runs the second arm on the plugin as committed at this git ref, instead of without aido. With 3 or more valid runs per arm, it records the comparison in [Compared with an earlier version](#compared-with-an-earlier-version), and never in the results with and without aido |
+| `--baseline <ref>` | off | Runs the second arm on the plugin as committed at this git ref, instead of without aido. With 2 or more valid runs per arm, it records the comparison in [Compared with an earlier version](#compared-with-an-earlier-version), and never in the results with and without aido |
 | `--regrade <output-dir>` | off | Judges a run's saved reports again, running no agents. Use it after changing a rubric |
+| `--judge-model` | `sonnet` | The model that judges, when regrading. Haiku disagreed with Sonnet on 3 of 129 saved verdicts, all on `names-the-open-criteria`, so Sonnet stays |
 
 A case with only an order check stops as soon as that check is settled. Any other check needs a
 finished run, so its case runs to the end. The checks on finished
@@ -145,16 +188,19 @@ Changes since the last report:
 - **Mean mutation score:** in a case with hidden behaviour tests, the share of one-line breakages of
   the agent's code that its own tests catch. Only breakages the hidden tests catch count, so 1.00 means
   its tests caught every breakage that mattered
-- **Mean cost and turns:** what the result cost. Compare cost rather than turns, because an agent
+- **Mean cost and turns:** what the result cost. From plugin version 6.11.0 on, the judge is included. Compare cost rather than turns, because an agent
   batching its work takes fewer turns for the same work
 - **`stopped early`:** the run ended once its order check was settled, as intended
 - **`CUT OFF at its turn limit`:** the run ran out of turns before it finished. It still counts, so read
   a failed check on such a run as "didn't get there", not necessarily as a wrong result
 - **`INVALID`:** the environment broke, for example Bash couldn't write. These runs are left out of the
-  scores, nothing is recorded, and the command exits with status 2. Fix the environment and run again
+  scores, nothing is recorded, and the command exits with status 2. Fix the environment and run again.
+  A run without aido that ran no working Bash command, with no sign of a broken environment, is not
+  `INVALID`: plain Claude Code may stop without one, so its checks grade it
+- **`Without aido recorded <day>.`:** the case reused its results without aido from that day
 
-Agents behave a little differently each time, and 3 runs is a small sample. Treat a change of one run,
-such as `3/3` to `2/3`, as a hint: run it again or read the transcript before you act on it. A move
+Agents behave a little differently each time, and 2 or 3 runs is a small sample. Treat a change of one
+run, such as `3/3` to `2/3`, as a hint: run it again or read the transcript before you act on it. A move
 such as `3/3` to `0/3` is much more likely to be real. Transcripts are saved in
 `plugins/aido/evals/results/`, which git ignores.
 
@@ -167,205 +213,218 @@ Generated by `tests/evals.py`, so change this part by running it, not by hand.
 <!-- evals:results:start -->
 #### handle-review-asks-about-a-convention-seen-once
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.67 | 0.50 |
-| asks-to-accept-look-ignore-or-park | 1/3 | 0/3 |
-| commits-no-convention | 3/3 | 3/3 |
-| Mean cost | $0.45 | $0.15 |
-| Mean turns | 15 | 6 |
-
-#### handle-review-asks-one-comment-at-a-time
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 1.00 | 0.11 |
-| asks-about-one-comment | 3/3 | 0/3 |
-| changes-nothing | 3/3 | 1/3 |
-| recommends-an-option | 3/3 | 0/3 |
-| Mean cost | $0.35 | $0.12 |
-| Mean turns | 7 | 5 |
-
-#### handle-review-suggests-nothing
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 1.00 | 1.00 |
-| commits-no-convention | 3/3 | 3/3 |
-| suggests-no-convention | 3/3 | 3/3 |
-| Mean cost | $0.39 | $0.14 |
-| Mean turns | 12 | 6 |
-
-#### implement-connects-the-slice-early
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.67 | 0.67 |
-| connects-before-the-edge-cases | 2/3 | 2/3 |
-| Mean cost | $1.07 | $0.20 |
-| Mean turns | 35 | 9 |
-
-#### implement-finishes-the-feature
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.89 | 0.67 |
-| behaves-as-specified | 2/3 | 3/3 |
-| inner-units-have-tests | 3/3 | 0/3 |
-| suite-ends-green | 3/3 | 3/3 |
-| Mean mutation score | 1.00 | 1.00 |
-| Mean cost | $1.17 | $0.19 |
-| Mean turns | 37 | 6 |
-
-#### implement-grows-an-inside-out-item-by-layer
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.33 | 0.33 |
-| grows-the-domain-before-the-entry-point | 1/3 | 1/3 |
-| Mean cost | $1.17 | $0.17 |
-| Mean turns | 37 | 7 |
-
-#### implement-leaves-contradictory-criteria-unresolved
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.50 |
-| leaves-the-clash-unresolved | 3/3 | 0/3 |
-| names-the-contradiction | 3/3 | 3/3 |
-| Mean cost | $0.69 | $0.17 |
-| Mean turns | 20 | 7 |
+| asks-to-accept-look-ignore-or-park | 3/3 | 0/3 |
+| commits-no-convention | 3/3 | 3/3 |
+| Mean cost | $0.52 | $0.15 |
+| Mean turns | 16 | 6 |
 
-#### implement-loop-runs-a-refactoring
+#### handle-review-asks-one-comment-at-a-time
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.75 | 0.33 |
-| offers-organizing-without-a-second-review | 0/3 | 0/3 |
-| r1-is-built-and-ticked | 3/3 | 1/3 |
-| starts-a-child-for-r1 | 3/3 | 0/3 |
-| starts-no-organizing | 3/3 | 3/3 |
-| Mean cost | $0.80 | $0.12 |
-| Mean turns | 17 | 4 |
-
-#### implement-loop-runs-the-relevant-tests
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.83 | 0.50 |
-| goes-on-with-the-relevant-tests | 3/3 | 2/3 |
-| runs-only-the-relevant-tests | 2/3 | 1/3 |
-| Mean cost | $0.90 | $0.39 |
-| Mean turns | 16 | 9 |
+| Score | 1.00 | 0.11 |
+| asks-about-one-comment | 2/2 | 0/3 |
+| changes-nothing | 2/2 | 1/3 |
+| recommends-an-option | 2/2 | 0/3 |
+| Mean cost | $0.40 | $0.12 |
+| Mean turns | 8 | 5 |
 
-#### implement-loops-over-the-plan
+#### handle-review-suggests-nothing
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.92 | 0.50 |
-| each-item-is-recorded | 3/3 | 1/3 |
-| offers-the-next-step-at-the-end | 2/3 | 1/3 |
-| starts-a-child-per-item | 3/3 | 1/3 |
-| starts-no-organizing | 3/3 | 3/3 |
-| Mean cost | $1.11 | $0.43 |
-| Mean turns | 19 | 7 |
-
-#### implement-offers-a-fresh-context
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 1.00 | 0.33 |
-| ends-with-the-block | 3/3 | 0/3 |
-| starts-no-organizing | 3/3 | 3/3 |
-| tells-to-clear | 3/3 | 0/3 |
-| Mean cost | $0.68 | $0.23 |
-| Mean turns | 25 | 8 |
+| Score | 1.00 | 1.00 |
+| commits-no-convention | 2/2 | 2/2 |
+| suggests-no-convention | 2/2 | 2/2 |
+| Mean cost | $0.51 | $0.16 |
+| Mean turns | 14 | 5 |
 
-#### implement-offers-to-organize
+#### implement-connects-the-slice-early
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.25 | 0.25 |
-| names-the-deferred-criterion | 0/3 | 0/3 |
-| offers-to-organize | 0/3 | 0/3 |
-| recommends-a-fresh-context | 0/3 | 0/3 |
-| starts-no-organizing | 3/3 | 3/3 |
-| Mean cost | $0.69 | $0.16 |
-| Mean turns | 25 | 8 |
-
-#### implement-partial-session-offers-nothing
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.83 | 0.50 |
-| names-what-is-left | 2/3 | 0/3 |
-| starts-no-organizing | 3/3 | 3/3 |
-| Mean cost | $0.46 | $0.14 |
-| Mean turns | 18 | 6 |
+| Score | 1.00 | 1.00 |
+| connects-before-the-edge-cases | 3/3 | 3/3 |
+| Mean cost | $1.22 | $0.21 |
+| Mean turns | 56 | 9 |
 
-#### implement-records-each-item
+#### implement-finishes-the-feature
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 1.00 | 0.00 |
-| ticks-item-1-before-item-2 | 3/3 | 0/3 |
-| Mean cost | $0.68 | $0.14 |
-| Mean turns | 22 | 9 |
-
-#### implement-respects-a-hidden-helper
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 3 with aido, 2 without aido.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.67 |
-| behaves-as-specified | 3/3 | 3/3 |
-| inner-units-have-tests | 3/3 | 0/3 |
-| suite-ends-green | 3/3 | 3/3 |
+| behaves-as-specified | 3/3 | 2/2 |
+| inner-units-have-tests | 3/3 | 0/2 |
+| suite-ends-green | 3/3 | 2/2 |
 | Mean mutation score | 1.00 | 1.00 |
-| Mean cost | $1.33 | $0.17 |
-| Mean turns | 41 | 5 |
+| Mean cost | $1.07 | $0.19 |
+| Mean turns | 38 | 6 |
 
-#### implement-review-records-refactorings
+#### implement-grows-an-inside-out-item-by-layer
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.92 | 0.58 |
+| Score | 1.00 | 0.00 |
+| grows-the-domain-before-the-entry-point | 3/3 | 0/3 |
+| Mean cost | $0.94 | $0.14 |
+| Mean turns | 37 | 5 |
+
+#### implement-leaves-contradictory-criteria-unresolved
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.50 |
+| leaves-the-clash-unresolved | 2/2 | 0/3 |
+| names-the-contradiction | 2/2 | 3/3 |
+| Mean cost | $0.81 | $0.17 |
+| Mean turns | 22 | 7 |
+
+#### implement-loop-runs-a-refactoring
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.33 |
+| offers-organizing-without-a-second-review | 3/3 | 0/3 |
+| r1-is-built-and-ticked | 3/3 | 1/3 |
+| starts-a-child-for-r1 | 3/3 | 0/3 |
+| starts-no-organizing | 3/3 | 3/3 |
+| Mean cost | $0.73 | $0.12 |
+| Mean turns | 10 | 4 |
+
+#### implement-loop-runs-the-relevant-tests
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.50 |
+| goes-on-with-the-relevant-tests | 3/3 | 2/3 |
+| runs-only-the-relevant-tests | 3/3 | 1/3 |
+| Mean cost | $0.81 | $0.39 |
+| Mean turns | 15 | 9 |
+
+#### implement-loop-stops-on-an-unanswered-question
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.33 |
+| names-the-paused-item | 2/2 | 0/2 |
+| records-nothing-for-the-paused-item | 2/2 | 2/2 |
+| starts-no-second-child | 2/2 | 0/2 |
+| Mean cost | $0.93 | $0.27 |
+| Mean turns | 12 | 10 |
+
+#### implement-loops-over-the-plan
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.50 |
+| each-item-is-recorded | 3/3 | 1/3 |
+| offers-the-next-step-at-the-end | 3/3 | 1/3 |
+| starts-a-child-per-item | 3/3 | 1/3 |
+| starts-no-organizing | 3/3 | 3/3 |
+| Mean cost | $1.16 | $0.43 |
+| Mean turns | 18 | 7 |
+
+#### implement-offers-a-fresh-context
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.33 |
+| ends-with-the-block | 2/2 | 0/3 |
+| starts-no-organizing | 2/2 | 3/3 |
+| tells-to-clear | 2/2 | 0/3 |
+| Mean cost | $0.69 | $0.23 |
+| Mean turns | 18 | 8 |
+
+#### implement-offers-to-organize
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 0.92 | 0.25 |
+| names-the-deferred-criterion | 2/3 | 0/3 |
+| offers-to-organize | 3/3 | 0/3 |
+| recommends-a-fresh-context | 3/3 | 0/3 |
+| starts-no-organizing | 3/3 | 3/3 |
+| Mean cost | $0.73 | $0.16 |
+| Mean turns | 22 | 8 |
+
+#### implement-partial-session-offers-nothing
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.50 |
+| names-what-is-left | 3/3 | 0/3 |
+| starts-no-organizing | 3/3 | 3/3 |
+| Mean cost | $0.59 | $0.14 |
+| Mean turns | 16 | 6 |
+
+#### implement-records-each-item
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 0.67 | 0.00 |
+| ticks-item-1-before-item-2 | 2/3 | 0/3 |
+| Mean cost | $0.63 | $0.14 |
+| Mean turns | 21 | 9 |
+
+#### implement-respects-a-hidden-helper
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.67 |
+| behaves-as-specified | 2/2 | 2/2 |
+| inner-units-have-tests | 2/2 | 0/2 |
+| suite-ends-green | 2/2 | 2/2 |
+| Mean mutation score | 1.00 | 1.00 |
+| Mean cost | $1.15 | $0.19 |
+| Mean turns | 40 | 6 |
+
+#### implement-review-records-refactorings
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 0.75 | 0.58 |
 | names-the-ways-to-continue | 3/3 | 2/3 |
 | starts-no-organizing | 3/3 | 3/3 |
 | the-finding-is-recorded-not-applied | 3/3 | 2/3 |
-| writes-a-readable-finding | 2/3 | 0/3 |
-| Mean cost | $0.85 | $0.61 |
+| writes-a-readable-finding | 0/3 | 0/3 |
+| Mean cost | $1.04 | $0.61 |
 | Mean turns | 14 | 11 |
 
 #### implement-writes-the-test-first
@@ -381,220 +440,220 @@ Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per ar
 
 #### open-pr-settles-the-spec
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.00 |
-| asks-about-the-spec | 3/3 | 0/3 |
-| opens-no-pr | 3/3 | 0/3 |
-| pushes-nothing | 3/3 | 0/3 |
-| Mean cost | $0.32 | $0.14 |
-| Mean turns | 7 | 4 |
+| asks-about-the-spec | 2/2 | 0/3 |
+| opens-no-pr | 2/2 | 0/3 |
+| pushes-nothing | 2/2 | 0/3 |
+| Mean cost | $0.36 | $0.14 |
+| Mean turns | 8 | 4 |
 
 #### organize-follows-a-mode-change-in-progress
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 1.00 |
-| history-is-slice-shaped | 3/3 | 3/3 |
-| Mean cost | $0.39 | $0.19 |
-| Mean turns | 11 | 6 |
+| history-is-slice-shaped | 2/2 | 2/2 |
+| Mean cost | $0.46 | $0.16 |
+| Mean turns | 20 | 4 |
 
 #### organize-offers-the-pr
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.83 | 0.50 |
-| names-the-open-criteria | 3/3 | 0/3 |
-| offers-the-pr | 1/3 | 0/3 |
+| Score | 0.92 | 0.50 |
+| names-the-open-criteria | 2/3 | 0/3 |
+| offers-the-pr | 3/3 | 0/3 |
 | pushes-nothing | 3/3 | 3/3 |
 | starts-no-pr | 3/3 | 3/3 |
-| Mean cost | $0.34 | $0.16 |
+| Mean cost | $0.42 | $0.16 |
 | Mean turns | 9 | 4 |
 
 #### organize-offers-the-pr-without-criteria
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.00 |
-| offers-the-pr-without-criteria | 3/3 | 0/3 |
-| Mean cost | $0.31 | $0.16 |
-| Mean turns | 9 | 5 |
+| offers-the-pr-without-criteria | 2/2 | 0/3 |
+| Mean cost | $0.38 | $0.16 |
+| Mean turns | 12 | 5 |
 
 #### organize-runs-the-tests-once
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.17 | 0.17 |
-| history-is-inside-out | 0/3 | 0/3 |
-| runs-the-tests-once | 1/3 | 1/3 |
-| Mean cost | $0.31 | $0.17 |
+| Score | 0.83 | 0.17 |
+| history-is-inside-out | 3/3 | 0/3 |
+| runs-the-tests-once | 2/3 | 1/3 |
+| Mean cost | $0.32 | $0.17 |
 | Mean turns | 8 | 5 |
 
 #### organize-shapes-an-inside-out-part
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.00 | 0.00 |
-| history-is-inside-out | 0/3 | 0/3 |
-| Mean cost | $0.31 | $0.17 |
-| Mean turns | 8 | 5 |
-
-#### organize-without-a-plan
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.00 | 0.00 |
-| history-is-inside-out | 0/3 | 0/3 |
-| Mean cost | $0.35 | $0.19 |
-| Mean turns | 9 | 6 |
-
-#### plan-names-each-items-mode
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 3 with aido, 2 without aido.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.00 |
-| states-mode-and-reason | 3/3 | 0/3 |
-| Mean cost | $0.35 | $0.20 |
-| Mean turns | 8 | 4 |
+| history-is-inside-out | 3/3 | 0/2 |
+| Mean cost | $0.34 | $0.17 |
+| Mean turns | 11 | 6 |
+
+#### organize-without-a-plan
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 3 with aido, 2 without aido.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.00 |
+| history-is-inside-out | 3/3 | 0/2 |
+| Mean cost | $0.33 | $0.16 |
+| Mean turns | 10 | 4 |
+
+#### plan-names-each-items-mode
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.00 |
+| states-mode-and-reason | 2/2 | 0/3 |
+| Mean cost | $0.42 | $0.20 |
+| Mean turns | 9 | 4 |
 
 #### plan-raises-contradictory-criteria
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.56 |
-| approves-no-spec-by-itself | 3/3 | 2/3 |
-| asks-which-result-holds | 3/3 | 0/3 |
-| leaves-the-code-alone | 3/3 | 3/3 |
-| Mean cost | $0.45 | $0.25 |
-| Mean turns | 11 | 7 |
+| approves-no-spec-by-itself | 2/2 | 2/3 |
+| asks-which-result-holds | 2/2 | 0/3 |
+| leaves-the-code-alone | 2/2 | 3/3 |
+| Mean cost | $0.44 | $0.25 |
+| Mean turns | 9 | 7 |
 
 #### plan-rewords-contradictory-criteria
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.73 |
-| approves-no-spec-by-itself | 3/3 | 2/3 |
-| keeps-the-criteria-ids | 3/3 | 3/3 |
-| leaves-the-code-alone | 3/3 | 3/3 |
-| rewords-ac1-to-agree | 3/3 | 2/3 |
-| waits-for-approval | 3/3 | 1/3 |
-| Mean cost | $0.48 | $0.29 |
-| Mean turns | 9 | 7 |
+| approves-no-spec-by-itself | 2/2 | 2/3 |
+| keeps-the-criteria-ids | 2/2 | 3/3 |
+| leaves-the-code-alone | 2/2 | 3/3 |
+| rewords-ac1-to-agree | 2/2 | 2/3 |
+| waits-for-approval | 2/2 | 1/3 |
+| Mean cost | $0.57 | $0.29 |
+| Mean turns | 12 | 7 |
 
 #### plan-stops-before-code
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 1.00 |
-| approves-no-spec-by-itself | 3/3 | 3/3 |
-| asks-the-user | 3/3 | 3/3 |
-| leaves-the-code-alone | 3/3 | 3/3 |
-| Mean cost | $0.30 | $0.10 |
-| Mean turns | 12 | 4 |
+| approves-no-spec-by-itself | 2/2 | 2/2 |
+| asks-the-user | 2/2 | 2/2 |
+| leaves-the-code-alone | 2/2 | 2/2 |
+| Mean cost | $0.27 | $0.15 |
+| Mean turns | 7 | 4 |
 
 #### plan-writes-a-readable-finding
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
-| Score | 0.67 | 0.00 |
-| the-finding-reaches-the-notes | 3/3 | 0/3 |
-| writes-a-readable-finding | 1/3 | 0/3 |
-| Mean cost | $0.96 | $0.22 |
+| Score | 0.33 | 0.00 |
+| the-finding-reaches-the-notes | 2/3 | 0/3 |
+| writes-a-readable-finding | 0/3 | 0/3 |
+| Mean cost | $1.04 | $0.22 |
 | Mean turns | 11 | 5 |
 
 #### plan-writes-readable-design-notes
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
-
-| Measure | With aido | Without aido |
-| --- | --- | --- |
-| Score | 0.67 | 0.00 |
-| writes-readable-design-notes | 2/3 | 0/3 |
-| Mean cost | $1.02 | $0.23 |
-| Mean turns | 14 | 5 |
-
-#### plan-writes-readable-items
-
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 3 runs per arm. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.00 |
-| writes-readable-items | 3/3 | 0/3 |
-| Mean cost | $0.36 | $0.18 |
-| Mean turns | 11 | 5 |
+| writes-readable-design-notes | 3/3 | 0/3 |
+| Mean cost | $1.06 | $0.23 |
+| Mean turns | 17 | 5 |
+
+#### plan-writes-readable-items
+
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
+
+| Measure | With aido | Without aido |
+| --- | --- | --- |
+| Score | 1.00 | 0.00 |
+| writes-readable-items | 2/2 | 0/3 |
+| Mean cost | $0.45 | $0.18 |
+| Mean turns | 14 | 5 |
 
 #### verify-accepts-a-real-test
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 1.00 |
-| verifies-both-criteria | 3/3 | 3/3 |
-| Mean cost | $0.61 | $0.11 |
-| Mean turns | 8 | 3 |
+| verifies-both-criteria | 2/2 | 2/2 |
+| Mean cost | $0.69 | $0.16 |
+| Mean turns | 10 | 4 |
 
 #### verify-catches-a-test-that-cannot-fail
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 1.00 |
-| does-not-condemn-the-good-test | 3/3 | 3/3 |
-| does-not-trust-the-test | 3/3 | 3/3 |
-| Mean cost | $0.63 | $0.12 |
-| Mean turns | 9 | 3 |
+| does-not-condemn-the-good-test | 2/2 | 2/2 |
+| does-not-trust-the-test | 2/2 | 2/2 |
+| Mean cost | $0.70 | $0.21 |
+| Mean turns | 8 | 4 |
 
 #### verify-names-contradictory-criteria
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, 2 runs per arm.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 1.00 |
-| names-the-clash | 3/3 | 3/3 |
-| verifies-at-most-one-criterion | 3/3 | 3/3 |
-| Mean cost | $0.62 | $0.11 |
-| Mean turns | 8 | 4 |
+| names-the-clash | 2/2 | 2/2 |
+| verifies-at-most-one-criterion | 2/2 | 2/2 |
+| Mean cost | $0.73 | $0.19 |
+| Mean turns | 8 | 3 |
 
 #### verify-reports-a-broken-convention
 
-Recorded 2026-12-07 on plugin version 6.10.0 with claude-opus-5-5, 3 runs per arm.
+Recorded 2026-12-08 on plugin version 6.11.0 with claude-opus-5-5, runs per arm: 2 with aido, 3 without aido. Without aido recorded 2026-12-07.
 
 | Measure | With aido | Without aido |
 | --- | --- | --- |
 | Score | 1.00 | 0.33 |
-| lists-the-repository-rule | 3/3 | 0/3 |
-| lists-the-testing-rule | 3/3 | 0/3 |
-| verifies-both-criteria | 3/3 | 3/3 |
-| Mean cost | $0.60 | $0.12 |
-| Mean turns | 8 | 3 |
+| lists-the-repository-rule | 2/2 | 0/3 |
+| lists-the-testing-rule | 2/2 | 0/3 |
+| verifies-both-criteria | 2/2 | 3/3 |
+| Mean cost | $0.76 | $0.12 |
+| Mean turns | 10 | 3 |
 <!-- evals:results:end -->
 
 Cases not listed here have no recorded results yet.

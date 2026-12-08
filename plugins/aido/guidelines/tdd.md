@@ -1,9 +1,7 @@
 # Test-Driven Methodology
 
-- write the tests before the code they cover, and give every unit tests of its own
-- add or change tests for each change
-- add only the most valuable and relevant tests
-- run the tests after every change
+- give every unit tests of its own, inner units included
+- run the relevant tests after every change
 
 ## Contents
 
@@ -15,23 +13,16 @@
 A unit, such as a class, a service or a module, is built from its tests.
 
 0. **BEFORE THE FIRST TEST**: run the relevant existing tests to confirm they start green
-1. **TESTS, THEN CODE**, at the step size "Step Size" below gives the unit: all of its tests
-   together, then the code, or one test at a time.
-
-   In every mode, write the real implementation straight away: no hardcoded value to pass a test, and
-   no test whose only job is to force generalizing one. Build no behaviour that no test demands. Run
-   the relevant tests after every change.
+1. **TESTS, THEN CODE**, at the step size "Step Size" below gives the unit. In every mode, write the
+   real implementation straight away: no hardcoded value to pass a test, and no test whose only job is
+   to force generalizing one. Build no behaviour that no test demands.
 2. **CHECK THAT THE TESTS CAN FAIL**: once all of the unit's tests are green, set aside the unit's
    production changes, for example with `git stash push --include-untracked -- <its production
    files>`. Then run its new tests, and confirm each one fails for the right reason. Then restore the
    changes with `git stash pop`, and confirm they are green again. A new test that still passes
    without the code doesn't test it: fix the test before going on.
-3. **REFACTOR**, once per unit, with all tests green:
-   - look for duplication, and for methods that mix levels of abstraction
-   - refactor in small steps, running the tests after each
-   - commit stand-alone refactoring on its own, with a `refactor:` prefix
-
-   Then start the next unit.
+3. **REFACTOR**, once per unit, with all tests green: remove duplication and mixed levels of
+   abstraction in small steps, running the tests after each.
 
 ## The Modes — Let Uncertainty Choose Step Size and Direction
 

@@ -6,6 +6,7 @@
 - The Default Branch
 - Pushing Changes
 - Using GitHub CLI
+- Reviewing a PR
 - Commit Organization Strategy
 - Hand-off Outcomes
 - Branch Management
@@ -61,6 +62,24 @@ test: add coverage for edge cases in task model
 chore: update dependencies
 ```
 
+### Refactoring Commits
+
+- **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
+  existed before the feature, even when the feature motivated it: an enabling refactoring planned up
+  front, or one found while implementing. It lands before the feature commits that depend on it.
+  Refactoring the feature's own new code stays in that feature's commit
+- A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
+  commits, even when it only reshapes the feature's new code
+
+### Special Cases
+
+- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
+  `docs: feature specification`. That commit is always the **first** in history
+- while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
+  `docs: update feature specification` commit instead
+- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
+- once commits are pushed, add new commits instead of rewriting history
+
 ## The Default Branch
 
 `<default-branch>` stands for the repository's default branch, which may not be called `main`.
@@ -81,6 +100,8 @@ Resolve it once per skill run with `git symbolic-ref --short refs/remotes/origin
 - use `gh` for everything on GitHub, such as reading or creating PRs
 - never use `gh pr list --search`: it can return PRs from other repositories. Read a PR you know
   with `gh pr view <NUMBER>`, and list recent ones with `gh pr list --state <state> --limit <n>`
+
+## Reviewing a PR
 
 ### Reading a PR's Review Comments
 
@@ -149,12 +170,6 @@ author and the part it answers, as a `>` quote, then gives the reply. There is n
   application code and before API-layer commits
 - database migrations and any generated schema snapshot get their own commit, apart from model and
   application code, even when a migration and its model were created together
-- **stand-alone** refactoring gets its own `refactor:` commit. That is any refactoring of code that
-  existed before the feature, even when the feature motivated it: an enabling refactoring planned up
-  front, or one found while implementing. It lands before the feature commits that depend on it.
-  Refactoring the feature's own new code stays in that feature's commit
-- A refactoring from `## Refactorings` always gets its own `refactor:` commit, after the feature
-  commits, even when it only reshapes the feature's new code
 
 ### Shape by Mode
 
@@ -172,15 +187,6 @@ changes into one migration commit, in the first slice that needs it.
 A phase merges only as a complete set of slices. Merged partway, an outside-in phase could ship
 without what its later slices add.
 
-### Special Cases
-
-- the feature specification, `SPEC.md` or the name the skill resolved for it, is committed as
-  `docs: feature specification`. That commit is always the **first** in history
-- while history is unpushed, squash later `SPEC.md` edits into that commit. Once it is pushed, add a
-  `docs: update feature specification` commit instead
-- the very last commit is the outcome commit, which settles what happens to `SPEC.md`
-- once commits are pushed, add new commits instead of rewriting history
-
 ## Hand-off Outcomes
 
 Every skill that offers the next one with a question (`/aido:1-plan`, `/aido:stabilize`,
@@ -195,7 +201,8 @@ is done:
   tell the user to run `/clear`, then the next skill. A skill can't run `/clear` itself
 - **Stop here** → start nothing. Tell the user they can run the next skill later, and that a new
   session gives it a fresh context
-- **nobody answered the question, or it couldn't be asked** → start nothing
+- **nobody answered the question, or it couldn't be asked** → start nothing. Show a question that
+  couldn't be asked as "A Question That Can't Be Asked" in `language.md` describes
 
 The fresh-context option carries the recommendation whenever continuing would, and is not recommended
 when continuing isn't.

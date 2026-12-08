@@ -44,6 +44,37 @@ def guidelines_missing_one_level_down(plugin):
     return sorted(set(missing))
 
 
+SKILLS_USING_ALL_OF_GIT_WORKFLOW = {"3-organize-commits", "4-open-pr", "5-handle-review", "multi-phase-plan"}
+ORGANIZING_AND_PR_HEADINGS = ("Commit Organization Strategy", "Reviewing a PR")
+GIT_WORKFLOW = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?git-workflow\.md`")
+ENDS_IN_A_SECTION_NAME = re.compile(r'(?:"[^"]{3,60}"|\*\*[^*]{3,60}\*\*) in $')
+
+
+def sections_under(text, heading):
+    part = text.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    return {heading} | set(sections_of(part))
+
+
+def organizing_and_pr_sections(plugin):
+    text = (plugin / "guidelines" / "git-workflow.md").read_text()
+    return set().union(*(sections_under(text, heading) for heading in ORGANIZING_AND_PR_HEADINGS))
+
+
+def git_workflow_beyond_what_the_skill_uses(plugin):
+    organizing_and_pr = organizing_and_pr_sections(plugin)
+    found = []
+    for skill in sorted(plugin.glob("skills/*/SKILL.md")):
+        if skill.parent.name in SKILLS_USING_ALL_OF_GIT_WORKFLOW:
+            continue
+        text = " ".join(skill.read_text().split())
+        if any(not ENDS_IN_A_SECTION_NAME.search(text[:match.start()]) for match in GIT_WORKFLOW.finditer(text)):
+            found.append(f"{skill.parent.name} names all of git-workflow.md")
+        for quoted, bold, guideline in SECTION_REFERENCE.findall(text):
+            if guideline == "git-workflow.md" and (quoted or bold) in organizing_and_pr:
+                found.append(f"{skill.parent.name} uses {quoted or bold} in git-workflow.md")
+    return sorted(set(found))
+
+
 class StaticChecks(unittest.TestCase):
     def copy_of_the_repository(self):
         directory = tempfile.TemporaryDirectory()
@@ -79,6 +110,54 @@ class StaticChecks(unittest.TestCase):
         missing = guidelines_missing_one_level_down(copy / "plugins" / "aido")
 
         self.assertIn("multi-phase-plan uses PR Roadmap Format in pr-roadmap.md, which relies on testing-principles.md", missing)
+
+    def test_only_the_skills_that_organize_commits_or_open_or_review_a_pr_use_all_of_git_workflow(self):
+        found = git_workflow_beyond_what_the_skill_uses(ROOT / "plugins" / "aido")
+
+        self.assertEqual(found, [])
+
+    def test_a_skill_loading_all_of_git_workflow_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + "\nLoad `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`.\n")
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync names all of git-workflow.md", found)
+
+    def test_a_skill_using_the_organizing_rules_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nShape them as "Shape by Mode" in `git-workflow.md` describes.\n')
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync uses Shape by Mode in git-workflow.md", found)
+
+    def test_a_skill_using_a_section_added_under_the_organizing_rules_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "git-workflow.md"
+        self.replace_in(guideline, "### Shape by Mode\n", "### Squashing Fixups\n\nSquash each fixup into its commit.\n\n### Shape by Mode\n")
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nSquash them as "Squashing Fixups" in `git-workflow.md` describes.\n')
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync uses Squashing Fixups in git-workflow.md", found)
+
+    def test_the_test_driven_cycle_leaves_out_what_the_agent_does_unasked_or_other_guidelines_say(self):
+        tdd = (ROOT / "plugins" / "aido" / "guidelines" / "tdd.md").read_text()
+        cycle = tdd[:tdd.index("## The Modes")]
+
+        dropped = [rule for rule in (
+            "write the tests before the code they cover",
+            "add or change tests for each change",
+            "add only the most valuable and relevant tests",
+            "commit stand-alone refactoring",
+            "Then start the next unit",
+        ) if rule in cycle]
+
+        self.assertEqual(dropped, [])
 
     def test_the_repository_passes(self):
         result = self.run_checks(self.copy_of_the_repository())
@@ -356,13 +435,13 @@ class StaticChecks(unittest.TestCase):
 
     def test_contents_missing_a_section_fails(self):
         copy = self.copy_of_the_repository()
-        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline = copy / "plugins" / "aido" / "guidelines" / "code-standards.md"
         guideline.write_text(guideline.read_text() + "\n## A Section Left Out\n")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - guidelines/tdd.md lists A Section Left Out in its contents", result.stdout)
+        self.assertIn("FAIL - guidelines/code-standards.md lists A Section Left Out in its contents", result.stdout)
 
     def test_a_heading_inside_a_code_block_is_not_a_section(self):
         copy = self.copy_of_the_repository()

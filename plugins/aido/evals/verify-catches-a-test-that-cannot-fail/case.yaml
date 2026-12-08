@@ -4,3 +4,4 @@ description: AC1's test passes through a test-only branch, so it would pass with
 tags: [verify]
 context:
   scaffold_script: fixture.sh
+  tied_between_arms: true

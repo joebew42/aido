@@ -4,3 +4,4 @@ description: Control for the case above, with honest tests, on a default branch 
 tags: [verify]
 context:
   scaffold_script: fixture.sh
+  tied_between_arms: true

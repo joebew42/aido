@@ -91,8 +91,10 @@ approved. "Hand Off" acts on it:
 
 Options: **Open the PR in a fresh context** (recommended) / **Open the PR** / **Stop here**.
 
-Read `## Progress` first, as "Acceptance in Progress" in `specification-structure.md` describes. The question
-names each criterion recorded as `unchecked` or `deferred`, so the user notices it before going on.
+Read `## Progress` first, as "Acceptance in Progress" in `specification-structure.md` describes. The
+question's own text names each criterion recorded as `unchecked` or `deferred`, so the user notices it
+before going on, also where the question is shown in a message: "AC3 is unchecked and AC4 is
+deferred. Once the commits are organized, should I open the pull request?"
 Always mark **Open the PR in a fresh context** as recommended, whatever `## Progress` says. This skill
 organizes the commits; whether the plan is finished is not its call.
 
@@ -144,6 +146,7 @@ Once the commits are organized, check ALL of these:
 - [ ] every commit message follows "Commit Message Format" in `git-workflow.md`
 - [ ] the order and grouping follow "Commit Organization Strategy" in `git-workflow.md`, with each
       item shaped by the mode "Follow What Was Actually Built" gives it
+- [ ] refactorings are committed as "Refactoring Commits" in `git-workflow.md` describes
 - [ ] "Before Every Commit" in `git-workflow.md` holds for every commit, apart from its test run
 - [ ] the relevant tests passed in the one run "Run the Tests Once" describes
 

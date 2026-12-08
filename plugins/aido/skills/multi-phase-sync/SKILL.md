@@ -9,7 +9,7 @@ disable-model-invocation: false
 
 Update the main plan PR from the state of each phase PR.
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`.
+Load "Commits", "Pushing Changes" and "Using GitHub CLI" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything you write for a person.
 
