@@ -8,6 +8,7 @@ than a low score: invalid runs are left out of the scores, and the command exits
 import argparse
 import concurrent.futures
 import fnmatch
+import functools
 import hashlib
 import io
 import json
@@ -231,14 +232,14 @@ def judge_passed(reply):
     return bool(lines) and lines[-1].strip(" *_`.") == "PASS"
 
 
-def judge_vote(prompt, directory, run):
+def judge_vote(prompt, directory, run, model):
     """One judge session's verdict. What it cost is added to the run it graded."""
-    reply = next(events(isolated_claude(prompt, directory, "--model", JUDGE_MODEL, "--output-format", "json").stdout), {})
+    reply = next(events(isolated_claude(prompt, directory, "--model", model, "--output-format", "json").stdout), {})
     run.judge_cost += reply.get("total_cost_usd", 0) or 0
     return judge_passed(str(reply.get("result", "")))
 
 
-def grade_llm(meta, rubric, run):
+def grade_llm(meta, rubric, run, model=JUDGE_MODEL):
     """Two agreeing votes decide. A split asks for a third."""
     subject = grader_target(meta, "focus", run)
     prompt = (
@@ -247,9 +248,9 @@ def grade_llm(meta, rubric, run):
         "Reason in a few sentences first, then end with a last line of only PASS or FAIL."
     )
     with tempfile.TemporaryDirectory() as directory:
-        votes = [judge_vote(prompt, directory, run) for _ in range(2)]
+        votes = [judge_vote(prompt, directory, run, model) for _ in range(2)]
         if votes[0] != votes[1]:
-            votes.append(judge_vote(prompt, directory, run))
+            votes.append(judge_vote(prompt, directory, run, model))
     return sum(votes) * 2 > len(votes)
 
 
@@ -791,11 +792,12 @@ def summarised_plans(report, cases):
     return planned_runs(cases, PLUGIN_ARMS, report["runs_requested"] // (len(PLUGIN_ARMS) * len(cases)))
 
 
-def regrade(output_dir, report_dir):
+def regrade(output_dir, report_dir, judge_model=JUDGE_MODEL):
     summary = output_dir / "summary.json"
     report = json.loads(summary.read_text())
+    judge = functools.partial(grade_llm, model=judge_model)
     for run in report["runs"]:
-        regrade_run(run, PLUGIN / "evals")
+        regrade_run(run, PLUGIN / "evals", judge)
     names = sorted({run["case"] for run in report["runs"]})
     report["cases"] = {
         name: {arm.name: summarise([r for r in report["runs"] if r["case"] == name], arm.name) for arm in PLUGIN_ARMS}
@@ -826,10 +828,11 @@ def main():
     parser.add_argument("--full-round", action="store_true", help="run and record in full the cases marked as tied between the arms")
     parser.add_argument("--rerun-without-aido", action="store_true", help="run the arm without aido even for a case whose recorded results without aido could be reused")
     parser.add_argument("--regrade", type=Path, help="judge the saved reports of an earlier run's output directory again, running no agents")
+    parser.add_argument("--judge-model", default=JUDGE_MODEL, help="the model that judges the reports when regrading")
     args = parser.parse_args()
 
     if args.regrade:
-        return regrade(args.regrade, args.report_dir)
+        return regrade(args.regrade, args.report_dir, args.judge_model)
 
     current = args.plugin_dir or PLUGIN
     if not args.baseline:

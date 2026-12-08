@@ -1060,6 +1060,37 @@ class JudgeVotes(unittest.TestCase):
         self.assertEqual(run.judge_cost, 0.75)
 
 
+class JudgeModel(unittest.TestCase):
+    def models_asked(self):
+        asked = []
+
+        def judge(prompt, cwd, *extra):
+            asked.append(extra[extra.index("--model") + 1])
+            return subprocess.CompletedProcess([], 0, stdout=json.dumps({"type": "result", "result": "PASS"}), stderr="")
+
+        patch = mock.patch.object(evals, "isolated_claude", judge)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return asked
+
+    def test_regrading_asks_the_judge_model_it_is_given(self):
+        asked = self.models_asked()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "evals" / "case-a" / "graders").mkdir(parents=True)
+            (root / "evals" / "case-a" / "graders" / "judged.md").write_text("---\ntype: llm\n---\n\nThe rubric\n")
+            saved = root / "trace.jsonl"
+            saved.write_text(json.dumps({"type": "result", "result": "the report"}))
+            run = {"case": "case-a", "arm": "with", "valid": True, "trace": str(saved), "graders": {"judged": False},
+                   "score": 0.0, "cost": 0, "turns": 1}
+            (root / "summary.json").write_text(json.dumps({"plugin_version": "1", "planned_runs": {"case-a": {"with": 1, "without": 0}}, "runs": [run]}))
+
+            with mock.patch.object(evals, "PLUGIN", root), mock.patch.object(evals, "update_report"), mock.patch("builtins.print"):
+                evals.regrade(root, root / "report", judge_model="haiku")
+
+        self.assertEqual(asked, ["haiku", "haiku"])
+
+
 class JudgeCost(unittest.TestCase):
     def test_a_runs_cost_includes_the_judge_sessions_that_graded_it(self):
         grader = "---\ntype: llm\n---\n\nThe rubric\n"
