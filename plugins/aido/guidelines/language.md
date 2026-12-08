@@ -10,6 +10,7 @@ reports.
 - Examples
 - Use Plain Words, Not Workflow Terms
 - Asking Questions
+- A Question That Can't Be Asked
 - Showing What Changed
 - Ending a Skill
 - Shorter Must Not Lose Meaning
@@ -94,6 +95,16 @@ so the user is interrupted once per stage. The second answer counts only on appr
 
 - **4 items or fewer** → multi-select, one option per title
 - **more than 4** → options **All** / **None** / **By number** (the user types the numbers)
+
+## A Question That Can't Be Asked
+
+When a skill says to ask, and the question can't be asked, such as with no `AskUserQuestion` tool,
+don't skip it, and don't choose an option for the user, not even the recommended one:
+
+- show the question in your last message, before the ending block, with every option and which one is
+  recommended
+- start nothing and approve nothing the answer would decide. The skill goes on as it does when nobody
+  answers. When it says nothing for that case, stop there
 
 ## Showing What Changed
 

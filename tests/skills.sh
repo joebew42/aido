@@ -374,6 +374,13 @@ guidelines/language.md|### In an Issue
 guidelines/asking-one-at-a-time.md|## One Item at a Time
 guidelines/asking-one-at-a-time.md|the exception to being interrupted once per stage
 guidelines/asking-one-at-a-time.md|ask about the first undecided item only, as text, and stop
+guidelines/language.md|## A Question That Can't Be Asked
+guidelines/language.md|don't skip it, and don't choose an option for the user, not even the recommended one
+guidelines/language.md|show the question in your last message, before the ending block, with every option and which one is recommended
+skills/2-implement/SKILL.md|act as "A Question That Can't Be Asked" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes
+guidelines/git-workflow.md|"A Question That Can't Be Asked" in `language.md`
+guidelines/copilot-cli.md|"A Question That Can't Be Asked" in `language.md`
+guidelines/asking-one-at-a-time.md|"A Question That Can't Be Asked" in `language.md`
 guidelines/subagents.md|it returns a report and adds no ending block
 guidelines/subagents.md|never to edit files, unless the skill's own brief names an exception
 skills/verify/SKILL.md|"The Shared Brief" in `${CLAUDE_PLUGIN_ROOT}/guidelines/subagents.md`
@@ -625,6 +632,14 @@ contradiction_rules="$(
 [ "$contradiction_rules" = "$plugin/skills/verify/SKILL.md
 $plugin/guidelines/specification-structure.md" ]
 report $? "only specification-structure.md, and the verification brief that copies it, say what makes criteria contradict"
+
+unaskable_rules="$(
+  for file in "$plugin"/skills/*/SKILL.md "$plugin"/guidelines/*.md; do
+    on_one_line "$file" | grep -qiF 'show the question in your last message' && echo "$file"
+  done
+)"
+[ "$unaskable_rules" = "$plugin/guidelines/language.md" ]
+report $? "only language.md says what to do with a question that can't be asked${unaskable_rules:+, not: $(echo $unaskable_rules)}"
 
 test_run_reasons="$(grep -rlF -- 'tested while they were built' "$plugin/skills" "$plugin/guidelines")"
 [ "$test_run_reasons" = "$plugin/guidelines/git-workflow.md" ]

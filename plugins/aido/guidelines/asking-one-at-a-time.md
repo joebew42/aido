@@ -10,8 +10,9 @@ user reasons about each one instead of picking from a list:
 - the options are the ones the skill names. Mark one of them recommended, and say why in a few
   words in its description
 - the skill decides what each answer does, and when it acts on it
-- when `AskUserQuestion` isn't available, ask about the first undecided item only, as text, and stop.
-  Don't list the other items or their recommendations: they wait for the answer
+- when `AskUserQuestion` isn't available, ask about the first undecided item only, as text, and stop,
+  as "A Question That Can't Be Asked" in `language.md` describes. Don't list the other items or their
+  recommendations: they wait for the answer
 
 This is the exception to being interrupted once per stage. Questions that "Asking Questions" in
 `language.md` joins stay joined, in one call.

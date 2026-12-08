@@ -201,7 +201,8 @@ is done:
   tell the user to run `/clear`, then the next skill. A skill can't run `/clear` itself
 - **Stop here** → start nothing. Tell the user they can run the next skill later, and that a new
   session gives it a fresh context
-- **nobody answered the question, or it couldn't be asked** → start nothing
+- **nobody answered the question, or it couldn't be asked** → start nothing. Show a question that
+  couldn't be asked as "A Question That Can't Be Asked" in `language.md` describes
 
 The fresh-context option carries the recommendation whenever continuing would, and is not recommended
 when continuing isn't.
