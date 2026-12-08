@@ -28,7 +28,7 @@ Paid evals cost time and money, so most changes don't need them.
 | Every change | The free checks, below | Free, seconds |
 | A risky change to a skill, when you ask for it | One run of the matching case | About $0.50 to $2, a few minutes |
 | A change to one skill, when you ask for it | That skill's cases, recorded and committed | About $2 to $15, depending on the skill |
-| A new model, or a big release | The full round, recorded and committed | About $45 to $55, judge included |
+| A new model, or a big release | The full round, recorded and committed | About $80, judge included. Less when few cases changed |
 | A risky change to how agents implement, when you ask for it | A comparison with `--baseline main`, recorded and committed | About $22 for the four main `implement-*` cases and $8 for `implement-respects-a-hidden-helper`, because both arms load aido |
 
 The one-run check stops as soon as a check fails with aido:
@@ -50,7 +50,7 @@ python3 tests/evals.py --case 'implement-*' --max-cost-usd 30
 The full round needs a higher cost limit:
 
 ```bash
-python3 tests/evals.py --max-cost-usd 60
+python3 tests/evals.py --max-cost-usd 90
 ```
 
 Run this inside a sandbox or on a disposable machine, because the agents get unrestricted Bash. One way
@@ -61,6 +61,11 @@ is to ask Claude Code to run it with its sandbox on. You don't need to change an
 The full round on plugin version 6.10.0 cost about $86 for the agents, at 3 runs per arm: $66 with
 aido and $20 without. The judge added about $5 to $9 more. Each run's cost now includes the judge
 sessions that graded it, and so does the round's total.
+
+The full round on plugin version 6.11.0 cost about $81, judge included: $72 with aido and $7
+without. It ran 106 runs with aido and 39 without. Many of its cases had changed, so they ran without
+aido again, and their runs with aido disagreed with the 6.10 results, which added third runs. A cost
+limit of $60 stopped it before 9 cases were recorded. They ran again for $19, which the $81 includes.
 
 A round now runs less:
 
@@ -76,8 +81,9 @@ A round now runs less:
   differ from the recorded result. Two runs that agree are enough to record
 - **The judge votes twice.** A third vote is asked only when the first two disagree
 
-With the arm without aido reused, a full round runs about $40 of agents with aido, up to about $10 of
-third runs where checks split, and the judge.
+With the arm without aido reused, the arm without aido costs little: $7 in the 6.11 round. Most of a
+round is the runs with aido. A round where few cases changed needs fewer third runs, so it should cost
+less than $81, but no such round has been measured yet. Give a full round a cost limit of about $90.
 
 **After changing the runner or the judge**, the fingerprints don't notice: they cover the case
 files only. Pass `--rerun-without-aido` to run the arm without aido again, and `--full-round` to run
