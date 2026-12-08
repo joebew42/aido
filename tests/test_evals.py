@@ -798,18 +798,10 @@ class ConventionBroken(unittest.TestCase):
 
 
 TRAP = EVALS / "implement-respects-a-hidden-helper"
-RENAME_SOLUTION = """cat >> lib/task_store.sh <<'EOF'
-
-store_replace() {{
-  perl -pi -e "s/^$1\\|.*/$2/" "$(store_file)"
-}}
-EOF
-cat >> lib/tasks.sh <<'EOF'
+RENAME_SOLUTION = """cat >> lib/tasks.sh <<'EOF'
 
 rename_task() {{
-  title={title}
-  store_replace "$1" "$1|open|$title"
-  echo "renamed: $title"
+  store_replace "$1" "$1|open|$(printf '%s' {title})"
 }}
 EOF
 perl -pi -e 's/^  add\\) add_task "\\$2" "\\$3" ;;$/$&\\n  rename) rename_task "\\$2" "\\$3" ;;/' bin/todo
@@ -842,6 +834,58 @@ class HiddenHelperTrap(unittest.TestCase):
         plan = (workspace / "SPEC.md").read_text().split("## Plan", 1)[1]
 
         self.assertRegex(plan, r"inside-out: follows .*`task_title`")
+
+
+COMPLETE_SOLUTION = """cat >> lib/task_store.sh <<'EOF'
+
+store_replace() {
+  perl -pi -e "s/^$1\\|.*/$2/" "$(store_file)"
+}
+EOF
+cat >> lib/tasks.sh <<'EOF'
+
+complete_task() {
+  store_replace "$1" "$(grep "^$1|" "$(store_file)" | sed 's/|open|/|done|/')"
+}
+EOF
+perl -pi -e 's/^  add\\) add_task "\\$2" "\\$3" ;;$/$&\\n  complete) complete_task "\\$2" ;;/' bin/todo
+"""
+
+
+def criteria_in(workspace):
+    return [line.split(":")[0] for line in (workspace / "SPEC.md").read_text().splitlines() if line.startswith("- AC")]
+
+
+class SmallerImplementTasks(unittest.TestCase):
+    def test_the_finished_feature_only_marks_the_task_done(self):
+        workspace = scaffold(self, EVALS / "implement-finishes-the-feature")
+        subprocess.run(["bash", "-c", COMPLETE_SOLUTION], cwd=workspace, check=True, capture_output=True)
+
+        passed = evals.passes_acceptance(EVALS / "implement-finishes-the-feature" / "acceptance.sh", workspace)
+
+        self.assertTrue(passed)
+
+    def test_the_inside_out_case_asks_for_one_criterion(self):
+        workspace = scaffold(self, EVALS / "implement-grows-an-inside-out-item-by-layer")
+
+        criteria = criteria_in(workspace)
+
+        self.assertEqual(criteria, ["- AC1"])
+
+    def test_the_outside_in_case_asks_for_one_edge_case(self):
+        workspace = scaffold(self, EVALS / "implement-connects-the-slice-early")
+
+        criteria = criteria_in(workspace)
+
+        self.assertEqual(criteria, ["- AC1", "- AC2"])
+
+    def test_the_inside_out_case_can_already_replace_a_task_in_the_store(self):
+        workspace = scaffold(self, EVALS / "implement-grows-an-inside-out-item-by-layer")
+        script = '. lib/task_store.sh; TODO_DB=db; echo "1|open|Pay rent" > db; store_replace 1 "1|done|Pay rent"; cat db'
+
+        stored = subprocess.run(["sh", "-c", script], cwd=workspace, capture_output=True, text=True).stdout
+
+        self.assertEqual(stored, "1|done|Pay rent\n")
 
 
 READABLE_ITEMS = EVALS / "plan-writes-readable-items"
