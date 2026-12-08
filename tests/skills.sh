@@ -403,6 +403,10 @@ skills/2-implement/SKILL.md|**Organize in a fresh context**
 skills/3-organize-commits/SKILL.md|**Open the PR in a fresh context**
 guidelines/tdd.md|In every mode, write the real implementation straight away: no hardcoded value to pass a test, and no test whose only job is to force generalizing one
 guidelines/tdd.md|set aside the unit's production changes
+guidelines/tdd.md|run the relevant existing tests to confirm they start green
+guidelines/tdd.md|give every unit tests of its own, inner units included
+guidelines/tdd.md|Build no behaviour that no test demands
+guidelines/tdd.md|run the relevant tests after every change
 guidelines/tdd.md|run its new tests, and confirm each one fails for the right reason. Then restore the changes
 guidelines/tdd.md|**REFACTOR**, once per unit, with all tests green
 skills/2-implement/SKILL.md|Work through each unit without stopping to present each test cycle, in every mode

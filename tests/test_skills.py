@@ -126,6 +126,20 @@ class StaticChecks(unittest.TestCase):
 
         self.assertIn("multi-phase-sync uses Shape by Mode in git-workflow.md", found)
 
+    def test_the_test_driven_cycle_leaves_out_what_the_agent_does_unasked_or_other_guidelines_say(self):
+        tdd = (ROOT / "plugins" / "aido" / "guidelines" / "tdd.md").read_text()
+        cycle = tdd[:tdd.index("## The Modes")]
+
+        dropped = [rule for rule in (
+            "write the tests before the code they cover",
+            "add or change tests for each change",
+            "add only the most valuable and relevant tests",
+            "commit stand-alone refactoring",
+            "Then start the next unit",
+        ) if rule in cycle]
+
+        self.assertEqual(dropped, [])
+
     def test_the_repository_passes(self):
         result = self.run_checks(self.copy_of_the_repository())
 
@@ -402,13 +416,13 @@ class StaticChecks(unittest.TestCase):
 
     def test_contents_missing_a_section_fails(self):
         copy = self.copy_of_the_repository()
-        guideline = copy / "plugins" / "aido" / "guidelines" / "tdd.md"
+        guideline = copy / "plugins" / "aido" / "guidelines" / "code-standards.md"
         guideline.write_text(guideline.read_text() + "\n## A Section Left Out\n")
 
         result = self.run_checks(copy)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("FAIL - guidelines/tdd.md lists A Section Left Out in its contents", result.stdout)
+        self.assertIn("FAIL - guidelines/code-standards.md lists A Section Left Out in its contents", result.stdout)
 
     def test_a_heading_inside_a_code_block_is_not_a_section(self):
         copy = self.copy_of_the_repository()
