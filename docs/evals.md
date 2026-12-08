@@ -96,6 +96,7 @@ the tied cases in full.
 | `--plugin-dir <path>` | off | Runs the "with aido" arm on this copy of the plugin, and records nothing. Use it to check that a case fails when a rule is broken |
 | `--baseline <ref>` | off | Runs the second arm on the plugin as committed at this git ref, instead of without aido. With 2 or more valid runs per arm, it records the comparison in [Compared with an earlier version](#compared-with-an-earlier-version), and never in the results with and without aido |
 | `--regrade <output-dir>` | off | Judges a run's saved reports again, running no agents. Use it after changing a rubric |
+| `--judge-model` | `sonnet` | The model that judges, when regrading. Haiku disagreed with Sonnet on 3 of 129 saved verdicts, all on `names-the-open-criteria`, so Sonnet stays |
 
 A case with only an order check stops as soon as that check is settled. Any other check needs a
 finished run, so its case runs to the end. The checks on finished
