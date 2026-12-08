@@ -14,7 +14,8 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 ## Step 0: Learn the Project's Migration Tooling
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, and "Comments" in
+Load "Commits", "The Default Branch", "Pushing Changes" and "Branch Management" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`, and "Comments" in
 `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, which its "Before Every Commit" relies on. Gather the host repository's conventions as
 `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md` describes. From its agent instruction files,
 docs, scripts and existing migrations, find out:
@@ -118,7 +119,7 @@ Put your migration after every migration that landed on main.
 
 - [ ] stage the moved migration file(s)
 - [ ] stage the regenerated schema snapshot, if the project commits one
-- [ ] commit as `git-workflow.md` describes
+- [ ] commit as "Commits" in `git-workflow.md` describes
 
 **Commit message:**
 

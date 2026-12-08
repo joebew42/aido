@@ -23,6 +23,7 @@ Load `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` and follow it in everything 
 
 - run `git fetch origin`
 - load `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`,
+  "Commits", "The Default Branch", "Hand-off Outcomes" and "Branch Management" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`, `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`,
   `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`,

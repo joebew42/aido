@@ -185,6 +185,8 @@ skills/2-implement/SKILL.md|Never record a criterion as met without its evidence
 skills/2-implement/SKILL.md|Should I run a final design review over the whole feature?
 skills/2-implement/SKILL.md|Once implementation is complete, should I organize the commits?
 skills/2-implement/SKILL.md|Only the orchestrator writes `SPEC.md`
+skills/2-implement/SKILL.md|An orchestrator skips `code-standards.md`, `tdd.md` and `testing-principles.md`
+skills/2-implement/SKILL.md|Each child loads them in its own Step 0, before building its item
 skills/2-implement/SKILL.md|stop the loop. Report what failed, and the items not yet run
 skills/2-implement/SKILL.md|`loop <first>-<last>`, such as `loop 7-9`
 skills/2-implement/SKILL.md|Skip those already ticked in `## Progress`, and name them
@@ -270,7 +272,7 @@ skills/1-plan/SKILL.md|Before anything else in this step, read `${CLAUDE_PLUGIN_
 skills/1-plan/SKILL.md|has no route to choose. Approve it as "Approve the Draft"
 guidelines/planning-approvals.md|Show the draft, whole the first time, as "Showing What Changed"
 skills/1-plan/SKILL.md|Show the draft, whole the first time, as "Showing What Changed" in `${CLAUDE_PLUGIN_ROOT}/guidelines/language.md` describes, and say whether
-skills/1-plan/SKILL.md|Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded
+skills/1-plan/SKILL.md|`${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if they aren't loaded
 guidelines/specification-structure.md|An item is done only when its line is ticked
 guidelines/specification-structure.md|under a `### Acceptance` heading, the last heading in `## Progress`
 guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading

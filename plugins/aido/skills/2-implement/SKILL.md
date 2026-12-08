@@ -44,11 +44,14 @@ Load these once. They apply to every stack:
 
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/tdd.md`
-- `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/testing-principles.md`
+- "Commits", "The Default Branch" and "Hand-off Outcomes" in `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/project-conventions.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-file.md`
 - `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
+
+An orchestrator skips `code-standards.md`, `tdd.md` and `testing-principles.md`: it builds nothing.
+Each child loads them in its own Step 0, before building its item.
 
 ### Project conventions
 
@@ -99,7 +102,8 @@ of a plan whose first items are done: only the user decides how much this sessio
 The orchestrator builds nothing itself. Each plan item runs in a fresh child, which sees the full
 specification and guidelines. Only the orchestrator writes `SPEC.md`.
 
-**Before the first child**, run Step 0 and Step 0.5 once. Then choose the items to run, in plan order:
+**Before the first child**, run Step 0 and Step 0.5 once. If the final design review runs, read what
+its brief copies only then. Then choose the items to run, in plan order:
 
 - **`loop`** → every plan item not done, then every refactoring not done, as "Items in Progress" in
   `specification-structure.md` describes
@@ -213,8 +217,7 @@ has one goal post per slice. Before growing the units of a plan item or slice:
       post as "The Modes" in `tdd.md` describes
 - [ ] don't commit it while it is red. The per-commit gate skips it: the units committed meanwhile
       need their own tests and the existing suite green
-- [ ] commit it once green, where "Shape by Mode" in `git-workflow.md` says: with its slice for an
-      outside-in item, last otherwise
+- [ ] commit it once green: with its slice for an outside-in item, last otherwise
 - [ ] criteria marked `(manual)` get no test. The Acceptance Criteria Check confirms them
 
 When a test older than this feature already covers the criterion, name it and move on. Don't write
@@ -335,7 +338,7 @@ Then, in this session:
 
 ### Committing systemic refactorings
 
-Follow the stand-alone refactoring rule in `git-workflow.md`, loaded in Step 0.
+Follow "Refactoring Commits" in `git-workflow.md`, loaded in Step 0.
 
 When a plan item names a parked refactoring opportunity, remove its file once the refactoring is
 committed, and tell the user.
@@ -393,9 +396,8 @@ Apply "Before Every Commit" in `git-workflow.md` before every commit. Don't comm
 
 ## Commits
 
-Commit each unit as it is done, as "Commit Organization Strategy" in `git-workflow.md` describes:
-with its tests, in the shape "Shape by Mode" gives the item. `/aido:3-organize-commits` shapes the
-final history, not this skill.
+Commit each unit as it is done, with its tests, in the order it was built. `/aido:3-organize-commits`
+shapes the final history by each item's mode, not this skill.
 
 ## What Progress Records
 

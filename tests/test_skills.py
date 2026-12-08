@@ -44,6 +44,29 @@ def guidelines_missing_one_level_down(plugin):
     return sorted(set(missing))
 
 
+SKILLS_USING_ALL_OF_GIT_WORKFLOW = {"3-organize-commits", "4-open-pr", "5-handle-review", "multi-phase-plan"}
+ORGANIZING_AND_PR_SECTIONS = {
+    "Commit Organization Strategy", "General Principles", "Shape by Mode",
+    "Reviewing a PR", "Reading a PR's Review Comments", "Replying to Review Feedback",
+}
+GIT_WORKFLOW = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?git-workflow\.md`")
+ENDS_IN_A_SECTION_NAME = re.compile(r'(?:"[^"]{3,60}"|\*\*[^*]{3,60}\*\*) in $')
+
+
+def git_workflow_beyond_what_the_skill_uses(plugin):
+    found = []
+    for skill in sorted(plugin.glob("skills/*/SKILL.md")):
+        if skill.parent.name in SKILLS_USING_ALL_OF_GIT_WORKFLOW:
+            continue
+        text = " ".join(skill.read_text().split())
+        if any(not ENDS_IN_A_SECTION_NAME.search(text[:match.start()]) for match in GIT_WORKFLOW.finditer(text)):
+            found.append(f"{skill.parent.name} names all of git-workflow.md")
+        for quoted, bold, guideline in SECTION_REFERENCE.findall(text):
+            if guideline == "git-workflow.md" and (quoted or bold) in ORGANIZING_AND_PR_SECTIONS:
+                found.append(f"{skill.parent.name} uses {quoted or bold} in git-workflow.md")
+    return sorted(set(found))
+
+
 class StaticChecks(unittest.TestCase):
     def copy_of_the_repository(self):
         directory = tempfile.TemporaryDirectory()
@@ -79,6 +102,29 @@ class StaticChecks(unittest.TestCase):
         missing = guidelines_missing_one_level_down(copy / "plugins" / "aido")
 
         self.assertIn("multi-phase-plan uses PR Roadmap Format in pr-roadmap.md, which relies on testing-principles.md", missing)
+
+    def test_only_the_skills_that_organize_commits_or_open_or_review_a_pr_use_all_of_git_workflow(self):
+        found = git_workflow_beyond_what_the_skill_uses(ROOT / "plugins" / "aido")
+
+        self.assertEqual(found, [])
+
+    def test_a_skill_loading_all_of_git_workflow_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + "\nLoad `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md`.\n")
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync names all of git-workflow.md", found)
+
+    def test_a_skill_using_the_organizing_rules_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nShape them as "Shape by Mode" in `git-workflow.md` describes.\n')
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync uses Shape by Mode in git-workflow.md", found)
 
     def test_the_repository_passes(self):
         result = self.run_checks(self.copy_of_the_repository())

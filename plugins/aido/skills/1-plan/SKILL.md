@@ -11,8 +11,9 @@ Turn a feature or phase into an approved specification and plan in `SPEC.md`. Th
 `/aido:2-implement`.
 
 Load `${CLAUDE_PLUGIN_ROOT}/guidelines/planning-approvals.md`, which holds the questions that approve
-each stage and choose how to continue. Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before
-asking how to continue in Step 6. It holds the rules for branch names, the spec commit and hand-offs.
+each stage and choose how to continue. Load "Commits", "The Default Branch", "Hand-off Outcomes" and "Branch Management" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` before asking how to continue in Step 6. They hold
+the rules for branch names, the spec commit and hand-offs.
 
 Before loading the context for a draft, load what refining relies on:
 `${CLAUDE_PLUGIN_ROOT}/guidelines/refining-a-draft.md`,
@@ -341,8 +342,9 @@ modes each feature item needs.
 
 ### Choose how to continue
 
-Load `${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if it isn't loaded. Steps 7 and 8
-follow its rules for branch names, the spec commit and hand-offs. Step 8 acts on the answer to "Choose
+Load "Commits", "The Default Branch", "Hand-off Outcomes" and "Branch Management" in
+`${CLAUDE_PLUGIN_ROOT}/guidelines/git-workflow.md` first, if they aren't loaded. Steps 7 and 8 follow
+their rules for branch names, the spec commit and hand-offs. Step 8 acts on the answer to "Choose
 How to Continue" in `planning-approvals.md`.
 
 ## Step 7: Prepare the Feature Branch
