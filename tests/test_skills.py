@@ -45,15 +45,23 @@ def guidelines_missing_one_level_down(plugin):
 
 
 SKILLS_USING_ALL_OF_GIT_WORKFLOW = {"3-organize-commits", "4-open-pr", "5-handle-review", "multi-phase-plan"}
-ORGANIZING_AND_PR_SECTIONS = {
-    "Commit Organization Strategy", "General Principles", "Shape by Mode",
-    "Reviewing a PR", "Reading a PR's Review Comments", "Replying to Review Feedback",
-}
+ORGANIZING_AND_PR_HEADINGS = ("Commit Organization Strategy", "Reviewing a PR")
 GIT_WORKFLOW = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?(?:guidelines/)?git-workflow\.md`")
 ENDS_IN_A_SECTION_NAME = re.compile(r'(?:"[^"]{3,60}"|\*\*[^*]{3,60}\*\*) in $')
 
 
+def sections_under(text, heading):
+    part = text.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    return {heading} | set(sections_of(part))
+
+
+def organizing_and_pr_sections(plugin):
+    text = (plugin / "guidelines" / "git-workflow.md").read_text()
+    return set().union(*(sections_under(text, heading) for heading in ORGANIZING_AND_PR_HEADINGS))
+
+
 def git_workflow_beyond_what_the_skill_uses(plugin):
+    organizing_and_pr = organizing_and_pr_sections(plugin)
     found = []
     for skill in sorted(plugin.glob("skills/*/SKILL.md")):
         if skill.parent.name in SKILLS_USING_ALL_OF_GIT_WORKFLOW:
@@ -62,7 +70,7 @@ def git_workflow_beyond_what_the_skill_uses(plugin):
         if any(not ENDS_IN_A_SECTION_NAME.search(text[:match.start()]) for match in GIT_WORKFLOW.finditer(text)):
             found.append(f"{skill.parent.name} names all of git-workflow.md")
         for quoted, bold, guideline in SECTION_REFERENCE.findall(text):
-            if guideline == "git-workflow.md" and (quoted or bold) in ORGANIZING_AND_PR_SECTIONS:
+            if guideline == "git-workflow.md" and (quoted or bold) in organizing_and_pr:
                 found.append(f"{skill.parent.name} uses {quoted or bold} in git-workflow.md")
     return sorted(set(found))
 
@@ -125,6 +133,17 @@ class StaticChecks(unittest.TestCase):
         found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
 
         self.assertIn("multi-phase-sync uses Shape by Mode in git-workflow.md", found)
+
+    def test_a_skill_using_a_section_added_under_the_organizing_rules_without_organizing_commits_is_found(self):
+        copy = self.copy_of_the_repository()
+        guideline = copy / "plugins" / "aido" / "guidelines" / "git-workflow.md"
+        self.replace_in(guideline, "### Shape by Mode\n", "### Squashing Fixups\n\nSquash each fixup into its commit.\n\n### Shape by Mode\n")
+        skill = copy / "plugins" / "aido" / "skills" / "multi-phase-sync" / "SKILL.md"
+        skill.write_text(skill.read_text() + '\nSquash them as "Squashing Fixups" in `git-workflow.md` describes.\n')
+
+        found = git_workflow_beyond_what_the_skill_uses(copy / "plugins" / "aido")
+
+        self.assertIn("multi-phase-sync uses Squashing Fixups in git-workflow.md", found)
 
     def test_the_test_driven_cycle_leaves_out_what_the_agent_does_unasked_or_other_guidelines_say(self):
         tdd = (ROOT / "plugins" / "aido" / "guidelines" / "tdd.md").read_text()
