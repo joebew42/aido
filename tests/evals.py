@@ -155,7 +155,7 @@ def problems(trace, with_plugin, needs_bash):
     failures = {match.group(0) for block in results for match in [ENVIRONMENT_FAILURES.search(result_text(block))] if match}
     found.extend(f"environment failure: {failure}" for failure in sorted(failures))
 
-    if needs_bash and not failures:
+    if needs_bash and with_plugin and not failures:
         names = tool_uses_by_id(trace)
         bash = [block for block in results if names.get(block.get("tool_use_id")) == "Bash"]
         if not any(not block.get("is_error") for block in bash):

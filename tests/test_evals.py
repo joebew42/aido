@@ -1013,6 +1013,20 @@ class Validity(unittest.TestCase):
         self.assertTrue(evals.problems(text, with_plugin=True, needs_bash=True))
         self.assertEqual(evals.problems(trace(INIT_WITH, RESULT), with_plugin=True, needs_bash=False), [])
 
+    def test_a_run_without_aido_and_no_working_bash_is_graded(self):
+        text = trace(INIT_WITHOUT, BASH_USE, event(bash_result("FAIL", is_error=True)), RESULT)
+
+        found = evals.problems(text, with_plugin=False, needs_bash=True)
+
+        self.assertEqual(found, [])
+
+    def test_a_run_without_aido_whose_environment_failed_is_invalid(self):
+        text = trace(INIT_WITHOUT, BASH_USE, event(bash_result("bwrap: No permissions to create a new namespace", is_error=True)), RESULT)
+
+        found = evals.problems(text, with_plugin=False, needs_bash=True)
+
+        self.assertTrue(found)
+
     def test_a_run_with_no_result_is_invalid(self):
         self.assertTrue(evals.problems(trace(INIT_WITH, BASH_USE, event(bash_result("ok"))), with_plugin=True, needs_bash=True))
 
