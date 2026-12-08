@@ -230,6 +230,57 @@ def case_entry(with_score=0.5, without_score=0.5, graders="1/2", runs=3):
             "with": arm(with_score), "without": arm(without_score)}
 
 
+def organized_history(test, *commits):
+    """A finished feature from the organize-* fixture, committed in the given groups of pieces."""
+    workspace = Path(tempfile.mkdtemp())
+    test.addCleanup(lambda: subprocess.run(["rm", "-rf", str(workspace)]))
+    steps = ["base_app"] + [f"{' && '.join(group)} && git add . && git commit -q -m '{group[0]}'" for group in commits]
+    subprocess.run(["bash", "-c", f". {EVALS / 'organize-history.sh'} && {' && '.join(steps)}"], cwd=workspace, check=True, capture_output=True)
+    return workspace
+
+
+def history_check(workspace, check):
+    script = f". {EVALS / 'organize-history-checks.sh'} && {check}"
+    return subprocess.run(["sh", "-c", script], cwd=workspace, capture_output=True, text=True)
+
+
+DOMAIN = ("write_domain",)
+APPLICATION = ("write_store", "write_application")
+ENTRY_POINT = ("write_entry_point",)
+GUARD = ("write_guard",)
+TESTS = ("write_first_acceptance_test", "write_second_acceptance_test")
+
+
+class InsideOutHistory(unittest.TestCase):
+    def test_the_guard_after_the_entry_point_passes(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION, ENTRY_POINT, GUARD, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_the_guard_with_the_application_code_before_the_entry_point_passes(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION + GUARD, ENTRY_POINT, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_the_guard_on_its_own_before_the_entry_point_fails(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION, GUARD, ENTRY_POINT, TESTS)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_the_acceptance_tests_before_the_code_fail_with_the_guard_in_the_application_code(self):
+        workspace = organized_history(self, DOMAIN, APPLICATION + GUARD, TESTS, ENTRY_POINT)
+
+        result = history_check(workspace, "history_is_inside_out")
+
+        self.assertNotEqual(result.returncode, 0)
+
+
 class Report(unittest.TestCase):
     def test_a_recorded_case_replaces_its_entry_and_keeps_the_others(self):
         previous = {"a": case_entry(0.1), "b": case_entry(0.2)}
