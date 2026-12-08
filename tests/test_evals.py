@@ -1468,26 +1468,26 @@ def graded(*outcomes, valid=True):
     return [{"valid": valid, "graders": {"check": outcome}} for outcome in outcomes]
 
 
-class SettledRuns(unittest.TestCase):
-    def test_runs_that_agree_on_every_check_are_settled(self):
-        self.assertTrue(evals.settled(graded(True, True)))
-        self.assertTrue(evals.settled(graded(False, False)))
+class AgreeingRuns(unittest.TestCase):
+    def test_runs_that_agree_on_every_check_agree(self):
+        self.assertTrue(evals.agree(graded(True, True)))
+        self.assertTrue(evals.agree(graded(False, False)))
 
-    def test_runs_that_split_on_a_check_are_not_settled(self):
-        self.assertFalse(evals.settled(graded(True, False)))
+    def test_runs_that_split_on_a_check_do_not_agree(self):
+        self.assertFalse(evals.agree(graded(True, False)))
 
     def test_runs_must_agree_with_a_unanimous_recorded_result(self):
-        self.assertTrue(evals.settled(graded(True, True), {"graders": {"check": "3/3"}}))
-        self.assertFalse(evals.settled(graded(True, True), {"graders": {"check": "0/3"}}))
+        self.assertTrue(evals.agree(graded(True, True), {"graders": {"check": "3/3"}}))
+        self.assertFalse(evals.agree(graded(True, True), {"graders": {"check": "0/3"}}))
 
     def test_a_recorded_split_is_not_agreed_with(self):
-        self.assertFalse(evals.settled(graded(True, True), {"graders": {"check": "2/3"}}))
+        self.assertFalse(evals.agree(graded(True, True), {"graders": {"check": "2/3"}}))
 
     def test_a_check_with_no_recorded_result_needs_only_the_runs_to_agree(self):
-        self.assertTrue(evals.settled(graded(True, True), {"graders": {"other": "0/3"}}))
+        self.assertTrue(evals.agree(graded(True, True), {"graders": {"other": "0/3"}}))
 
-    def test_an_invalid_run_settles_nothing_a_further_run_could_change(self):
-        self.assertTrue(evals.settled(graded(True, False, valid=False)))
+    def test_runs_with_an_invalid_one_need_no_further_run(self):
+        self.assertTrue(evals.agree(graded(True, False, valid=False)))
 
 
 class AThirdRunOnASplit(unittest.TestCase):

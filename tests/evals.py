@@ -328,7 +328,7 @@ def signal_group(agent, signum):
 
 
 def run_agent(command, workspace, timeout, watch=None, settled=None):
-    """Returns the trace, and whether the run was stopped because `settled` said its case was settled.
+    """Returns the trace, and whether the run was stopped because `settled` said it was settled.
 
     SIGINT, not SIGTERM: only then does `claude -p` still write the final result, which holds the cost.
     """
@@ -455,7 +455,7 @@ def baseline_copy(ref, directory):
 def settled_by(case, grader_paths, watch):
     """What says a run of `case` has shown all it can, or nothing when its checks need the finished run.
 
-    A case with only an order check is settled once that order is.
+    A run of a case with only an order check is settled once its order is.
     """
     if grader_paths or shell_checks(case) or not watch:
         return None
@@ -608,7 +608,7 @@ def recorded_outcome(result):
     return True if passed == total else False if passed == 0 else None
 
 
-def settled(runs, recorded=None):
+def agree(runs, recorded=None):
     """Whether an arm's runs agree on every check, and with its recorded result, so that a further run would add nothing.
 
     A round with an invalid run records nothing, so a further run would not help it either.
@@ -892,9 +892,9 @@ def run_round(args, arms, results, details=None, measures_aido=False):
     plans = planned_runs(cases, arms, args.runs, reused, tied=tied)
     run_the_rest(plans)
 
-    unsettled = {(case.name, arm.name) for case in cases for arm in arms if plans[case.name][arm.name] >= MIN_RUNS_TO_RECORD
-                 and not settled([run for run in runs if run["case"] == case.name and run["arm"] == arm.name], previous.get(case.name, {}).get(arm.name))}
-    plans = planned_runs(cases, arms, args.runs, reused, unsettled, tied)
+    disagreeing = {(case.name, arm.name) for case in cases for arm in arms if plans[case.name][arm.name] >= MIN_RUNS_TO_RECORD
+                   and not agree([run for run in runs if run["case"] == case.name and run["arm"] == arm.name], previous.get(case.name, {}).get(arm.name))}
+    plans = planned_runs(cases, arms, args.runs, reused, disagreeing, tied)
     run_the_rest(plans)
 
     report = {
