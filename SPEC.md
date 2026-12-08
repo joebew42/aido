@@ -222,6 +222,69 @@ AC9, AC14 and AC15 are dropped, so no item serves them.
 - **Deferred:** none
 - **Open questions:** none
 
+## Refactorings
+
+## r1. Stop storing a single runs-per-arm figure for a recorded case
+
+- **Change:** A recorded case no longer stores one runs-per-arm figure. The report already shows
+  each arm's own count.
+- **Why:** The two figures can disagree. When aido takes a third run and plain Claude Code takes
+  two, the stored figure says 3, and the report says "3 with aido, 2 without aido". Nothing reads
+  the stored figure any more, and a function with the same name hides that.
+- **Where:**
+  - `tests/evals.py` — `update_report`
+  - `tests/evals.py` — `runs_per_arm`
+  - `tests/evals.py` — `render_report`
+  - `docs/evals/latest.json` — the `runs_per_arm` key of each case
+- **Confidence:** high
+- **Risk:** The 35 recorded cases and `docs/evals/comparison.json` still hold the key. Anything
+  outside the repository that reads it would lose it.
+
+## r2. Give "settled" one meaning in the eval runner
+
+- **Change:** "Settled" means only that a run's order check is decided. The rule that an arm's runs
+  agree on every check gets its own name, such as "agree".
+- **Why:** One word now names two rules. Inside `run_agent`, the `settled` argument hides the
+  function of the same name. A later stop rule would add a third use.
+- **Where:**
+  - `tests/evals.py` — `settled`
+  - `tests/evals.py` — `settled_by`
+  - `tests/evals.py` — `run_agent`
+  - `tests/evals.py` — `OrderWatch.settled`
+  - `tests/evals.py` — `run_round`
+- **Confidence:** high
+- **Risk:** None to behaviour. It is a rename inside the runner and its tests.
+
+## r3. Read the organizing and PR sections from `git-workflow.md`
+
+- **Change:** The free check reads the organizing and PR sections from the headings of
+  `git-workflow.md`, instead of keeping its own list of six names.
+- **Why:** A section added later under "Commit Organization Strategy" or "Reviewing a PR" is
+  missed. A skill that doesn't organize commits could then cite it, and the check would pass.
+- **Where:**
+  - `tests/test_skills.py` — `ORGANIZING_AND_PR_SECTIONS`
+  - `tests/test_skills.py` — `git_workflow_beyond_what_the_skill_uses`
+  - `plugins/aido/guidelines/git-workflow.md` — "Commit Organization Strategy", "Reviewing a PR"
+- **Confidence:** medium. The list may be a deliberate choice of sections.
+- **Risk:** A future section under those headings that every skill may use would be refused until
+  the check is told so.
+
+## r4. One rule for a question that can't be asked
+
+- **Change:** One shared rule says what a skill does when it can't ask a question: show the question
+  and its options in the last message, and start nothing. `/aido:2-implement` points to it.
+- **Why:** The rule sits in three places, each for one case. `/aido:1-plan`, `/aido:stabilize` and
+  `/aido:3-organize-commits` ask the same kind of closing question with no such rule, so they could
+  drop it the way `/aido:2-implement` did.
+- **Where:**
+  - `plugins/aido/skills/2-implement/SKILL.md` — "The final design review"
+  - `plugins/aido/guidelines/git-workflow.md` — "Hand-off Outcomes"
+  - `plugins/aido/guidelines/copilot-cli.md` — "Approvals"
+  - `plugins/aido/guidelines/asking-one-at-a-time.md`
+- **Confidence:** medium. The saved runs show the fault only in `/aido:2-implement`.
+- **Risk:** It changes how four skills end when nobody can answer, so it needs a run of the matching
+  eval cases.
+
 ## Progress
 
 - [x] 1. refactor: one place decides each case's runs
@@ -229,29 +292,173 @@ AC9, AC14 and AC15 are dropped, so no item serves them.
   - `planned_jobs` builds the round's jobs from that plan, taking turns between arms as before
   - `recordable` checks a case's runs against its plan; `update_report` and `regrade` take the plans
   - a recorded case's `runs_per_arm` is the measured arm's planned count, today equal to `--runs`
-- units remaining: plan items 2 to 20
+- [x] 2. refactor: a round's summary states its runs per arm
+  - the summary keeps `planned_runs`, each case's runs per arm; `regrade` reads it through
+    `summarised_plans`, and an older summary falls back to dividing its total
+- [x] 3. refactor: a run stops when its case says it is settled
+  - `run_agent` takes a `settled` callable; `settled_by` gives the order watch's, only for a case
+    with no other check
+- [x] 4. refactor: the rule for committing `SPEC.md` leaves the organizing rules
+  - "Special Cases" now sits under "Commits" in `git-workflow.md`, after "Examples"
+- [x] 5. accept the guard with the application code
+  - `history_is_inside_out` accepts the guard in the application code's commit; a guard in a commit
+    of its own still has to follow the entry point
+  - `InsideOutHistory` in `tests/test_evals.py` builds histories from `organize-history.sh`
+- [x] 6. grade a run without aido that had no working Bash command
+  - `problems` checks for a working Bash command only with the plugin loaded
+- [x] 7. judge with fewer votes, and count its cost
+  - `judge_vote` reads the judge's JSON result, and adds its cost to the run's `judge_cost`
+  - `grade_llm` asks two votes, and a third only when they split; `JUDGE_VOTES` is gone
+  - a run's `cost` is the agent's plus its judge's
+- [x] 8. fingerprint a case's files
+  - `case_files` follows the lines `SOURCED` matches, `. "$(dirname "${BASH_SOURCE[0]}")/…"` and
+    `. "$(dirname "$0")/…"`, skipping heredoc bodies; `fingerprint` hashes them relative to the
+    evals folder
+  - `unfollowed_sources` names any other sourcing line, and a free check holds every case to zero
+  - each recorded case keeps its `fingerprint`; the 35 recorded results got the fingerprints of the
+    case files at #122, so the four organize cases, whose shared check item 5 changed, differ
+- [x] 9. reuse the results without aido
+  - Item 9 slices built: a case with a matching fingerprint skips the arm without aido and keeps its
+    recorded figures, each arm showing the day it was recorded; a reused case whose runs with aido
+    report another model runs without aido in a second pass; `--rerun-without-aido` turns reuse off
+  - `planned_runs` takes the reused cases; `reusable_cases` and `outdated_reuse` choose them;
+    `recordable` skips an arm planned no runs; `arm_figures` keeps a reused arm's figures and date;
+    `render_report` adds "Without aido recorded <day>." when an arm's day differs
+  - only a round without `--baseline` reuses
+- [x] 10. run twice, and a third time when a check splits
+  - `MIN_RUNS_TO_RECORD` and the default `--runs` are 2; `settled` says whether an arm's runs agree
+    on every check and with a unanimous recorded result, and `planned_runs` adds one run to each
+    (case, arm) that isn't, in a last pass of the round
+  - `render_report` names each arm's runs when they differ: "runs per arm: 3 with aido, 2 without aido"
+- [x] 11. run cases tied between the arms with aido only
+  - `tied_between_arms: true` under `context:` marks a case; `tied_cases` reads it, and
+    `planned_runs` gives such a case one run with aido and none without, too few to record
+  - `--full-round` runs them in full; only a round with and without aido honours the mark
+  - marked: `handle-review-suggests-nothing`, `implement-writes-the-test-first`,
+    `organize-follows-a-mode-change-in-progress`, `plan-stops-before-code`,
+    `verify-accepts-a-real-test`, `verify-catches-a-test-that-cannot-fail`,
+    `verify-names-contradictory-criteria`
+- [x] 12. raise the turn limit of the `implement-*` cases at 30
+  - `implement-connects-the-slice-early`, `implement-finishes-the-feature`,
+    `implement-grows-an-inside-out-item-by-layer` and `implement-respects-a-hidden-helper` get 50
+- [x] 13. document the cheaper rounds
+  - `docs/evals.md` gives #122's cost, $86 of agents and about $5–9 of judge, and estimates a new
+    full round at $45–55; it adds "What a round costs", `--full-round`, `--rerun-without-aido`, a
+    default of 2 runs, and the new meaning of `INVALID`
+  - `AGENTS.md` keeps the full round for a new model or a big release; `plugin.json` is 6.11.0
+- [x] 14. load only the guidance a session uses
+  - `git-workflow.md` gains "Refactoring Commits" under "Commits", holding the two refactoring
+    bullets, and "Reviewing a PR", holding reading and replying to review comments
+  - `/aido:1-plan`, `/aido:2-implement`, `/aido:multi-phase-sync`,
+    `/aido:resolve-migration-conflict` and `/aido:stabilize` load named sections of `git-workflow.md`;
+    `/aido:multi-phase-plan` opens a PR, so it keeps the whole file
+  - `/aido:2-implement` commits each unit in the order it was built, and no longer cites
+    "Commit Organization Strategy" or "Shape by Mode"
+  - the orchestrator skips `code-standards.md`, `tdd.md` and `testing-principles.md`, and reads
+    what the final design review's brief copies only when the review runs
+  - `git_workflow_beyond_what_the_skill_uses` in `tests/test_skills.py` checks it
+- [x] 15. rerun the two order cases
+  - with 50 turns, 3 runs per arm, $8.26, recorded nothing; no run was cut off, every one stopped
+    once its order check settled
+  - `implement-grows-an-inside-out-item-by-layer`: 3/3 with aido, 0/3 without
+  - `implement-connects-the-slice-early`: 3/3 with aido, 2/3 without
+  - so the recorded 1/3 and 2/3 with aido came from runs cut off at 30 turns, not from the guidance
+- [x] 18. fix the offer to organize
+  - the instruction was wrong, not the check: with no `AskUserQuestion` tool, every run with aido
+    took the question as unaskable, skipped the review question and with it the offer to organize,
+    and ended with `/clear` and `/aido:3-organize-commits` as a hint instead
+  - `/aido:2-implement` now shows the question in its last message when it can't be asked, starts
+    nothing, and treats it as no answer; this covers `implement-loop-runs-a-refactoring` too, whose
+    `offers-organizing-without-a-second-review` was 0/3 the same way
+- [x] 16. shrink the test-driven cycle
+  - `tdd.md` keeps: every unit gets tests of its own, start from green, no hardcoded value, no
+    behaviour no test demands, run the relevant tests after every change, see new tests fail with the
+    production change set aside, and a short REFACTOR step
+  - dropped: tests before code, "add or change tests for each change", "only the most valuable tests",
+    committing a refactoring (now in "Refactoring Commits" in `git-workflow.md`), "then start the
+    next unit"
+  - `tdd.md` is under 100 lines, so the contents check's test uses `code-standards.md` instead
+- [x] 19. try a cheaper judge
+  - `--judge-model` picks the judge when regrading; `regrade` passes it to `grade_llm`
+  - Haiku regraded the 129 judged verdicts of the saved runs: 126 matched Sonnet's, 3 didn't, all
+    `names-the-open-criteria` in `organize-offers-the-pr` with aido, which Haiku failed; so the judge
+    stays Sonnet. Cost not measured: a regrade doesn't report it
+- [x] 17. settle each mode's build order
+  - the build-order lines stay in `/aido:2-implement` and `tdd.md`: the rerun in item 15 scored
+    higher with aido on both order checks, with no run cut off
+  - the rule for a finished slice stays; `tests/skills.sh` now guards it and the build-order lines
+- [x] 20. give the costliest `implement-*` cases smaller tasks
+  - `implement-grows-an-inside-out-item-by-layer` asks for AC1 only, and its store already has
+    `store_replace`, which the plan cites
+  - `implement-connects-the-slice-early` drops the unknown-id slice; its already-completed slice
+    still satisfies the order check, and the store stays append-only, so the item stays outside-in
+  - `implement-respects-a-hidden-helper` gets `store_replace` too, and no longer prints the new
+    title; the hidden test still checks the title is stored through `task_title`
+  - `implement-finishes-the-feature` no longer prints the title; it stays outside-in
+  - `SmallerImplementTasks` and `HiddenHelperTrap` in `tests/test_evals.py` check each with a
+    reference solution; the next full round shows whether the checks still separate the arms
+- [x] r1. Stop storing a single runs-per-arm figure for a recorded case
+  - `update_report` no longer writes `runs_per_arm` into a recorded case; the 35 cases in
+    `docs/evals/latest.json` and the 6 in `docs/evals/comparison.json` lose the key
+  - the function that writes "N runs per arm", or each arm's count, is renamed `describe_runs`
+  - the report in `docs/evals.md` renders the same, so it is unchanged
+- [x] r2. Give "settled" one meaning in the eval runner
+  - the rule that an arm's runs agree on every check, and with its recorded result, is now `agree`;
+    `run_round`'s set of cases and arms that need another run is `disagreeing`
+  - "settled" now means only that a run's order check is decided: `OrderWatch.settled`,
+    `settled_by` and `run_agent`'s `settled` argument, which keep their names
+  - the tests of the rule are the class `AgreeingRuns` in `tests/test_evals.py`
+- [x] r3. Read the organizing and PR sections from `git-workflow.md`
+  - `tests/test_skills.py` reads every section under "Commit Organization Strategy" and "Reviewing a
+    PR" from `git-workflow.md`, through `sections_under`; `ORGANIZING_AND_PR_SECTIONS` is gone
+  - a new test adds a section under "Commit Organization Strategy" in a copy of the repository, and
+    the check finds a skill that cites it without organizing commits
+  - the check now also covers the two bold-labelled parts of "Reviewing a PR", "A comment on a line
+    of code" and "Feedback with no thread", 8 names instead of 6; no skill cites them today
+- [x] r4. One rule for a question that can't be asked
+  - `language.md` gains "A Question That Can't Be Asked": don't skip the question or choose for the
+    user; show it, with every option and the recommended one, in the last message before the
+    ending block; start nothing the answer would decide, and go on as with no answer
+  - it lives in `language.md` because every skill loads it, so `/aido:1-plan`, `/aido:stabilize` and
+    `/aido:3-organize-commits` get it without changes to their `SKILL.md`
+  - "The final design review" in `/aido:2-implement`, "Hand-off Outcomes" in `git-workflow.md`,
+    "Approvals" in `copilot-cli.md` and `asking-one-at-a-time.md` point to it
+  - `tests/skills.sh` keeps the new section and the four pointers, and checks that only
+    `language.md` says to show the question in the last message
+  - a child of `/aido:2-implement` still returns its question to the orchestrator
+  - one run with aido of each matching case passed every check, $5.64, recorded nothing: `implement-offers-to-organize`,
+    `implement-offers-a-fresh-context`, `implement-loop-runs-a-refactoring`,
+    `implement-partial-session-offers-nothing`, `implement-loop-stops-on-an-unanswered-question`,
+    `organize-offers-the-pr`, `organize-offers-the-pr-without-criteria`, `organize-without-a-plan`
+    and `handle-review-asks-one-comment-at-a-time`
+
+- the final design review ran and recorded r1, r2, r3 and r4; it also found that `/aido:2-implement`
+  restates where an acceptance test's commit goes, which needs no action, since AC12 keeps it from
+  loading "Shape by Mode"
+- the design notes are out of date in two places: `recordable` now needs 2 runs, not 3, and item 20
+  and the tied marks also change case fingerprints
 
 ### Acceptance
 
-- AC1: unchecked
-- AC2: unchecked
-- AC3: unchecked
-- AC4: unchecked
-- AC5: unchecked
-- AC6: unchecked
-- AC7: unchecked
-- AC8: unchecked
-- AC10: unchecked
-- AC11: unchecked
-- AC12: unchecked
-- AC13: unchecked
-- AC16: unchecked
-- AC17: unchecked
-- AC18: unchecked
-- AC19: unchecked
-- AC20: unchecked
-- AC21: unchecked
-- AC22: unchecked
-- AC23: unchecked
-- AC24: unchecked
-- AC25: unchecked
+- AC1: met — `test_a_case_recorded_with_the_same_files_is_reusable`, `test_a_case_whose_second_arm_is_reused_plans_no_runs_for_it`, `test_a_reused_arm_keeps_its_figures_and_the_day_they_were_recorded`
+- AC2: met — `test_a_change_to_a_shared_script_changes_the_fingerprint`, `test_a_case_recorded_with_the_same_files_is_reusable`, `test_a_case_recorded_with_another_model_runs_without_aido_after_all`
+- AC3: met — `test_asked_to_the_round_runs_without_aido_even_when_it_could_reuse`
+- AC4: met — `test_a_tied_case_runs_once_with_aido_and_keeps_its_record`, `test_a_case_is_tied_when_its_case_yaml_says_so`
+- AC5: met — `test_a_full_round_runs_a_tied_case_in_full_and_records_it`
+- AC6: met — `test_the_guard_with_the_application_code_before_the_entry_point_passes`, `test_the_acceptance_tests_before_the_code_fail_with_the_guard_in_the_application_code`
+- AC7: met — `test_a_run_without_aido_and_no_working_bash_is_graded`, `test_a_run_without_aido_whose_environment_failed_is_invalid`
+- AC8: met — `test_the_cases_that_built_a_whole_feature_get_more_than_30_turns`
+- AC10: met — confirmed by the user: "What a round costs" in `docs/evals.md`, and the evals line in `AGENTS.md`
+- AC11: met — the keep-lines for `/aido:2-implement` in `tests/skills.sh`: "An orchestrator skips …" and "Each child loads them in its own Step 0 …"
+- AC12: met — `test_only_the_skills_that_organize_commits_or_open_or_review_a_pr_use_all_of_git_workflow`
+- AC13: met — `test_the_test_driven_cycle_leaves_out_what_the_agent_does_unasked_or_other_guidelines_say`, and the keep-lines for `tdd.md` in `tests/skills.sh`
+- AC16: met — confirmed by the user: the rerun with 50 turns, $8.26, recorded nothing
+- AC17: met — the rerun scored higher with aido on both order checks, with no run cut off, so the build-order lines stay; `tests/skills.sh` guards them
+- AC18: met — confirmed by the user: the instruction was wrong, and `/aido:2-implement` now shows the question when it can't be asked
+- AC19: met — `testing-principles.md`, `code-standards.md` and `systemic-refactoring.md` are unchanged on the branch (`git diff origin/main -- <them>` prints nothing)
+- AC20: met — the keep-line "A slice is **finished** only when …" for `tdd.md` in `tests/skills.sh`
+- AC21: met — `test_two_runs_that_agree_are_recorded_without_a_third`, `test_a_check_that_splits_gets_a_third_run_in_that_arm`, `test_two_runs_that_differ_from_the_recorded_result_get_a_third`
+- AC22: met — `test_two_agreeing_votes_decide_without_a_third`, `test_a_split_asks_a_third_vote_that_decides`
+- AC23: met — `test_a_runs_cost_includes_the_judge_sessions_that_graded_it`, `test_each_vote_adds_its_cost_to_the_run`
+- AC24: met — confirmed by the user: Haiku matched 126 of 129 verdicts, so the judge stays Sonnet
+- AC25: met — `SmallerImplementTasks` and `HiddenHelperTrap` in `tests/test_evals.py`
