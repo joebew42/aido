@@ -219,7 +219,14 @@ skills/2-implement/SKILL.md|a criterion already recorded as `met`, `changed` or 
 skills/2-implement/SKILL.md|**every plan item and refactoring is done**
 skills/2-implement/SKILL.md|Once every plan item and refactoring is done
 skills/2-implement/SKILL.md|**Item done:** once every unit of a plan item or a refactoring is committed, a single session ticks it in `## Progress`
-skills/2-implement/SKILL.md|its units, any mode change, the slices built and the key decisions
+skills/2-implement/SKILL.md|any mode change, the slices built, and a note for each surprise, decision or gap
+skills/2-implement/SKILL.md|It keeps only what matters later, and doesn't list what went as planned, such as the units built
+skills/2-implement/SKILL.md|**A note** is written only for: - **a surprise**
+skills/2-implement/SKILL.md|**a decision** made while building, such as a design choice or a departure from the specification
+skills/2-implement/SKILL.md|**a gap**: something left undone, not covered by a test or not checked
+skills/2-implement/SKILL.md|the slices built for each outside-in item, and every mode change
+skills/2-implement/SKILL.md|the units remaining, if the session ended early
+skills/2-implement/SKILL.md|**Deferred refactorings**, each with every field
 skills/2-implement/SKILL.md|commit that before starting the next item
 skills/2-implement/SKILL.md|A child puts all this in its results instead, and the orchestrator records it
 skills/2-implement/SKILL.md|**Finish `## Progress`**. Each item done is already recorded there
@@ -602,6 +609,18 @@ awk '
   END { exit !(problem && change == problem + 1) }
 ' "$plugin/guidelines/systemic-refactoring.md"
 report $? "the example question about a refactoring shows the problem, then the change"
+
+awk '
+  /^## / && !fenced { in_section = ($0 == "## Acceptance in Progress") }
+  !in_section { next }
+  /^```/ { fenced = !fenced; next }
+  !fenced { next }
+  /^  - / { notes++; if ($0 !~ /^  - (Surprise|Decision|Gap): /) broken = 1 }
+  /^### Acceptance$/ { heading = 1 }
+  /^- AC[0-9]+: / { results++; if (!heading) broken = 1 }
+  END { exit !(notes && results && !broken) }
+' "$plugin/guidelines/specification-structure.md"
+report $? "the example progress notes only a surprise, a decision or a gap, then the results under ### Acceptance"
 
 for fixture in "$plugin"/evals/*/fixture.sh; do
   grep -qE '^- AC[0-9]+: (met|changed|deferred|unchecked)' "$fixture" || continue

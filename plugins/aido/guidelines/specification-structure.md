@@ -289,9 +289,9 @@ the items and every other note, so they don't read as part of the last item:
 ## Progress
 
 - [x] 1. complete a task
-  - `Task.complete` refuses a task already completed
+  - Decision: completing a task twice keeps the first completion date.
 
-## Acceptance
+### Acceptance
 
 - AC1: met — `completing a task moves it to the Done list`
 - AC2: unchecked
