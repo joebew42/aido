@@ -989,10 +989,18 @@ class ReadableFinding(unittest.TestCase):
     def test_a_deferred_finding_in_the_notes_passes(self):
         workspace = scaffold(self, READABLE_FINDING)
         with (workspace / "SPEC.md").open("a") as spec:
-            spec.write("\n## Plan\n\n## Design notes\n\n- **Deferred:** one check\n  - **Change:** one rule\n"
-                       "  - **Why:** they disagree\n  - **Where:** `lib/add.sh` and `lib/move.sh`\n")
+            spec.write("\n## Plan\n\n## Design notes\n\n- **Deferred:** one check\n  - **Problem:** they disagree\n"
+                       "  - **Change:** one rule\n  - **Where:** `lib/add.sh` and `lib/move.sh`\n")
 
         self.assertTrue(self.passes_check(workspace))
+
+    def test_a_deferred_finding_that_puts_the_change_first_fails(self):
+        workspace = scaffold(self, READABLE_FINDING)
+        with (workspace / "SPEC.md").open("a") as spec:
+            spec.write("\n## Plan\n\n## Design notes\n\n- **Deferred:** one check\n  - **Change:** one rule\n"
+                       "  - **Problem:** they disagree\n  - **Where:** `lib/add.sh` and `lib/move.sh`\n")
+
+        self.assertFalse(self.passes_check(workspace))
 
     def test_notes_with_nothing_deferred_fail(self):
         workspace = scaffold(self, READABLE_FINDING)

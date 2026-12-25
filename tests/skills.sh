@@ -347,12 +347,16 @@ guidelines/language.md|show a short plain-language list of what changed since th
 guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
 guidelines/planning-approvals.md|show only `## Plan` and `## Design notes`, not the approved specification
-guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
-guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
+guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: the problem, then what would change
+guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying the problem, then what would change
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
 guidelines/asking-one-at-a-time.md|the question shows the finding in two lines, as **Showing a finding** in `systemic-refactoring.md` describes
-guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
-guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
+guidelines/systemic-refactoring.md|**What every finding states**, in this order
+guidelines/systemic-refactoring.md|**Problem** — what goes wrong if the code stays as it is. It opens with one plain sentence, before any file or symbol, and gives an example the code supports
+guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring that solves it. It opens with one plain sentence saying what would be different
+guidelines/systemic-refactoring.md|A finding saved in an older format is still valid
+guidelines/systemic-refactoring.md|Read **Why**, or a `## Why it matters` section, as its Problem, and a `## Refactoring` section as its Change
+skills/1-plan/SKILL.md|from its file's **Problem** and **Change**, or their older names under **What every finding states** in `systemic-refactoring.md`
 guidelines/systemic-refactoring.md|each sentence holds one idea
 guidelines/systemic-refactoring.md|a file or symbol appears under **Where**, and elsewhere only when the point depends on it
 guidelines/systemic-refactoring.md|it lists no tests, test helpers, method signatures or line numbers
@@ -521,7 +525,7 @@ skills/map-architecture/SKILL.md|Brief each with "The Shared Brief" in `${CLAUDE
 skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full
 skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" — options **Create it** / **Change it**
 skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
-guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
+guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Problem:**
 skills/assess-architecture/SKILL.md|Fill its **Category** from the finding's
 skills/2-implement/SKILL.md|as "`outside-in`" in `tdd.md` describes
 skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` describes
@@ -580,6 +584,24 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
   report 1 "${file#"$plugin"/} records a finding in the five fields"
 done <<< "$old_format"
+
+awk '
+  /^ *- \*\*(Problem|Change|Where|Confidence|Risk):\*\*/ {
+    split($0, parts, /\*\*/)
+    order = order parts[2]
+    if (parts[2] == "Risk:") { if (order != "Problem:Change:Where:Confidence:Risk:") broken = 1; findings++; order = "" }
+  }
+  END { exit !(findings == 3 && order == "" && !broken) }
+' "$plugin/guidelines/systemic-refactoring.md" "$plugin/guidelines/specification-structure.md"
+report $? "every example refactoring starts with the problem, then the change, in the notes, the specification and saved ideas"
+
+awk '
+  /^\*\*Showing a finding:\*\*/ { showing = 1 }
+  showing && /^  Problem: / { problem = NR }
+  showing && /^  Change: / { change = NR }
+  END { exit !(problem && change == problem + 1) }
+' "$plugin/guidelines/systemic-refactoring.md"
+report $? "the example question about a refactoring shows the problem, then the change"
 
 for fixture in "$plugin"/evals/*/fixture.sh; do
   grep -qE '^- AC[0-9]+: (met|changed|deferred|unchecked)' "$fixture" || continue

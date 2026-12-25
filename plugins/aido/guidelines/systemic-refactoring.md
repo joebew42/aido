@@ -49,12 +49,13 @@ decides how widely to look before settling the design.
 - a session that receives a finding from a subagent opens the cited files and confirms the finding
   against the current code before relying on it. Each skill says which findings this covers
 
-**What every finding states**, in short plain sentences:
+**What every finding states**, in this order, in short plain sentences:
 
-- **Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be
-  different, before any file or symbol
-- **Why** — what goes wrong if the code stays as it is, with an example the code supports, such as a
-  rule that must be changed in two places
+- **Problem** — what goes wrong if the code stays as it is. It opens with one plain sentence, before
+  any file or symbol, and gives an example the code supports, such as a rule that must be changed in
+  two places
+- **Change** — the smallest useful refactoring that solves it. It opens with one plain sentence saying
+  what would be different
 - **Where** — `path` — `Symbol`, one line each
 - **Confidence** — high, medium or low, as defined below, with its reason when it isn't high
 - **Risk** — behaviour or consumers that could be affected
@@ -65,17 +66,20 @@ A person understands a finding on first read:
 - a file or symbol appears under **Where**, and elsewhere only when the point depends on it
 - it lists no tests, test helpers, method signatures or line numbers
 
-Every check that writes or saves a finding follows these rules. A finding already saved is left as it
-is. When it confirms one, a session that receives a finding from a subagent rewords it when it breaks
-these rules, keeping its meaning.
+Every check that writes or saves a finding follows these rules. When it confirms one, a session
+that receives a finding from a subagent rewords it when it breaks these rules, keeping its meaning.
+
+A finding already saved is left as it is. A finding saved in an older format is still valid, in a
+specification or in an opportunity's file. Read **Why**, or a `## Why it matters` section, as its
+Problem, and a `## Refactoring` section as its Change.
 
 **An example finding:**
 
 ```markdown
+- **Problem:** Two places now check the title, and they disagree. Adding a task refuses a blank title.
+  Renaming a task accepts one.
 - **Change:** Only the task decides whether its title is allowed. Adding and renaming a task both ask
   it.
-- **Why:** Two places now check the title, and they disagree. Adding a task refuses a blank title.
-  Renaming a task accepts one.
 - **Where:**
   - `lib/add.sh` — `add_task`
   - `lib/rename.sh` — `rename_task`
@@ -97,18 +101,18 @@ evidence doesn't have.
 The design check during implementation writes a finding out only when it is shown to the user,
 planned or recorded as deferred. Routine cycles stay light.
 
-**Showing a finding:** In chat, a finding is shortened to its Change and Why:
+**Showing a finding:** In chat, a finding is shortened to its Problem and Change:
 
-- **in a question about one finding**, it takes two short lines: what would change, then what goes
-  wrong without it:
+- **in a question about one finding**, it takes two short lines: the problem, then what would
+  change:
 
   ```
+  Problem: adding a task refuses a blank title, but renaming a task accepts one.
   Change: only the task decides whether its title is allowed.
-  Without it: adding a task refuses a blank title, but renaming a task accepts one.
   ```
 
-- **in a list**, each finding takes one line saying what would change and why, such as "Move the
-  title check into the task, so the rule lives in one place"
+- **in a list**, each finding takes one line saying the problem, then what would change, such as "Two
+  places check a task's title and disagree, so only the task would check it"
 - **anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even
   when there is only one
 
@@ -147,8 +151,8 @@ tracked as an issue. Park one worth keeping until a planned change can pull it i
   Parked at `<short SHA>`.
 
   - **Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary
+  - **Problem:** …
   - **Change:** …
-  - **Why:** …
   - **Where:** `lib/tasks.sh` — `add_task`
   - **Confidence:** …
   - **Risk:** …

@@ -300,9 +300,10 @@ the current code:
 - **the code no longer shows the problem** → remove the file and tell the user
 - **none fits** → say so in one line and continue
 - **some still hold** → ask about each one on its own, as **Asking about a finding** in
-  `asking-one-at-a-time.md` describes, from its file's **Change** and **Why** (`## Refactoring` and
-  `## Why it matters` in an older file) — options **Include it** / **Leave it saved**. Recommend
-  **Include it**, unless the idea is broader or riskier than this change justifies
+  `asking-one-at-a-time.md` describes, from its file's **Problem** and **Change**, or their older
+  names under **What every finding states** in `systemic-refactoring.md` — options **Include it** /
+  **Leave it saved**. Recommend **Include it**, unless the idea is broader or
+  riskier than this change justifies
 
 Each one pulled in becomes an **enabling** plan item that names its file. The rest stay saved.
 
