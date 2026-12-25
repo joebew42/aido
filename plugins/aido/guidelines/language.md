@@ -20,15 +20,18 @@ reports.
 - **Say what happened, then the result.** Start with the answer, the decision or the outcome.
 - **Give a reason only when it isn't obvious or the user asks.** Don't explain what the reader can
   already see.
-- **Use short sentences.** One idea each. Split a sentence that holds several conditions.
-- **Use concrete words.** Say what happens, and to whom. "Saving is refused" beats "validation
-  handling is applied".
+- **Simple beats short.** Two easy sentences are better than one dense one. Give each sentence one
+  idea, and split a sentence that holds several conditions.
+- **Say who does what.** Start with the person or the part of the app that acts, then say what it
+  does. "The list hides archived tasks" beats "archived task filtering is applied".
+- **Use everyday names**, not abstract ones. "The code that saves tasks" beats "the persistence
+  mechanism".
 - **Keep only what the reader needs.** Leave out what they can't act on, such as file names, symbols
   and the steps you took, unless they asked or it is the point.
 
 ## Examples
 
-Each pair says the same thing, first wordy, then plain.
+Each pair makes the same point, first hard to read, then plain.
 
 ### In Chat
 
@@ -61,6 +64,66 @@ under certain circumstances, completing a task that has already been completed c
 unexpected behaviour."
 
 After: "Completing a task twice moves its completion date. It should keep the first date."
+
+### In a Plan Item
+
+Before:
+
+```markdown
+1. **Introduce due date invariant enforcement**
+   - Past-date rejection semantics are applied at the entity level, with propagation to all write
+     paths.
+
+   *AC1 · inside-out, because of conformance to the existing title validation pattern · domain*
+```
+
+After:
+
+```markdown
+1. **Refuse a due date in the past**
+   - A user can no longer give a task a due date that has already passed.
+   - This holds when they add a task and when they edit one.
+
+   *AC1 · inside-out, because it works like refusing a blank title · domain*
+```
+
+### In a Refactoring
+
+Before:
+
+```markdown
+- **Problem:** Divergent overdue evaluation across consumers violates single ownership of the concept.
+- **Change:** Consolidate the predicate on the entity and delegate from both call sites.
+```
+
+After:
+
+```markdown
+- **Problem:** The task list and the reminders disagree about when a task is overdue. On the day a
+  task is due, the list shows it as overdue, but no reminder is sent.
+- **Change:** Only the task decides whether it is overdue. The list and the reminders both ask it.
+```
+
+The other fields of a refactoring follow the same rules.
+
+### In a Progress Note
+
+Before:
+
+```markdown
+- [x] 2. Complete a task
+  - Implemented the completion transition with full unit coverage, and wired it to the command line.
+  - Opted for first-write-wins semantics on completion timestamp to guarantee idempotency.
+```
+
+After:
+
+```markdown
+- [x] 2. Complete a task
+  - Decision: when a user completes a task twice, the task keeps its first completion date.
+```
+
+The first note is gone, because it only says that the work went as planned.
 
 ## Use Plain Words, Not Workflow Terms
 

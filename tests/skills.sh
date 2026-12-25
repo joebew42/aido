@@ -380,6 +380,9 @@ guidelines/language.md|Leave out `Done` or `Decided` when it has nothing to say.
 guidelines/language.md|When the result is a report, show the report unchanged, and let the block list only what needs the user
 guidelines/language.md|A skill that another skill started, and that returns to it, adds no block
 guidelines/language.md|Give a reason only when it isn't obvious or the user asks
+guidelines/language.md|**Simple beats short.** Two easy sentences are better than one dense one
+guidelines/language.md|**Say who does what.**
+guidelines/language.md|**Use everyday names**, not abstract ones
 guidelines/language.md|### In Chat
 guidelines/language.md|### In a Specification
 guidelines/language.md|### In a PR
@@ -819,8 +822,27 @@ stop_line="$(grep -n -m1 -F '## STOP — Skill Complete' "$stabilize" | cut -d: 
 [ -n "$phases_line" ] && [ -n "$stop_line" ] && [ "$phases_line" -lt "$stop_line" ]
 report $? "stabilize describes the phases route before it ends"
 
-! grep -nE '^### In (a Plan|Design Notes|a Finding)$' "$plugin/guidelines/language.md"
-report $? "language.md leaves plan, design-notes and finding examples to the guidelines that define them"
+awk '
+  function finish_example() {
+    if (name == "In a Plan Item") good = (after ~ /^1\. \*\*[^*]+\*\* - .* \*AC[0-9].* · (inside-out|outside-in|in-unit), because .* · .*\* $/)
+    else if (name == "In a Refactoring") good = (after ~ /^- \*\*Problem:\*\* .* - \*\*Change:\*\* /)
+    else if (name == "In a Progress Note") good = (after ~ /^- \[x\] [0-9]+\. .* - (Surprise|Decision|Gap): /)
+    else return
+    if (before && good) shown++
+  }
+  /^##/ && !fenced { finish_example(); name = $0; sub(/^#+ /, "", name); side = before = after = ""; next }
+  /^Before:$/ || /^After:$/ { side = $0; next }
+  /^```/ { fenced = !fenced; next }
+  !fenced { next }
+  { sub(/^ +/, "") }
+  side == "Before:" { before = before $0 " " }
+  side == "After:" && NF { after = after $0 " " }
+  END { finish_example(); exit !(shown == 3) }
+' "$plugin/guidelines/language.md"
+report $? "language.md shows a plan item, a refactoring and a progress note before and after, in their formats"
+
+! grep -nE '^### In Design Notes$' "$plugin/guidelines/language.md"
+report $? "language.md leaves the design-notes example to the guideline that defines them"
 
 one_at_a_time="$(grep -rlF -- 'ask about the first undecided item only' "$plugin/skills" "$plugin/guidelines")"
 [ "$one_at_a_time" = "$plugin/guidelines/asking-one-at-a-time.md" ]
