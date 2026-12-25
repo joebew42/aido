@@ -279,7 +279,9 @@ guidelines/specification-structure.md|under a `### Acceptance` heading, the last
 guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
 guidelines/specification-structure.md|every criterion has a line there, `unchecked` until it is checked
 guidelines/specification-structure.md|`- [x] r1. <title>`
-guidelines/specification-structure.md|opens with one plain sentence saying what changes, before its mode
+guidelines/specification-structure.md|opens with a plain explanation of what changes, before any criterion, mode or layer
+guidelines/specification-structure.md|ends with one line of its own, in italics: its criteria, its mode with the reason, and its layers
+guidelines/specification-structure.md|The reason for the mode is in plain words
 guidelines/specification-structure.md|names a file or symbol only when the item depends on it
 guidelines/specification-structure.md|lists no tests to update, helper names or line numbers
 guidelines/specification-structure.md|## Design Notes
@@ -730,6 +732,20 @@ done
 
 grep -qF -- "$marker" "$plugin/guidelines/specification-file.md"
 report $? "the leftover check looks for the marker line the template writes"
+
+awk '
+  function finish_item() { if (items && !(explained && last ~ /^   \*(\(enabling\)|AC[0-9].* · (inside-out|outside-in|in-unit), because .*) · .*\*$/)) broken = 1 }
+  /^## / { in_section = ($0 == "## Plan Items") }
+  !in_section { next }
+  /^```/ { if (fenced) finish_item(); fenced = !fenced; next }
+  !fenced || !NF { next }
+  /^[0-9]+\. / { finish_item(); items++; explained = 0; last = ""; if ($0 !~ /^[0-9]+\. \*\*[^*]+\*\*$/) broken = 1; next }
+  /^   \*/ { last = $0; next }
+  last { sub(/^ +/, " "); last = last $0; next }
+  /^   - / { explained = 1 }
+  END { exit !(items && !broken) }
+' "$plugin/guidelines/specification-structure.md"
+report $? "every example plan item explains the change first and ends with its criteria, mode and layers"
 
 [ "$(grep -cF 'git stash push -u -m "stabilize: original work"' "$plugin/skills/stabilize/SKILL.md")" -eq 1 ]
 report $? "stabilize states the stash of local changes once"
