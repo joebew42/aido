@@ -245,8 +245,8 @@ its production changes set aside, and it is refactored. Commit the unit, then mo
 
 **Item done:** once every unit of a plan item or a refactoring is committed, a single session ticks
 it in `## Progress`, as "Items in Progress" in `specification-structure.md` describes. With it, it records
-its units, any mode change, the slices built and the key decisions, as "What Progress Records"
-lists. The acceptance criteria wait for the end of the session. Then commit that before starting the
+any mode change, the slices built, and a note for each surprise, decision or gap, as "What Progress
+Records" lists. The acceptance criteria wait for the end of the session. Then commit that before starting the
 next item, by the `SPEC.md` rule in "Special Cases" in `git-workflow.md`. A child puts all this in its
 results instead, and the orchestrator records it.
 
@@ -405,9 +405,11 @@ shapes the final history by each item's mode, not this skill.
 
 ## What Progress Records
 
-The `## Progress` section of `SPEC.md` is a short note for the next session:
+The `## Progress` section of `SPEC.md` is a short note for the next session. It keeps only what
+matters later, and doesn't list what went as planned, such as the units built.
 
-- each unit built, checked off
+**These are always recorded**, because a later session or another skill reads them:
+
 - tick each item that is done, plan item or refactoring, as "Items in Progress" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
 - the slices built for each outside-in item, and every mode change, as "Modes and Slices in Progress"
@@ -415,12 +417,20 @@ The `## Progress` section of `SPEC.md` is a short note for the next session:
 - the units remaining, if the session ended early
 - each result of the Acceptance Criteria Check, under `### Acceptance`, the last heading in
   `## Progress`, as "Acceptance in Progress" in "The Specification Structure" describes
-- the key decisions made while building, such as design choices or departures from the specification
 - **Deferred refactorings**, each with every field under **What every finding states** in
   `systemic-refactoring.md`, and why it was deferred
 - if the user skipped the final design review, say so in plain words: "the final design review was skipped"
 - if the final design review planned refactorings, say so with their codes: "the final design review
   ran and recorded r1, r2"
+
+**A note** is written only for:
+
+- **a surprise**: something that turned out different from what the specification or the plan expected
+- **a decision** made while building, such as a design choice or a departure from the specification
+- **a gap**: something left undone, not covered by a test or not checked
+
+Write each note as "Notes in Progress" in "The Specification Structure" describes. An item with none
+of them gets no note.
 
 ## Red Flags to Watch For
 

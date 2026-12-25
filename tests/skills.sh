@@ -219,7 +219,15 @@ skills/2-implement/SKILL.md|a criterion already recorded as `met`, `changed` or 
 skills/2-implement/SKILL.md|**every plan item and refactoring is done**
 skills/2-implement/SKILL.md|Once every plan item and refactoring is done
 skills/2-implement/SKILL.md|**Item done:** once every unit of a plan item or a refactoring is committed, a single session ticks it in `## Progress`
-skills/2-implement/SKILL.md|its units, any mode change, the slices built and the key decisions
+skills/2-implement/SKILL.md|any mode change, the slices built, and a note for each surprise, decision or gap
+skills/2-implement/SKILL.md|It keeps only what matters later, and doesn't list what went as planned, such as the units built
+skills/2-implement/SKILL.md|**A note** is written only for: - **a surprise**
+skills/2-implement/SKILL.md|**a decision** made while building, such as a design choice or a departure from the specification
+skills/2-implement/SKILL.md|**a gap**: something left undone, not covered by a test or not checked
+skills/2-implement/SKILL.md|Write each note as "Notes in Progress" in "The Specification Structure" describes
+skills/2-implement/SKILL.md|the slices built for each outside-in item, and every mode change
+skills/2-implement/SKILL.md|the units remaining, if the session ended early
+skills/2-implement/SKILL.md|**Deferred refactorings**, each with every field
 skills/2-implement/SKILL.md|commit that before starting the next item
 skills/2-implement/SKILL.md|A child puts all this in its results instead, and the orchestrator records it
 skills/2-implement/SKILL.md|**Finish `## Progress`**. Each item done is already recorded there
@@ -279,7 +287,11 @@ guidelines/specification-structure.md|under a `### Acceptance` heading, the last
 guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
 guidelines/specification-structure.md|every criterion has a line there, `unchecked` until it is checked
 guidelines/specification-structure.md|`- [x] r1. <title>`
-guidelines/specification-structure.md|opens with one plain sentence saying what changes, before its mode
+guidelines/specification-structure.md|one line under the item it belongs to, starting with one of three labels: - `Surprise: <what turned out different>` - `Decision: <what was chosen>` - `Gap: <what is left undone, untested or unchecked>`
+guidelines/specification-structure.md|A mode change, the slices built and a criterion's result keep their own lines, and are never written as notes
+guidelines/specification-structure.md|opens with a plain explanation of what changes, before any criterion, mode or layer
+guidelines/specification-structure.md|ends with one line of its own, in italics: its criteria, its mode with the reason, and its layers
+guidelines/specification-structure.md|The reason for the mode is in plain words
 guidelines/specification-structure.md|names a file or symbol only when the item depends on it
 guidelines/specification-structure.md|lists no tests to update, helper names or line numbers
 guidelines/specification-structure.md|## Design Notes
@@ -345,12 +357,16 @@ guidelines/language.md|show a short plain-language list of what changed since th
 guidelines/language.md|The first time a document is shown, show it whole
 guidelines/language.md|When the user asks to see the whole document, show it whole
 guidelines/planning-approvals.md|show only `## Plan` and `## Design notes`, not the approved specification
-guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: what would change, then what goes wrong without it
-guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying what would change and why
+guidelines/systemic-refactoring.md|**in a question about one finding**, it takes two short lines: the problem, then what would change
+guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying the problem, then what would change
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
 guidelines/asking-one-at-a-time.md|the question shows the finding in two lines, as **Showing a finding** in `systemic-refactoring.md` describes
-guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring. It opens with one plain sentence saying what would be different, before any file or symbol
-guidelines/systemic-refactoring.md|**Why** — what goes wrong if the code stays as it is, with an example the code supports
+guidelines/systemic-refactoring.md|**What every finding states**, in this order, in simple sentences
+guidelines/systemic-refactoring.md|**Problem** — what goes wrong if the code stays as it is. It opens with one plain sentence, before any file or symbol, and gives an example the code supports
+guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring that solves it. It opens with one plain sentence saying what would be different
+guidelines/systemic-refactoring.md|A finding saved in an older format is still valid
+guidelines/systemic-refactoring.md|Read **Why**, or a `## Why it matters` section, as its Problem, and a `## Refactoring` section as its Change
+skills/1-plan/SKILL.md|from its file's **Problem** and **Change**, or their older names under **What every finding states** in `systemic-refactoring.md`
 guidelines/systemic-refactoring.md|each sentence holds one idea
 guidelines/systemic-refactoring.md|a file or symbol appears under **Where**, and elsewhere only when the point depends on it
 guidelines/systemic-refactoring.md|it lists no tests, test helpers, method signatures or line numbers
@@ -367,6 +383,10 @@ guidelines/language.md|Leave out `Done` or `Decided` when it has nothing to say.
 guidelines/language.md|When the result is a report, show the report unchanged, and let the block list only what needs the user
 guidelines/language.md|A skill that another skill started, and that returns to it, adds no block
 guidelines/language.md|Give a reason only when it isn't obvious or the user asks
+guidelines/language.md|**Simple beats short.** Two easy sentences are better than one dense one
+guidelines/language.md|**Say who does what.**
+guidelines/language.md|**Use everyday names**, not abstract ones
+guidelines/language.md|Say the specific thing, in simple sentences
 guidelines/language.md|### In Chat
 guidelines/language.md|### In a Specification
 guidelines/language.md|### In a PR
@@ -519,7 +539,7 @@ skills/map-architecture/SKILL.md|Brief each with "The Shared Brief" in `${CLAUDE
 skills/map-architecture/SKILL.md|"Architecture" and "Comments" from `${CLAUDE_PLUGIN_ROOT}/guidelines/code-standards.md`, copied in full
 skills/multi-phase-plan/SKILL.md|Should I create the main plan PR as shown?" — options **Create it** / **Change it**
 skills/multi-phase-plan/SKILL.md|as "Writing a GitHub Body" in `${CLAUDE_PLUGIN_ROOT}/guidelines/github-issues.md` describes
-guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Change:**
+guidelines/systemic-refactoring.md|**Category:** duplicated knowledge | misplaced ownership | reinvented abstraction | crossed boundary - **Problem:**
 skills/assess-architecture/SKILL.md|Fill its **Category** from the finding's
 skills/2-implement/SKILL.md|as "`outside-in`" in `tdd.md` describes
 skills/2-implement/SKILL.md|write its goal post as "The Modes" in `tdd.md` describes
@@ -578,6 +598,40 @@ while IFS= read -r file; do
   [ -n "$file" ] || continue
   report 1 "${file#"$plugin"/} records a finding in the five fields"
 done <<< "$old_format"
+
+awk '
+  /^ *- \*\*(Problem|Change|Where|Confidence|Risk):\*\*/ {
+    split($0, parts, /\*\*/)
+    order = order parts[2]
+    if (parts[2] == "Risk:") { if (order != "Problem:Change:Where:Confidence:Risk:") broken = 1; findings++; order = "" }
+  }
+  END { exit !(findings == 3 && order == "" && !broken) }
+' "$plugin/guidelines/systemic-refactoring.md" "$plugin/guidelines/specification-structure.md"
+report $? "every example refactoring starts with the problem, then the change, in the notes, the specification and saved ideas"
+
+awk '
+  /^\*\*Showing a finding:\*\*/ { showing = 1 }
+  showing && /^  Problem: / { problem = NR }
+  showing && /^  Change: / { change = NR }
+  END { exit !(problem && change == problem + 1) }
+' "$plugin/guidelines/systemic-refactoring.md"
+report $? "the example question about a refactoring shows the problem, then the change"
+
+awk '
+  /^## / && !fenced { in_section = ($0 == "## Acceptance in Progress") }
+  !in_section { next }
+  /^```/ { fenced = !fenced; next }
+  !fenced { next }
+  /^  - / { notes++; if ($0 !~ /^  - (Surprise|Decision|Gap): /) broken = 1 }
+  /^### Acceptance$/ { heading = 1 }
+  /^- AC[0-9]+: / { results++; if (!heading) broken = 1 }
+  END { exit !(notes && results && !broken) }
+' "$plugin/guidelines/specification-structure.md"
+report $? "the example progress notes only a surprise, a decision or a gap, then the results under ### Acceptance"
+
+note_labels="$(grep -rlE -- '`Surprise:' "$plugin/skills" "$plugin/guidelines")"
+[ "$note_labels" = "$plugin/guidelines/specification-structure.md" ]
+report $? "only specification-structure.md defines the format of a progress note${note_labels:+, not: $(echo $note_labels)}"
 
 for fixture in "$plugin"/evals/*/fixture.sh; do
   grep -qE '^- AC[0-9]+: (met|changed|deferred|unchecked)' "$fixture" || continue
@@ -731,6 +785,20 @@ done
 grep -qF -- "$marker" "$plugin/guidelines/specification-file.md"
 report $? "the leftover check looks for the marker line the template writes"
 
+awk '
+  function finish_item() { if (items && !(explained && last ~ /^   \*(\(enabling\)|AC[0-9].* · (inside-out|outside-in|in-unit), because .*) · .*\*$/)) broken = 1 }
+  /^## / { in_section = ($0 == "## Plan Items") }
+  !in_section { next }
+  /^```/ { if (fenced) finish_item(); fenced = !fenced; next }
+  !fenced || !NF { next }
+  /^[0-9]+\. / { finish_item(); items++; explained = 0; last = ""; if ($0 !~ /^[0-9]+\. \*\*[^*]+\*\*$/) broken = 1; next }
+  /^   \*/ { last = $0; next }
+  last { sub(/^ +/, " "); last = last $0; next }
+  /^   - / { explained = 1 }
+  END { exit !(items && !broken) }
+' "$plugin/guidelines/specification-structure.md"
+report $? "every example plan item explains the change first and ends with its criteria, mode and layers"
+
 [ "$(grep -cF 'git stash push -u -m "stabilize: original work"' "$plugin/skills/stabilize/SKILL.md")" -eq 1 ]
 report $? "stabilize states the stash of local changes once"
 
@@ -762,8 +830,27 @@ stop_line="$(grep -n -m1 -F '## STOP — Skill Complete' "$stabilize" | cut -d: 
 [ -n "$phases_line" ] && [ -n "$stop_line" ] && [ "$phases_line" -lt "$stop_line" ]
 report $? "stabilize describes the phases route before it ends"
 
-! grep -nE '^### In (a Plan|Design Notes|a Finding)$' "$plugin/guidelines/language.md"
-report $? "language.md leaves plan, design-notes and finding examples to the guidelines that define them"
+awk '
+  function finish_example() {
+    if (name == "In a Plan Item") good = (after ~ /^1\. \*\*[^*]+\*\* - .* \*AC[0-9].* · (inside-out|outside-in|in-unit), because .* · .*\* $/)
+    else if (name == "In a Refactoring") good = (after ~ /^- \*\*Problem:\*\* .* - \*\*Change:\*\* /)
+    else if (name == "In a Progress Note") good = (after ~ /^- \[x\] [0-9]+\. .* - (Surprise|Decision|Gap): /)
+    else return
+    if (before && good) shown++
+  }
+  /^##/ && !fenced { finish_example(); name = $0; sub(/^#+ /, "", name); side = before = after = ""; next }
+  /^Before:$/ || /^After:$/ { side = $0; next }
+  /^```/ { fenced = !fenced; next }
+  !fenced { next }
+  { sub(/^ +/, "") }
+  side == "Before:" { before = before $0 " " }
+  side == "After:" && NF { after = after $0 " " }
+  END { finish_example(); exit !(shown == 3) }
+' "$plugin/guidelines/language.md"
+report $? "language.md shows a plan item, a refactoring and a progress note before and after, in their formats"
+
+! grep -nE '^### In Design Notes$' "$plugin/guidelines/language.md"
+report $? "language.md leaves the design-notes example to the guideline that defines them"
 
 one_at_a_time="$(grep -rlF -- 'ask about the first undecided item only' "$plugin/skills" "$plugin/guidelines")"
 [ "$one_at_a_time" = "$plugin/guidelines/asking-one-at-a-time.md" ]

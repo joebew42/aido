@@ -63,6 +63,6 @@ The answer gives the last commits:
   still follows, as the last commit, and is the outcome commit
 
 **The distilled text** states the problem, from Context, and the decisions, from Intent, Out of
-scope, the design decision, the alignment decisions and the key decisions in `## Progress`, with the
+scope, the design decision, the alignment decisions and the decisions in `## Progress`, with the
 acceptance criteria only if the user wants them. It follows `language.md`, and reads as the repository's doc, not as a
 spec. The distilled text holds no plan, progress, design notes, refactorings or marker line.

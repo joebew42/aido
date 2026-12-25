@@ -15,6 +15,7 @@ on it. Skills point here rather than restating it.
 - Acceptance in Progress
 - Items in Progress
 - Modes and Slices in Progress
+- Notes in Progress
 - Specifications Without Acceptance Criteria
 
 ## The Template
@@ -132,50 +133,75 @@ phase draft copies it whole.
 
 ## Plan Items
 
-Each item in `## Plan` names the criteria it serves, in parentheses after its title, e.g.
-`1. **domain — let a list be shared** (AC1, AC3)`. Every criterion is served by at least one item.
-An enabling refactoring serves none, and says so: `(enabling)`.
+A person approving the plan understands each item on first read, as `language.md` describes. Each item
+in `## Plan` has three parts, in this order:
+
+1. **the title**, alone on its line. It says what the item does, in everyday words
+2. **the explanation**, as a few short lines, one idea each
+3. **the last line**, which holds what the skills need
 
 These rules apply to the plan of a feature or a phase. The phases of a main plan, written by
-`/aido:multi-phase-plan`, only name the criteria they deliver.
+`/aido:multi-phase-plan`, have no last line. They only name the criteria they deliver, in parentheses
+after the title, e.g. `1. **Share a list** (AC1, AC3)`.
 
-A person approving the plan understands each item on first read, as `language.md` describes:
+The explanation:
 
-- after its title, each item opens with one plain sentence saying what changes, before its mode
-- a few short lines may follow, one idea each, as a body under the item
-- it names a file or symbol only when the item depends on it, such as the code an inside-out item
-  follows or the code a refactoring moves
+- each item opens with a plain explanation of what changes, before any criterion, mode or layer
+- it names a file or symbol only when the item depends on it, such as the code a refactoring moves
 - it lists no tests to update, helper names or line numbers. The implementer finds them in the code
+- an outside-in item lists its slices here, in order, with any guard such as authorization in the
+  first slice
 
-Each item also names its layers and mode, and the items keep an order:
+Each item ends with one line of its own, in italics: its criteria, its mode with the reason, and its
+layers, separated by `·`:
 
-- each item names the layers it touches: domain, application service, or infrastructure (see
-  "Architecture" in `code-standards.md`)
-- every feature item, meaning any item not marked `(enabling)`, names its mode and the reason for it
-  after the sentence on what changes, as "The Modes" in `tdd.md` defines them:
-  - `inside-out` cites the existing code or known contract it conforms to
-  - `outside-in` names its unknown and lists its slices in order, with any guard such as
-    authorization in the first slice
-  - `in-unit` names the unknown logic
+- **criteria** — the ones the item serves. Every criterion is served by at least one item. An enabling
+  refactoring serves none, and says `(enabling)` instead
+- **mode** — every feature item, meaning any item not marked `(enabling)`, names one, as "The Modes" in
+  `tdd.md` defines them. An enabling refactoring has none
+- **layers** — domain, application service or infrastructure, as "Architecture" in `code-standards.md`
+  defines them
+
+The reason for the mode is in plain words, such as "inside-out, because it works like adding a
+task". It still gives what the mode needs:
+
+- `inside-out` cites the existing code or known contract it conforms to
+- `outside-in` names its unknown
+- `in-unit` names the unknown logic
+
+The order of the items:
+
 - enabling refactorings come first, each as its own `refactor:` item
 - the rest is ordered by dependency: an outside-in item comes before any inside-out item relying on
   the contract it discovers. Otherwise the order is inside-out: domain → application → infrastructure,
   with what inner code calls out to before what calls in
 
 ```markdown
-1. **refactor: extract the task store** (enabling) — reading and writing tasks moves into one place,
-   out of `add_task` in `lib/tasks.sh`. Touches infrastructure
-2. **complete a task** (AC1) — a user can mark an open task done. inside-out: follows `add_task` in
-   `lib/tasks.sh`. Touches domain, application
-   - a task already done is refused
-   - the command line gets a `complete` command
-3. **sync tasks to the calendar** (AC2, AC3) — a completed task is sent to the user's calendar
-   provider. outside-in: the provider's error responses are unconfirmed. Touches application,
-   infrastructure
-   - slice 1: a completed task reaches the provider, through the authorization check
-   - slice 2: a rejected sync is reported to the user
-4. **repeat a task monthly** (AC4) — a task can come back a month after it is due. in-unit: the
-   month-end rule is unsettled. Touches domain
+1. **refactor: keep reading and writing tasks in one place**
+   - The code that reads and writes tasks moves out of `add_task` in `lib/tasks.sh`, into one place.
+   - Nothing changes for the user.
+
+   *(enabling) · infrastructure*
+
+2. **Complete a task**
+   - A user can mark an open task as done, with a new `complete` command.
+   - A task that is already done is refused.
+
+   *AC1 · inside-out, because it works like adding a task, in `add_task` in `lib/tasks.sh` · domain,
+   application, infrastructure*
+
+3. **Send completed tasks to the calendar**
+   - When a user completes a task, their calendar provider is told.
+   - Slice 1: a completed task reaches the provider, if the user is allowed to send it.
+   - Slice 2: when the provider refuses the task, the user is told.
+
+   *AC2, AC3 · outside-in, because nobody has seen how the provider reports errors · application,
+   infrastructure*
+
+4. **Repeat a task every month**
+   - A task can come back a month after it is due.
+
+   *AC4 · in-unit, because nobody has decided what happens at the end of a short month · domain*
 ```
 
 ## Design Notes
@@ -240,8 +266,8 @@ later, like plan items:
 ```markdown
 ## r1. <title>
 
+- **Problem:** …
 - **Change:** …
-- **Why:** …
 - **Where:** `lib/tasks.sh` — `add_task`
 - **Confidence:** high
 - **Risk:** …
@@ -258,15 +284,15 @@ later, like plan items:
 - `AC5: unchecked` — its plan items are not done yet
 
 These lines go under a `### Acceptance` heading, the last heading in `## Progress`. They come after
-the items and every other note, so they don't read as part of the last item:
+the items and everything else, so they don't read as part of the last item:
 
 ```markdown
 ## Progress
 
 - [x] 1. complete a task
-  - `Task.complete` refuses a task already completed
+  - Decision: completing a task twice keeps the first completion date.
 
-## Acceptance
+### Acceptance
 
 - AC1: met — `completing a task moves it to the Done list`
 - AC2: unchecked
@@ -292,6 +318,18 @@ An item is done only when its line is ticked. An item not done yet has no line, 
 
 - `Item 3 mode changed: outside-in → inside-out — <why>`
 - `Item 3 slices built: <slice>; <slice>`
+
+## Notes in Progress
+
+A note in `## Progress` is one line under the item it belongs to, starting with one of three labels:
+
+- `Surprise: <what turned out different>`
+- `Decision: <what was chosen>`
+- `Gap: <what is left undone, untested or unchecked>`
+
+A mode change, the slices built and a criterion's result keep their own lines, and are never written
+as notes. A skill that looks for those lines would miss them in a note. So a criterion that is
+`deferred` or `unchecked` gets no `Gap:` note as well.
 
 ## Specifications Without Acceptance Criteria
 
