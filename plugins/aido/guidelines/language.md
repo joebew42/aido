@@ -139,7 +139,7 @@ These words stay, because they are exact or belong to the reader:
 - names of commands, files and sections, when the reader needs to find them
 
 A rule that asks for specific or technical words, such as the wording of roadmap items, still
-applies. Say the specific thing, in short sentences.
+applies. Say the specific thing, in simple sentences.
 
 ## Asking Questions
 

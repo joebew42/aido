@@ -49,7 +49,7 @@ decides how widely to look before settling the design.
 - a session that receives a finding from a subagent opens the cited files and confirms the finding
   against the current code before relying on it. Each skill says which findings this covers
 
-**What every finding states**, in this order, in short plain sentences:
+**What every finding states**, in this order, in simple sentences:
 
 - **Problem** — what goes wrong if the code stays as it is. It opens with one plain sentence, before
   any file or symbol, and gives an example the code supports, such as a rule that must be changed in

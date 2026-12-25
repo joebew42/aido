@@ -361,7 +361,7 @@ guidelines/systemic-refactoring.md|**in a question about one finding**, it takes
 guidelines/systemic-refactoring.md|**in a list**, each finding takes one line saying the problem, then what would change
 guidelines/systemic-refactoring.md|**anywhere else in chat**, such as a plan shown for approval, a finding reads as in a list, even when there is only one
 guidelines/asking-one-at-a-time.md|the question shows the finding in two lines, as **Showing a finding** in `systemic-refactoring.md` describes
-guidelines/systemic-refactoring.md|**What every finding states**, in this order
+guidelines/systemic-refactoring.md|**What every finding states**, in this order, in simple sentences
 guidelines/systemic-refactoring.md|**Problem** — what goes wrong if the code stays as it is. It opens with one plain sentence, before any file or symbol, and gives an example the code supports
 guidelines/systemic-refactoring.md|**Change** — the smallest useful refactoring that solves it. It opens with one plain sentence saying what would be different
 guidelines/systemic-refactoring.md|A finding saved in an older format is still valid
@@ -386,6 +386,7 @@ guidelines/language.md|Give a reason only when it isn't obvious or the user asks
 guidelines/language.md|**Simple beats short.** Two easy sentences are better than one dense one
 guidelines/language.md|**Say who does what.**
 guidelines/language.md|**Use everyday names**, not abstract ones
+guidelines/language.md|Say the specific thing, in simple sentences
 guidelines/language.md|### In Chat
 guidelines/language.md|### In a Specification
 guidelines/language.md|### In a PR
