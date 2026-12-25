@@ -224,6 +224,7 @@ skills/2-implement/SKILL.md|It keeps only what matters later, and doesn't list w
 skills/2-implement/SKILL.md|**A note** is written only for: - **a surprise**
 skills/2-implement/SKILL.md|**a decision** made while building, such as a design choice or a departure from the specification
 skills/2-implement/SKILL.md|**a gap**: something left undone, not covered by a test or not checked
+skills/2-implement/SKILL.md|Write each note as "Notes in Progress" in "The Specification Structure" describes
 skills/2-implement/SKILL.md|the slices built for each outside-in item, and every mode change
 skills/2-implement/SKILL.md|the units remaining, if the session ended early
 skills/2-implement/SKILL.md|**Deferred refactorings**, each with every field
@@ -286,6 +287,8 @@ guidelines/specification-structure.md|under a `### Acceptance` heading, the last
 guidelines/specification-structure.md|A specification no implementing session has recorded progress for has no `### Acceptance` heading
 guidelines/specification-structure.md|every criterion has a line there, `unchecked` until it is checked
 guidelines/specification-structure.md|`- [x] r1. <title>`
+guidelines/specification-structure.md|one line under the item it belongs to, starting with one of three labels: - `Surprise: <what turned out different>` - `Decision: <what was chosen>` - `Gap: <what is left undone, untested or unchecked>`
+guidelines/specification-structure.md|A mode change, the slices built and a criterion's result keep their own lines, and are never written as notes
 guidelines/specification-structure.md|opens with a plain explanation of what changes, before any criterion, mode or layer
 guidelines/specification-structure.md|ends with one line of its own, in italics: its criteria, its mode with the reason, and its layers
 guidelines/specification-structure.md|The reason for the mode is in plain words
@@ -624,6 +627,10 @@ awk '
   END { exit !(notes && results && !broken) }
 ' "$plugin/guidelines/specification-structure.md"
 report $? "the example progress notes only a surprise, a decision or a gap, then the results under ### Acceptance"
+
+note_labels="$(grep -rlE -- '`Surprise:' "$plugin/skills" "$plugin/guidelines")"
+[ "$note_labels" = "$plugin/guidelines/specification-structure.md" ]
+report $? "only specification-structure.md defines the format of a progress note${note_labels:+, not: $(echo $note_labels)}"
 
 for fixture in "$plugin"/evals/*/fixture.sh; do
   grep -qE '^- AC[0-9]+: (met|changed|deferred|unchecked)' "$fixture" || continue

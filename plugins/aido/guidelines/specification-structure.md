@@ -15,6 +15,7 @@ on it. Skills point here rather than restating it.
 - Acceptance in Progress
 - Items in Progress
 - Modes and Slices in Progress
+- Notes in Progress
 - Specifications Without Acceptance Criteria
 
 ## The Template
@@ -283,7 +284,7 @@ later, like plan items:
 - `AC5: unchecked` — its plan items are not done yet
 
 These lines go under a `### Acceptance` heading, the last heading in `## Progress`. They come after
-the items and every other note, so they don't read as part of the last item:
+the items and everything else, so they don't read as part of the last item:
 
 ```markdown
 ## Progress
@@ -317,6 +318,18 @@ An item is done only when its line is ticked. An item not done yet has no line, 
 
 - `Item 3 mode changed: outside-in → inside-out — <why>`
 - `Item 3 slices built: <slice>; <slice>`
+
+## Notes in Progress
+
+A note in `## Progress` is one line under the item it belongs to, starting with one of three labels:
+
+- `Surprise: <what turned out different>`
+- `Decision: <what was chosen>`
+- `Gap: <what is left undone, untested or unchecked>`
+
+A mode change, the slices built and a criterion's result keep their own lines, and are never written
+as notes. A skill that looks for those lines would miss them in a note. So a criterion that is
+`deferred` or `unchecked` gets no `Gap:` note as well.
 
 ## Specifications Without Acceptance Criteria
 

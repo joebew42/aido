@@ -429,8 +429,8 @@ matters later, and doesn't list what went as planned, such as the units built.
 - **a decision** made while building, such as a design choice or a departure from the specification
 - **a gap**: something left undone, not covered by a test or not checked
 
-Each note is one line under its item, starting with `Surprise:`, `Decision:` or `Gap:`. An item with
-none of them gets no note.
+Write each note as "Notes in Progress" in "The Specification Structure" describes. An item with none
+of them gets no note.
 
 ## Red Flags to Watch For
 
