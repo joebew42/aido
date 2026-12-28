@@ -9,8 +9,8 @@ it runs, and where it goes on after each.
 `AskUserQuestion`: "Where should the feature specification come from?" — options:
 
 - **GitHub Issue** — ask for the issue link, read it with `gh issue view <NUMBER>`, and write
-  `SPEC.draft.md` from it, with the issue reference
-  (`GitHub Issue: [github repository link]/#NUMBER`)
+  `SPEC.draft.md` from it, with the `GitHub Issue:` line, as **The issue link** in
+  `specification-structure.md` describes
 - **Write it myself** — ask the user to create `SPEC.draft.md`, and wait until they say it is ready
 - **Start from a conversation** — interview the user, as "Interview the User" below describes, and
   write `SPEC.draft.md`

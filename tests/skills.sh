@@ -339,7 +339,10 @@ skills/deliberate/SKILL.md|options **Accept the recommendation** / **Use the bes
 skills/deliberate/SKILL.md|With no answer, save nothing
 skills/deliberate/SKILL.md|"Design Decision" in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md`
 skills/deliberate/SKILL.md|**no `SPEC.draft.md`, or the user chose Replace it with the request** → write `SPEC.draft.md` with the requirements deliberated on
-skills/deliberate/SKILL.md|`GitHub Issue: [github repository link]/#NUMBER`
+guidelines/specification-structure.md|GitHub Issue: <issue URL> (or omit)
+guidelines/specification-structure.md|copied from `gh issue view <NUMBER> --json url --jq .url`, never put together by hand
+guidelines/planning-approvals.md|the `GitHub Issue:` line, as **The issue link** in `specification-structure.md` describes
+skills/deliberate/SKILL.md|the `GitHub Issue:` line, as **The issue link** in `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes
 skills/deliberate/SKILL.md|**the draft has no `## Design decision`** → add it at the end of the draft
 skills/deliberate/SKILL.md|**the draft already has a `## Design decision`** → replace that section, and leave the rest of the draft as it is
 skills/deliberate/SKILL.md|Ask nothing more
@@ -718,6 +721,13 @@ report $? "only closing-the-specification.md says when no skill asks about the s
 
 ! grep -rnE -- 'Keep it where it is|docs: keep feature specification|`docs/specs/<feature-slug>\.md`' "$plugin/skills" "$plugin/guidelines"
 report $? "no skill keeps the spec in the docs, or offers a docs folder for it"
+
+! grep -rnE --exclude-dir=__pycache__ -- '/#<?NUMBER' "$plugin/skills" "$plugin/guidelines" "$root/tests"
+report $? "no guideline, skill or test links an issue as the repository and its number"
+
+issue_link_rules="$(grep -rlF -- 'gh issue view <NUMBER> --json url' "$plugin/skills" "$plugin/guidelines")"
+[ "$issue_link_rules" = "$plugin/guidelines/specification-structure.md" ]
+report $? "only specification-structure.md says where the issue link comes from${issue_link_rules:+, not: $(echo $issue_link_rules)}"
 
 ! grep -rnF -- '**Move it to' "$plugin/skills" "$plugin/guidelines"
 report $? "no skill offers to move the spec into the docs unchanged"

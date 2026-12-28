@@ -156,7 +156,9 @@ proposals, and the trade-offs and risks come from the proposals and the recommen
 - **no `SPEC.draft.md`, or the user chose Replace it with the request** → write `SPEC.draft.md`
   with the requirements deliberated on: a title, the marker line as "The Specification Structure" in
   `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` shows it, the requirements word for word, and,
-  for an issue, `GitHub Issue: [github repository link]/#NUMBER`. Then add the section at the end
+  for an issue, the `GitHub Issue:` line, as **The issue link** in
+  `${CLAUDE_PLUGIN_ROOT}/guidelines/specification-structure.md` describes. Then add the section at
+  the end
 - **the draft has no `## Design decision`** → add it at the end of the draft
 - **the draft already has a `## Design decision`** → replace that section, and leave the rest of the
   draft as it is

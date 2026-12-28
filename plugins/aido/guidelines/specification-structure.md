@@ -25,7 +25,7 @@ on it. Skills point here rather than restating it.
 
 > Working specification for this branch. Remove it before merging: revert the `docs: feature specification` commit.
 
-GitHub Issue: <repo link>/#<NUMBER>   (or omit)
+GitHub Issue: <issue URL>   (or omit)
 
 ## Context
 
@@ -73,6 +73,9 @@ GitHub Issue: <repo link>/#<NUMBER>   (or omit)
 a working spec to remove before merging. Every spec has it, word for word, once. A spec written outside
 the root of the host repository has none: it belongs to the repository. A spec written before the
 marker line existed has none either, and stays valid.
+
+**The issue link**, the `GitHub Issue:` line, holds the issue's own URL, copied from
+`gh issue view <NUMBER> --json url --jq .url`, never put together by hand.
 
 **The specification states what and why, never how.** Context, Intent, Out of scope and Acceptance
 criteria are approved before any planning. How the change is built belongs to `## Plan` and
